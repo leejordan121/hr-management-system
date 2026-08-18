@@ -41,17 +41,18 @@ export function StatCard({
     return (
       <div
         className={cn(
-          "rounded-xl border border-dashed p-4",
+          "rounded-xl border border-dashed p-4 opacity-70",
           className,
         )}
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground">{label}</p>
-          {Icon && (
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground/50">
-              <Icon className="size-4" />
-            </div>
-          )}
+          <div className="flex items-center gap-1.5">
+            <p className="text-sm text-muted-foreground">{label}</p>
+            <span className="rounded-full border border-dashed px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground/70 uppercase">
+              Soon
+            </span>
+          </div>
+          {Icon && <Icon className="size-4 shrink-0 text-muted-foreground/40" />}
         </div>
         <p className="mt-3 text-xs text-muted-foreground/70">
           Available once {comingSoon} ships
