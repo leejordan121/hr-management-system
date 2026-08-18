@@ -49,7 +49,7 @@ export function LeaveBalancesManager({
   }, [requests, year]);
 
   return (
-    <div className="rounded-lg border">
+    <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
       <Table>
         <TableHeader>
           <TableRow>

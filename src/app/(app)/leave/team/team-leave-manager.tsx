@@ -75,7 +75,7 @@ export function TeamLeaveManager({ requests }: { requests: TeamLeaveRequestRow[]
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border">
+      <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>

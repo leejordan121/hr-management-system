@@ -143,7 +143,7 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
         </Dialog>
       </div>
 
-      <div className="rounded-lg border">
+      <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>

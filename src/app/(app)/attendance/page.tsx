@@ -93,7 +93,7 @@ export default async function AttendancePage() {
           <h2 className="mb-3 text-sm font-medium text-muted-foreground">
             Recent history
           </h2>
-          <div className="rounded-lg border">
+          <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
             <Table>
               <TableHeader>
                 <TableRow>

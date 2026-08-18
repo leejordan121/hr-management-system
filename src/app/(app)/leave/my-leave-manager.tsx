@@ -114,7 +114,7 @@ export function MyLeaveManager({
         </Button>
       </div>
 
-      <div className="rounded-lg border">
+      <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
@@ -171,7 +171,7 @@ export function MyLeaveManager({
         <h2 className="mb-3 text-sm font-medium text-muted-foreground">
           My requests
         </h2>
-        <div className="rounded-lg border">
+        <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
           <Table>
             <TableHeader>
               <TableRow>

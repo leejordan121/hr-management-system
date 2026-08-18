@@ -87,7 +87,7 @@ export function StatCard({
       <Link
         href={href}
         className={cn(
-          "block rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50",
+          "block rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md",
           className,
         )}
       >
@@ -97,7 +97,7 @@ export function StatCard({
   }
 
   return (
-    <div className={cn("rounded-xl border bg-card p-4", className)}>
+    <div className={cn("rounded-xl border bg-card p-4 shadow-sm", className)}>
       {content}
     </div>
   )
