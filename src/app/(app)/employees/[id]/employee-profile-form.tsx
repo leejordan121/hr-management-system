@@ -6,6 +6,8 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { avatarColorClass } from "@/lib/avatar-color";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -187,7 +189,7 @@ export function EmployeeProfileForm({
           <CardContent className="flex items-center gap-4">
             <Avatar className="size-16">
               <AvatarImage src={avatarUrl ?? undefined} alt={displayName} />
-              <AvatarFallback className="text-lg">
+              <AvatarFallback className={cn("text-lg", avatarColorClass(employee.id))}>
                 {initials(displayName)}
               </AvatarFallback>
             </Avatar>

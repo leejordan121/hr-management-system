@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { avatarColorClass } from "@/lib/avatar-color";
 import { Badge, type badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -255,7 +256,9 @@ export function EmployeeDirectory({
                             src={employee.avatar_url ?? undefined}
                             alt={name}
                           />
-                          <AvatarFallback>{initials(name)}</AvatarFallback>
+                          <AvatarFallback className={avatarColorClass(employee.id)}>
+                            {initials(name)}
+                          </AvatarFallback>
                         </Avatar>
                         <div>
                           <p className="font-medium">{name}</p>

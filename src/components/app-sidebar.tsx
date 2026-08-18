@@ -30,32 +30,47 @@ import {
 } from "@/components/ui/sidebar"
 import type { Profile } from "@/lib/supabase/get-profile"
 
+// Each module keeps one consistent accent color for its icon, reused
+// everywhere that module shows up (e.g. "Attendance" is always teal,
+// whether it's "My Attendance" or "Team Attendance"). Blue is reserved for
+// the brand/core-entity items (Dashboard, Company, Companies) so it isn't
+// diluted by reuse everywhere. Success/warning/destructive hues (green,
+// amber, red) are deliberately not reused here since those already carry
+// status meaning elsewhere in the UI.
+const BRAND = "text-primary"
+const ATTENDANCE = "text-teal-600 dark:text-teal-400"
+const LEAVE = "text-violet-600 dark:text-violet-400"
+const PEOPLE = "text-indigo-600 dark:text-indigo-400"
+const BRANCHES = "text-cyan-600 dark:text-cyan-400"
+const DEPARTMENTS = "text-fuchsia-600 dark:text-fuchsia-400"
+const SHIFTS = "text-orange-600 dark:text-orange-400"
+
 const MAIN_NAV = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "My Attendance", url: "/attendance", icon: CalendarClock },
-  { title: "My Leave", url: "/leave", icon: CalendarDays },
+  { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
+  { title: "My Attendance", url: "/attendance", icon: CalendarClock, color: ATTENDANCE },
+  { title: "My Leave", url: "/leave", icon: CalendarDays, color: LEAVE },
 ]
 
 const COMPANY_NAV = [
-  { title: "Company Profile", url: "/company/profile", icon: Building2 },
-  { title: "Branches", url: "/company/branches", icon: Building },
-  { title: "Departments", url: "/company/departments", icon: Network },
-  { title: "Shifts", url: "/company/shifts", icon: Clock },
-  { title: "Leave Types", url: "/company/leave-types", icon: CalendarDays },
+  { title: "Company Profile", url: "/company/profile", icon: Building2, color: BRAND },
+  { title: "Branches", url: "/company/branches", icon: Building, color: BRANCHES },
+  { title: "Departments", url: "/company/departments", icon: Network, color: DEPARTMENTS },
+  { title: "Shifts", url: "/company/shifts", icon: Clock, color: SHIFTS },
+  { title: "Leave Types", url: "/company/leave-types", icon: CalendarDays, color: LEAVE },
 ]
 
 const EMPLOYEES_NAV = [
-  { title: "Employee Directory", url: "/employees", icon: UserRound },
-  { title: "Team Attendance", url: "/attendance/team", icon: CalendarClock },
+  { title: "Employee Directory", url: "/employees", icon: UserRound, color: PEOPLE },
+  { title: "Team Attendance", url: "/attendance/team", icon: CalendarClock, color: ATTENDANCE },
 ]
 
 const APPROVALS_NAV = [
-  { title: "Leave Approvals", url: "/leave/team", icon: CalendarCheck },
+  { title: "Leave Approvals", url: "/leave/team", icon: CalendarCheck, color: LEAVE },
 ]
 
 const SUPER_ADMIN_NAV = [
-  { title: "Companies", url: "/super-admin/companies", icon: Building2 },
-  { title: "Users", url: "/super-admin/users", icon: Users },
+  { title: "Companies", url: "/super-admin/companies", icon: Building2, color: BRAND },
+  { title: "Users", url: "/super-admin/users", icon: Users, color: PEOPLE },
 ]
 
 export function AppSidebar({ profile }: { profile: Profile }) {
@@ -99,7 +114,7 @@ export function AppSidebar({ profile }: { profile: Profile }) {
                     tooltip={item.title}
                     render={<Link href={item.url} />}
                   >
-                    <item.icon />
+                    <item.icon className={item.color} />
                     <span>{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -120,7 +135,7 @@ export function AppSidebar({ profile }: { profile: Profile }) {
                       tooltip={item.title}
                       render={<Link href={item.url} />}
                     >
-                      <item.icon />
+                      <item.icon className={item.color} />
                       <span>{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -142,7 +157,7 @@ export function AppSidebar({ profile }: { profile: Profile }) {
                       tooltip={item.title}
                       render={<Link href={item.url} />}
                     >
-                      <item.icon />
+                      <item.icon className={item.color} />
                       <span>{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -164,7 +179,7 @@ export function AppSidebar({ profile }: { profile: Profile }) {
                       tooltip={item.title}
                       render={<Link href={item.url} />}
                     >
-                      <item.icon />
+                      <item.icon className={item.color} />
                       <span>{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -186,7 +201,7 @@ export function AppSidebar({ profile }: { profile: Profile }) {
                       tooltip={item.title}
                       render={<Link href={item.url} />}
                     >
-                      <item.icon />
+                      <item.icon className={item.color} />
                       <span>{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

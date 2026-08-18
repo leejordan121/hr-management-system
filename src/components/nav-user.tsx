@@ -5,6 +5,8 @@ import { ChevronsUpDown, LogOut } from "lucide-react"
 import { signOut } from "@/app/actions"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { avatarColorClass } from "@/lib/avatar-color"
+import { cn } from "@/lib/utils"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -58,7 +60,7 @@ export function NavUser({ profile }: { profile: Profile }) {
             }
           >
             <Avatar className="size-8 rounded-lg">
-              <AvatarFallback className="rounded-lg">
+              <AvatarFallback className={cn("rounded-lg", avatarColorClass(profile.id))}>
                 {initials(displayName)}
               </AvatarFallback>
             </Avatar>
@@ -79,7 +81,7 @@ export function NavUser({ profile }: { profile: Profile }) {
               <DropdownMenuLabel className="p-0 font-normal">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar className="size-8 rounded-lg">
-                    <AvatarFallback className="rounded-lg">
+                    <AvatarFallback className={cn("rounded-lg", avatarColorClass(profile.id))}>
                       {initials(displayName)}
                     </AvatarFallback>
                   </Avatar>
