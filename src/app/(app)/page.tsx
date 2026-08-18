@@ -36,6 +36,7 @@ import { SiteHeader } from "@/components/site-header";
 import {
   getCompanyHeadcountStats,
   getExpiringDocumentStats,
+  getLeaveStats,
   getPlatformStats,
   getTodayAttendanceStats,
   getUpcomingEventStats,
@@ -156,12 +157,14 @@ async function HrAdminDashboard({
   companyId: string;
   name: string;
 }) {
-  const [stats, eventStats, documentStats, attendanceStats] = await Promise.all([
-    getCompanyHeadcountStats(companyId),
-    getUpcomingEventStats(companyId),
-    getExpiringDocumentStats(companyId),
-    getTodayAttendanceStats(companyId),
-  ]);
+  const [stats, eventStats, documentStats, attendanceStats, leaveStats] =
+    await Promise.all([
+      getCompanyHeadcountStats(companyId),
+      getUpcomingEventStats(companyId),
+      getExpiringDocumentStats(companyId),
+      getTodayAttendanceStats(companyId),
+      getLeaveStats(companyId),
+    ]);
 
   return (
     <>
@@ -212,8 +215,10 @@ async function HrAdminDashboard({
           />
           <StatCard
             label="Employees on leave today"
-            comingSoon="Leave Management (Module 9)"
+            value={leaveStats.onLeaveToday}
             icon={CalendarClock}
+            tone={leaveStats.onLeaveToday > 0 ? "primary" : "muted"}
+            href="/leave/team"
           />
           <StatCard
             label="Employees absent today"
@@ -240,8 +245,10 @@ async function HrAdminDashboard({
         <DashboardSection title="Needs your attention">
           <StatCard
             label="Pending leave requests"
-            comingSoon="Leave Management (Module 9)"
+            value={leaveStats.pendingLeaveRequests}
             icon={FileClock}
+            tone={leaveStats.pendingLeaveRequests > 0 ? "warning" : "muted"}
+            href="/leave/team"
           />
           <StatCard
             label="Pending expense claims"
@@ -356,14 +363,54 @@ async function EmployeeDashboard({
   employeeId: string;
 }) {
   const supabase = await createClient();
-  const { data: today } = await supabase
-    .from("attendance")
-    .select("*")
-    .eq("employee_id", employeeId)
-    .eq("date", new Date().toISOString().slice(0, 10))
-    .maybeSingle<AttendanceRecord>();
+  const currentYear = new Date().getFullYear();
+  const startOfMonth = new Date();
+  startOfMonth.setDate(1);
+  startOfMonth.setHours(0, 0, 0, 0);
+
+  const [
+    { data: today },
+    { count: daysAttendedThisMonth },
+    { data: leaveBalances },
+    { data: leaveRequests },
+  ] = await Promise.all([
+    supabase
+      .from("attendance")
+      .select("*")
+      .eq("employee_id", employeeId)
+      .eq("date", new Date().toISOString().slice(0, 10))
+      .maybeSingle<AttendanceRecord>(),
+    supabase
+      .from("attendance")
+      .select("*", { count: "exact", head: true })
+      .eq("employee_id", employeeId)
+      .gte("date", startOfMonth.toISOString().slice(0, 10))
+      .not("check_in", "is", null),
+    supabase
+      .from("leave_balances")
+      .select("allocated_days")
+      .eq("employee_id", employeeId)
+      .eq("year", currentYear),
+    supabase
+      .from("leave_requests")
+      .select("leave_type_id, start_date, days_count, status")
+      .eq("employee_id", employeeId),
+  ]);
 
   const worked = today ? computeWorkedMinutes(today) : null;
+
+  const totalAllocated = (leaveBalances ?? []).reduce(
+    (sum, b) => sum + b.allocated_days,
+    0,
+  );
+  const totalUsedOrPending = (leaveRequests ?? [])
+    .filter((r) => new Date(r.start_date).getFullYear() === currentYear)
+    .filter((r) => r.status === "approved" || r.status === "pending")
+    .reduce((sum, r) => sum + r.days_count, 0);
+  const leaveRemaining = totalAllocated - totalUsedOrPending;
+  const pendingLeaveRequests = (leaveRequests ?? []).filter(
+    (r) => r.status === "pending",
+  ).length;
 
   return (
     <>
@@ -413,18 +460,27 @@ async function EmployeeDashboard({
         <DashboardSection title="Leave & time off">
           <StatCard
             label="Leave balance"
-            comingSoon="Leave Management (Module 9)"
+            value={leaveRemaining}
+            description="Remaining days across all leave types"
             icon={CalendarClock}
+            tone="primary"
+            href="/leave"
           />
           <StatCard
             label="My leave requests"
-            comingSoon="Leave Management (Module 9)"
+            value={pendingLeaveRequests}
+            description="Pending approval"
             icon={FileClock}
+            tone={pendingLeaveRequests > 0 ? "warning" : "muted"}
+            href="/leave"
           />
           <StatCard
             label="My attendance"
-            comingSoon="Attendance (Module 7)"
+            value={daysAttendedThisMonth ?? 0}
+            description="Days attended this month"
             icon={BarChart3}
+            tone="primary"
+            href="/attendance"
           />
           <StatCard
             label="Upcoming holidays"

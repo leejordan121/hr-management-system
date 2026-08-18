@@ -189,6 +189,34 @@ export async function getTodayAttendanceStats(companyId: string) {
   };
 }
 
+export async function getLeaveStats(companyId: string) {
+  const supabase = await createClient();
+  const today = new Date().toISOString().slice(0, 10);
+
+  const [{ count: pendingLeaveRequests }, { data: onLeaveRows }] =
+    await Promise.all([
+      supabase
+        .from("leave_requests")
+        .select("*", { count: "exact", head: true })
+        .eq("company_id", companyId)
+        .eq("status", "pending"),
+      supabase
+        .from("leave_requests")
+        .select("employee_id")
+        .eq("company_id", companyId)
+        .eq("status", "approved")
+        .lte("start_date", today)
+        .gte("end_date", today),
+    ]);
+
+  const onLeaveToday = new Set((onLeaveRows ?? []).map((r) => r.employee_id)).size;
+
+  return {
+    pendingLeaveRequests: pendingLeaveRequests ?? 0,
+    onLeaveToday,
+  };
+}
+
 export async function getExpiringDocumentStats(companyId: string) {
   const supabase = await createClient();
 

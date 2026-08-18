@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation"
 import {
   Building,
   Building2,
+  CalendarCheck,
   CalendarClock,
+  CalendarDays,
   Clock,
   LayoutDashboard,
   Network,
@@ -31,6 +33,7 @@ import type { Profile } from "@/lib/supabase/get-profile"
 const MAIN_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "My Attendance", url: "/attendance", icon: CalendarClock },
+  { title: "My Leave", url: "/leave", icon: CalendarDays },
 ]
 
 const COMPANY_NAV = [
@@ -38,11 +41,16 @@ const COMPANY_NAV = [
   { title: "Branches", url: "/company/branches", icon: Building },
   { title: "Departments", url: "/company/departments", icon: Network },
   { title: "Shifts", url: "/company/shifts", icon: Clock },
+  { title: "Leave Types", url: "/company/leave-types", icon: CalendarDays },
 ]
 
 const EMPLOYEES_NAV = [
   { title: "Employee Directory", url: "/employees", icon: UserRound },
   { title: "Team Attendance", url: "/attendance/team", icon: CalendarClock },
+]
+
+const APPROVALS_NAV = [
+  { title: "Leave Approvals", url: "/leave/team", icon: CalendarCheck },
 ]
 
 const SUPER_ADMIN_NAV = [
@@ -56,6 +64,10 @@ export function AppSidebar({ profile }: { profile: Profile }) {
   const showCompanyNav =
     profile.role === "company_admin" || profile.role === "hr"
   const showSuperAdminNav = profile.role === "super_admin"
+  const showApprovalsNav =
+    profile.role === "company_admin" ||
+    profile.role === "hr" ||
+    profile.role === "manager"
 
   return (
     <Sidebar collapsible="icon">
@@ -102,6 +114,28 @@ export function AppSidebar({ profile }: { profile: Profile }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {EMPLOYEES_NAV.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      isActive={pathname.startsWith(item.url)}
+                      tooltip={item.title}
+                      render={<Link href={item.url} />}
+                    >
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {showApprovalsNav && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Team</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {APPROVALS_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}

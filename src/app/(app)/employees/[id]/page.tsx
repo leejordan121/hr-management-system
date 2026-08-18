@@ -7,10 +7,12 @@ import { createClient } from "@/lib/supabase/server";
 import type { Branch, Department } from "@/lib/types/company";
 import type { EmployeeDocument } from "@/lib/types/document";
 import type { Employee } from "@/lib/types/employee";
+import type { LeaveBalance, LeaveRequest, LeaveType } from "@/lib/types/leave";
 import type { Shift } from "@/lib/types/shift";
 
 import { DocumentsManager } from "./documents-manager";
 import { EmployeeProfileForm } from "./employee-profile-form";
+import { LeaveBalancesManager } from "./leave-balances-manager";
 
 export default async function EmployeeDetailPage({
   params,
@@ -26,6 +28,8 @@ export default async function EmployeeDetailPage({
   if (!profile.company_id) redirect("/");
 
   const supabase = await createClient();
+  const currentYear = new Date().getFullYear();
+
   const [
     { data: employee },
     { data: branches },
@@ -33,6 +37,9 @@ export default async function EmployeeDetailPage({
     { data: people },
     { data: documents },
     { data: shifts },
+    { data: leaveTypes },
+    { data: leaveBalances },
+    { data: leaveRequests },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -71,6 +78,24 @@ export default async function EmployeeDetailPage({
       .eq("company_id", profile.company_id)
       .order("name")
       .returns<Shift[]>(),
+    supabase
+      .from("leave_types")
+      .select("*")
+      .eq("company_id", profile.company_id)
+      .eq("is_active", true)
+      .order("name")
+      .returns<LeaveType[]>(),
+    supabase
+      .from("leave_balances")
+      .select("*")
+      .eq("employee_id", id)
+      .eq("year", currentYear)
+      .returns<LeaveBalance[]>(),
+    supabase
+      .from("leave_requests")
+      .select("*")
+      .eq("employee_id", id)
+      .returns<LeaveRequest[]>(),
   ]);
 
   if (!employee) notFound();
@@ -87,6 +112,7 @@ export default async function EmployeeDetailPage({
                 Documents
                 {documents && documents.length > 0 ? ` (${documents.length})` : ""}
               </TabsTrigger>
+              <TabsTrigger value="leave">Leave</TabsTrigger>
             </TabsList>
             <TabsContent value="profile">
               <EmployeeProfileForm
@@ -100,6 +126,15 @@ export default async function EmployeeDetailPage({
             </TabsContent>
             <TabsContent value="documents">
               <DocumentsManager employeeId={employee.id} documents={documents ?? []} />
+            </TabsContent>
+            <TabsContent value="leave">
+              <LeaveBalancesManager
+                employeeId={employee.id}
+                leaveTypes={leaveTypes ?? []}
+                balances={leaveBalances ?? []}
+                requests={leaveRequests ?? []}
+                year={currentYear}
+              />
             </TabsContent>
           </Tabs>
         </div>
