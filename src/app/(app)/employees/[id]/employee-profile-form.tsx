@@ -30,6 +30,7 @@ import {
   EMPLOYMENT_TYPE_LABELS,
   type Employee,
 } from "@/lib/types/employee";
+import type { Shift } from "@/lib/types/shift";
 import {
   ASSIGNABLE_ROLE_VALUES,
   EMPLOYEE_STATUS_VALUES,
@@ -65,12 +66,14 @@ export function EmployeeProfileForm({
   branches,
   departments,
   people,
+  shifts,
   canChangeRole,
 }: {
   employee: Employee;
   branches: Branch[];
   departments: Department[];
   people: Employee[];
+  shifts: Shift[];
   canChangeRole: boolean;
 }) {
   const [isPending, startTransition] = useTransition();
@@ -98,6 +101,7 @@ export function EmployeeProfileForm({
       branch_id: employee.branch_id ?? "",
       department_id: employee.department_id ?? "",
       manager_id: employee.manager_id ?? "",
+      shift_id: employee.shift_id ?? "",
       employment_type: employee.employment_type ?? "",
       employee_status: employee.employee_status,
       joining_date: employee.joining_date ?? "",
@@ -149,6 +153,13 @@ export function EmployeeProfileForm({
   const employmentTypeItems = useMemo(
     () => ({ [NONE]: "None", ...EMPLOYMENT_TYPE_LABELS }),
     [],
+  );
+  const shiftItems = useMemo(
+    () => ({
+      [NONE]: "Inherit from department",
+      ...Object.fromEntries(shifts.map((s) => [s.id, s.name])),
+    }),
+    [shifts],
   );
 
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -356,6 +367,37 @@ export function EmployeeProfileForm({
                       {people.map((person) => (
                         <SelectItem key={person.id} value={person.id}>
                           {person.full_name ?? person.email}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="shift_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Shift</FormLabel>
+                  <Select
+                    items={shiftItems}
+                    value={field.value || NONE}
+                    onValueChange={(v) => field.onChange(v === NONE ? "" : v)}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value={NONE}>
+                        Inherit from department
+                      </SelectItem>
+                      {shifts.map((shift) => (
+                        <SelectItem key={shift.id} value={shift.id}>
+                          {shift.name}
                         </SelectItem>
                       ))}
                     </SelectContent>

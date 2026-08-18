@@ -50,6 +50,7 @@ export async function createDepartment(
     branch_id: data.branch_id || null,
     parent_department_id: data.parent_department_id || null,
     department_head_id: data.department_head_id || null,
+    default_shift_id: data.default_shift_id || null,
     description: data.description || null,
   });
 
@@ -88,6 +89,7 @@ export async function updateDepartment(
       branch_id: data.branch_id || null,
       parent_department_id: data.parent_department_id || null,
       department_head_id: data.department_head_id || null,
+      default_shift_id: data.default_shift_id || null,
       description: data.description || null,
     })
     .eq("id", departmentId);

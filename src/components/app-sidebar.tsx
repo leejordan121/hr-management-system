@@ -6,6 +6,7 @@ import {
   Building,
   Building2,
   CalendarClock,
+  Clock,
   LayoutDashboard,
   Network,
   UserRound,
@@ -36,6 +37,7 @@ const COMPANY_NAV = [
   { title: "Company Profile", url: "/company/profile", icon: Building2 },
   { title: "Branches", url: "/company/branches", icon: Building },
   { title: "Departments", url: "/company/departments", icon: Network },
+  { title: "Shifts", url: "/company/shifts", icon: Clock },
 ]
 
 const EMPLOYEES_NAV = [

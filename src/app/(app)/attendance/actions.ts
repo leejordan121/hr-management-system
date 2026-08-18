@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 
+import { getEffectiveShift, isLateCheckIn } from "@/lib/shifts/effective-shift";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
+import type { AttendanceStatus } from "@/lib/types/attendance";
 
 export type ActionResult = { error: string } | { success: true };
 
@@ -42,12 +44,27 @@ export async function checkIn(remote: boolean): Promise<ActionResult> {
     return { error: "You've already checked in today." };
   }
 
+  let status: AttendanceStatus = remote ? "work_from_home" : "present";
+  if (!remote) {
+    const shift = await getEffectiveShift(supabase, profile);
+    if (shift) {
+      const { data: company } = await supabase
+        .from("companies")
+        .select("timezone")
+        .eq("id", profile.company_id)
+        .maybeSingle();
+      if (company && isLateCheckIn(shift, company.timezone, new Date())) {
+        status = "late";
+      }
+    }
+  }
+
   const { error } = await supabase.from("attendance").insert({
     company_id: profile.company_id,
     employee_id: profile.id,
     date: today(),
     check_in: new Date().toISOString(),
-    status: remote ? "work_from_home" : "present",
+    status,
   });
 
   if (error) return { error: error.message };

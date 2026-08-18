@@ -54,6 +54,7 @@ export const employeeProfileSchema = z.object({
   branch_id: optionalUuid,
   department_id: optionalUuid,
   manager_id: optionalUuid,
+  shift_id: optionalUuid,
   employment_type: z
     .union([z.literal(""), z.enum(EMPLOYMENT_TYPE_VALUES)])
     .optional(),

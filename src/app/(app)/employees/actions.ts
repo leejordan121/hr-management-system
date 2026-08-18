@@ -67,6 +67,7 @@ export async function updateEmployee(
       branch_id: data.branch_id || null,
       department_id: data.department_id || null,
       manager_id: data.manager_id || null,
+      shift_id: data.shift_id || null,
       employment_type: data.employment_type || null,
       employee_status: data.employee_status,
       joining_date: data.joining_date || null,

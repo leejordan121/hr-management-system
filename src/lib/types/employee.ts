@@ -25,6 +25,7 @@ export type Employee = {
   branch_id: string | null;
   department_id: string | null;
   manager_id: string | null;
+  shift_id: string | null;
   role: UserRole;
   full_name: string | null;
   email: string;

@@ -48,6 +48,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import type { Branch, Department } from "@/lib/types/company";
 import type { Profile } from "@/lib/supabase/get-profile";
+import { formatTimeOfDay, type Shift } from "@/lib/types/shift";
 import {
   departmentSchema,
   type DepartmentInput,
@@ -64,12 +65,14 @@ export function DepartmentsManager({
   departments,
   branches,
   people,
+  shifts,
   canManage,
 }: {
   companyId: string;
   departments: Department[];
   branches: Branch[];
   people: MinimalProfile[];
+  shifts: Shift[];
   canManage: boolean;
 }) {
   const [formOpen, setFormOpen] = useState(false);
@@ -88,6 +91,10 @@ export function DepartmentsManager({
   const peopleById = useMemo(
     () => new Map(people.map((p) => [p.id, p])),
     [people],
+  );
+  const shiftsById = useMemo(
+    () => new Map(shifts.map((s) => [s.id, s])),
+    [shifts],
   );
 
   function openCreate() {
@@ -119,13 +126,14 @@ export function DepartmentsManager({
               <TableHead>Branch</TableHead>
               <TableHead>Parent department</TableHead>
               <TableHead>Department head</TableHead>
+              <TableHead>Default shift</TableHead>
               {canManage && <TableHead className="w-10" />}
             </TableRow>
           </TableHeader>
           <TableBody>
             {departments.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={canManage ? 5 : 4}>
+                <TableCell colSpan={canManage ? 6 : 5}>
                   <EmptyState
                     icon={Network}
                     title="No departments yet"
@@ -166,6 +174,16 @@ export function DepartmentsManager({
                         "—")
                       : "—"}
                   </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {dept.default_shift_id
+                      ? (() => {
+                          const shift = shiftsById.get(dept.default_shift_id);
+                          return shift
+                            ? `${shift.name} (${formatTimeOfDay(shift.start_time)}–${formatTimeOfDay(shift.end_time)})`
+                            : "—";
+                        })()
+                      : "—"}
+                  </TableCell>
                   {canManage && (
                     <TableCell>
                       <DropdownMenu>
@@ -204,6 +222,7 @@ export function DepartmentsManager({
         branches={branches}
         departments={departments}
         people={people}
+        shifts={shifts}
       />
 
       <Dialog
@@ -259,6 +278,7 @@ function DepartmentFormDialog({
   branches,
   departments,
   people,
+  shifts,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -267,6 +287,7 @@ function DepartmentFormDialog({
   branches: Branch[];
   departments: Department[];
   people: MinimalProfile[];
+  shifts: Shift[];
 }) {
   const [isPending, startTransition] = useTransition();
 
@@ -278,6 +299,7 @@ function DepartmentFormDialog({
       branch_id: department?.branch_id ?? "",
       parent_department_id: department?.parent_department_id ?? "",
       department_head_id: department?.department_head_id ?? "",
+      default_shift_id: department?.default_shift_id ?? "",
       description: department?.description ?? "",
     },
   });
@@ -308,6 +330,13 @@ function DepartmentFormDialog({
       ),
     }),
     [people],
+  );
+  const shiftItems = useMemo(
+    () => ({
+      [NONE]: "None",
+      ...Object.fromEntries(shifts.map((s) => [s.id, s.name])),
+    }),
+    [shifts],
   );
 
   function onSubmit(values: DepartmentInput) {
@@ -441,6 +470,35 @@ function DepartmentFormDialog({
                         {people.map((person) => (
                           <SelectItem key={person.id} value={person.id}>
                             {person.full_name ?? person.email}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="default_shift_id"
+                render={({ field }) => (
+                  <FormItem className="sm:col-span-2">
+                    <FormLabel>Default shift</FormLabel>
+                    <Select
+                      items={shiftItems}
+                      value={field.value || NONE}
+                      onValueChange={(v) => field.onChange(v === NONE ? "" : v)}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value={NONE}>None</SelectItem>
+                        {shifts.map((shift) => (
+                          <SelectItem key={shift.id} value={shift.id}>
+                            {shift.name}
                           </SelectItem>
                         ))}
                       </SelectContent>

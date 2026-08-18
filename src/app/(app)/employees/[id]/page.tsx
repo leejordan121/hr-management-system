@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Branch, Department } from "@/lib/types/company";
 import type { EmployeeDocument } from "@/lib/types/document";
 import type { Employee } from "@/lib/types/employee";
+import type { Shift } from "@/lib/types/shift";
 
 import { DocumentsManager } from "./documents-manager";
 import { EmployeeProfileForm } from "./employee-profile-form";
@@ -31,6 +32,7 @@ export default async function EmployeeDetailPage({
     { data: departments },
     { data: people },
     { data: documents },
+    { data: shifts },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -63,6 +65,12 @@ export default async function EmployeeDetailPage({
       .eq("company_id", profile.company_id)
       .order("created_at", { ascending: false })
       .returns<EmployeeDocument[]>(),
+    supabase
+      .from("shifts")
+      .select("*")
+      .eq("company_id", profile.company_id)
+      .order("name")
+      .returns<Shift[]>(),
   ]);
 
   if (!employee) notFound();
@@ -86,6 +94,7 @@ export default async function EmployeeDetailPage({
                 branches={branches ?? []}
                 departments={departments ?? []}
                 people={(people ?? []).filter((p) => p.id !== employee.id)}
+                shifts={shifts ?? []}
                 canChangeRole={profile.role === "company_admin"}
               />
             </TabsContent>

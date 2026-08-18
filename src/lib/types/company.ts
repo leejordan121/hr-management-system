@@ -42,6 +42,7 @@ export type Department = {
   branch_id: string | null;
   parent_department_id: string | null;
   department_head_id: string | null;
+  default_shift_id: string | null;
   name: string;
   code: string | null;
   description: string | null;

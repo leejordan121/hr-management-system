@@ -13,6 +13,7 @@ export type Profile = {
   branch_id: string | null;
   department_id: string | null;
   manager_id: string | null;
+  shift_id: string | null;
   role: UserRole;
   full_name: string | null;
   email: string;
@@ -33,7 +34,7 @@ export async function getCurrentProfile(): Promise<Profile | null> {
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "id, company_id, branch_id, department_id, manager_id, role, full_name, email, is_active",
+      "id, company_id, branch_id, department_id, manager_id, shift_id, role, full_name, email, is_active",
     )
     .eq("id", user.id)
     .single();

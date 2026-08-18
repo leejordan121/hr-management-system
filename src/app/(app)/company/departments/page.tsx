@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import type { Branch, Department } from "@/lib/types/company";
+import type { Shift } from "@/lib/types/shift";
 
 import { DepartmentsManager } from "./departments-manager";
 
@@ -13,7 +14,7 @@ export default async function DepartmentsPage() {
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
 
   const supabase = await createClient();
-  const [{ data: departments }, { data: branches }, { data: people }] =
+  const [{ data: departments }, { data: branches }, { data: people }, { data: shifts }] =
     await Promise.all([
       supabase
         .from("departments")
@@ -32,6 +33,12 @@ export default async function DepartmentsPage() {
         .select("id, full_name, email")
         .eq("company_id", profile.company_id)
         .order("full_name"),
+      supabase
+        .from("shifts")
+        .select("*")
+        .eq("company_id", profile.company_id)
+        .order("name")
+        .returns<Shift[]>(),
     ]);
 
   const canManage = profile.role === "company_admin" || profile.role === "hr";
@@ -45,6 +52,7 @@ export default async function DepartmentsPage() {
           departments={departments ?? []}
           branches={branches ?? []}
           people={people ?? []}
+          shifts={shifts ?? []}
           canManage={canManage}
         />
       </div>

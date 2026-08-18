@@ -229,8 +229,11 @@ async function HrAdminDashboard({
           />
           <StatCard
             label="Late employees"
-            comingSoon="Working Hours & Shifts (Module 8)"
+            value={attendanceStats.lateToday}
             icon={Clock}
+            tone={attendanceStats.lateToday > 0 ? "warning" : "muted"}
+            description="Checked in after their shift's grace period"
+            href="/attendance/team"
           />
         </DashboardSection>
 

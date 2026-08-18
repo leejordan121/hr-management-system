@@ -8,6 +8,7 @@ export const departmentSchema = z.object({
   branch_id: optionalUuid,
   parent_department_id: optionalUuid,
   department_head_id: optionalUuid,
+  default_shift_id: optionalUuid,
   description: z
     .union([z.literal(""), z.string().trim().max(1000)])
     .optional(),

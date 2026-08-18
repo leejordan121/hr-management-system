@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 
+import { Clock } from "lucide-react";
+
 import { SiteHeader } from "@/components/site-header";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type badgeVariants } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -10,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getEffectiveShift } from "@/lib/shifts/effective-shift";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -17,9 +20,26 @@ import {
   computeWorkedMinutes,
   formatMinutes,
   type AttendanceRecord,
+  type AttendanceStatus,
 } from "@/lib/types/attendance";
+import { formatTimeOfDay, formatWorkingDays } from "@/lib/types/shift";
+import type { VariantProps } from "class-variance-authority";
 
 import { AttendanceTracker } from "./attendance-tracker";
+
+type BadgeVariant = VariantProps<typeof badgeVariants>["variant"];
+
+const STATUS_BADGE_VARIANT: Record<AttendanceStatus, BadgeVariant> = {
+  present: "success",
+  work_from_home: "success",
+  late: "warning",
+  half_day: "warning",
+  business_trip: "secondary",
+  leave: "secondary",
+  holiday: "outline",
+  weekend: "outline",
+  absent: "destructive",
+};
 
 function todayStr() {
   return new Date().toISOString().slice(0, 10);
@@ -31,7 +51,7 @@ export default async function AttendancePage() {
   if (!profile.company_id) redirect("/");
 
   const supabase = await createClient();
-  const [{ data: todayRecord }, { data: history }] = await Promise.all([
+  const [{ data: todayRecord }, { data: history }, shift] = await Promise.all([
     supabase
       .from("attendance")
       .select("*")
@@ -45,12 +65,28 @@ export default async function AttendancePage() {
       .order("date", { ascending: false })
       .limit(14)
       .returns<AttendanceRecord[]>(),
+    getEffectiveShift(supabase, profile),
   ]);
 
   return (
     <>
       <SiteHeader title="My Attendance" />
       <div className="flex-1 space-y-6 p-6">
+        {shift && (
+          <div className="flex items-center gap-2 rounded-xl border bg-card p-4 text-sm">
+            <Clock className="size-4 shrink-0 text-muted-foreground" />
+            <span>
+              <span className="font-medium">{shift.name}</span>
+              <span className="text-muted-foreground">
+                {" "}
+                · {formatTimeOfDay(shift.start_time)}–
+                {formatTimeOfDay(shift.end_time)} ·{" "}
+                {formatWorkingDays(shift.working_days)}
+              </span>
+            </span>
+          </div>
+        )}
+
         <AttendanceTracker today={todayRecord} />
 
         <div>
@@ -108,7 +144,7 @@ export default async function AttendancePage() {
                         {formatMinutes(computeWorkedMinutes(record))}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline">
+                        <Badge variant={STATUS_BADGE_VARIANT[record.status]}>
                           {ATTENDANCE_STATUS_LABELS[record.status]}
                         </Badge>
                       </TableCell>

@@ -160,7 +160,7 @@ export async function getTodayAttendanceStats(companyId: string) {
   const supabase = await createClient();
   const today = new Date().toISOString().slice(0, 10);
 
-  const [{ count: checkedInToday }, { count: workingRemotely }] =
+  const [{ count: checkedInToday }, { count: workingRemotely }, { count: lateToday }] =
     await Promise.all([
       supabase
         .from("attendance")
@@ -174,11 +174,18 @@ export async function getTodayAttendanceStats(companyId: string) {
         .eq("company_id", companyId)
         .eq("date", today)
         .eq("status", "work_from_home"),
+      supabase
+        .from("attendance")
+        .select("*", { count: "exact", head: true })
+        .eq("company_id", companyId)
+        .eq("date", today)
+        .eq("status", "late"),
     ]);
 
   return {
     checkedInToday: checkedInToday ?? 0,
     workingRemotely: workingRemotely ?? 0,
+    lateToday: lateToday ?? 0,
   };
 }
 
