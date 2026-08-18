@@ -1,0 +1,636 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMemo, useRef, useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { Branch, Department } from "@/lib/types/company";
+import {
+  EMPLOYEE_STATUS_LABELS,
+  EMPLOYMENT_TYPE_LABELS,
+  type Employee,
+} from "@/lib/types/employee";
+import {
+  ASSIGNABLE_ROLE_VALUES,
+  EMPLOYEE_STATUS_VALUES,
+  EMPLOYMENT_TYPE_VALUES,
+  employeeProfileSchema,
+  type EmployeeProfileInput,
+} from "@/lib/validations/employee";
+
+import { updateEmployee, uploadEmployeeAvatar } from "../actions";
+
+const NONE = "__none__";
+
+const ROLE_LABELS: Record<(typeof ASSIGNABLE_ROLE_VALUES)[number], string> = {
+  company_admin: "Company Admin",
+  hr: "HR",
+  manager: "Manager",
+  employee: "Employee",
+};
+
+function initials(name: string) {
+  return (
+    name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "?"
+  );
+}
+
+export function EmployeeProfileForm({
+  employee,
+  branches,
+  departments,
+  people,
+  canChangeRole,
+}: {
+  employee: Employee;
+  branches: Branch[];
+  departments: Department[];
+  people: Employee[];
+  canChangeRole: boolean;
+}) {
+  const [isPending, startTransition] = useTransition();
+  const [isUploading, setIsUploading] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState(employee.avatar_url);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const displayName = employee.full_name ?? employee.email;
+
+  const form = useForm({
+    resolver: zodResolver(employeeProfileSchema),
+    defaultValues: {
+      full_name: employee.full_name ?? "",
+      job_title: employee.job_title ?? "",
+      employee_number: employee.employee_number ?? "",
+      phone: employee.phone ?? "",
+      gender: employee.gender ?? "",
+      date_of_birth: employee.date_of_birth ?? "",
+      nationality: employee.nationality ?? "",
+      address_line1: employee.address_line1 ?? "",
+      city: employee.city ?? "",
+      country: employee.country ?? "",
+      emergency_contact_name: employee.emergency_contact_name ?? "",
+      emergency_contact_phone: employee.emergency_contact_phone ?? "",
+      branch_id: employee.branch_id ?? "",
+      department_id: employee.department_id ?? "",
+      manager_id: employee.manager_id ?? "",
+      employment_type: employee.employment_type ?? "",
+      employee_status: employee.employee_status,
+      joining_date: employee.joining_date ?? "",
+      confirmation_date: employee.confirmation_date ?? "",
+      probation_end_date: employee.probation_end_date ?? "",
+      contract_start_date: employee.contract_start_date ?? "",
+      contract_end_date: employee.contract_end_date ?? "",
+      work_location: employee.work_location ?? "",
+      role: employee.role === "super_admin" ? "employee" : employee.role,
+    },
+  });
+
+  function onSubmit(values: EmployeeProfileInput) {
+    startTransition(async () => {
+      const result = await updateEmployee(employee.id, values);
+      if ("error" in result) {
+        toast.error(result.error);
+      } else {
+        toast.success("Employee updated");
+      }
+    });
+  }
+
+  // Base UI's <Select.Value> needs an explicit value->label map — see
+  // employee-directory.tsx for the full explanation.
+  const departmentItems = useMemo(
+    () => ({
+      [NONE]: "None",
+      ...Object.fromEntries(departments.map((d) => [d.id, d.name])),
+    }),
+    [departments],
+  );
+  const branchItems = useMemo(
+    () => ({
+      [NONE]: "None",
+      ...Object.fromEntries(branches.map((b) => [b.id, b.name])),
+    }),
+    [branches],
+  );
+  const managerItems = useMemo(
+    () => ({
+      [NONE]: "None",
+      ...Object.fromEntries(
+        people.map((p) => [p.id, p.full_name ?? p.email]),
+      ),
+    }),
+    [people],
+  );
+  const employmentTypeItems = useMemo(
+    () => ({ [NONE]: "None", ...EMPLOYMENT_TYPE_LABELS }),
+    [],
+  );
+
+  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.set("avatar", file);
+    const result = await uploadEmployeeAvatar(employee.id, formData);
+    setIsUploading(false);
+
+    if ("error" in result) {
+      toast.error(result.error);
+      return;
+    }
+    setAvatarUrl(URL.createObjectURL(file));
+    toast.success("Photo updated");
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <Card>
+          <CardContent className="flex items-center gap-4">
+            <Avatar className="size-16">
+              <AvatarImage src={avatarUrl ?? undefined} alt={displayName} />
+              <AvatarFallback className="text-lg">
+                {initials(displayName)}
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarChange}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isUploading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {isUploading ? "Uploading..." : "Change photo"}
+              </Button>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {employee.email}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Employment information</CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="full_name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full name</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="employee_number"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Employee number</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="job_title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Job title</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="role"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Role</FormLabel>
+                  <Select
+                    items={ROLE_LABELS}
+                    disabled={!canChangeRole}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {ASSIGNABLE_ROLE_VALUES.map((role) => (
+                        <SelectItem key={role} value={role}>
+                          {ROLE_LABELS[role]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="department_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Department</FormLabel>
+                  <Select
+                    items={departmentItems}
+                    value={field.value || NONE}
+                    onValueChange={(v) => field.onChange(v === NONE ? "" : v)}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value={NONE}>None</SelectItem>
+                      {departments.map((dept) => (
+                        <SelectItem key={dept.id} value={dept.id}>
+                          {dept.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="branch_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Branch</FormLabel>
+                  <Select
+                    items={branchItems}
+                    value={field.value || NONE}
+                    onValueChange={(v) => field.onChange(v === NONE ? "" : v)}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value={NONE}>None</SelectItem>
+                      {branches.map((branch) => (
+                        <SelectItem key={branch.id} value={branch.id}>
+                          {branch.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="manager_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Manager</FormLabel>
+                  <Select
+                    items={managerItems}
+                    value={field.value || NONE}
+                    onValueChange={(v) => field.onChange(v === NONE ? "" : v)}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value={NONE}>None</SelectItem>
+                      {people.map((person) => (
+                        <SelectItem key={person.id} value={person.id}>
+                          {person.full_name ?? person.email}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="employment_type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Employment type</FormLabel>
+                  <Select
+                    items={employmentTypeItems}
+                    value={field.value || NONE}
+                    onValueChange={(v) => field.onChange(v === NONE ? "" : v)}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value={NONE}>None</SelectItem>
+                      {EMPLOYMENT_TYPE_VALUES.map((type) => (
+                        <SelectItem key={type} value={type}>
+                          {EMPLOYMENT_TYPE_LABELS[type]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="employee_status"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Status</FormLabel>
+                  <Select
+                    items={EMPLOYEE_STATUS_LABELS}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {EMPLOYEE_STATUS_VALUES.map((status) => (
+                        <SelectItem key={status} value={status}>
+                          {EMPLOYEE_STATUS_LABELS[status]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="work_location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Work location</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="joining_date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Joining date</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="confirmation_date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Confirmation date</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="probation_end_date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Probation end date</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="contract_start_date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Contract start</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="contract_end_date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Contract end</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Personal information</CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Phone</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="gender"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Gender</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="date_of_birth"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Date of birth</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="nationality"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nationality</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="address_line1"
+              render={({ field }) => (
+                <FormItem className="sm:col-span-2">
+                  <FormLabel>Address</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="city"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>City</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="country"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Country</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="emergency_contact_name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Emergency contact name</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="emergency_contact_phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Emergency contact phone</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
+
+        <Button type="submit" disabled={isPending}>
+          {isPending ? "Saving..." : "Save changes"}
+        </Button>
+      </form>
+    </Form>
+  );
+}

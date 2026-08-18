@@ -1,0 +1,100 @@
+import { notFound, redirect } from "next/navigation";
+
+import { SiteHeader } from "@/components/site-header";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getCurrentProfile } from "@/lib/supabase/get-profile";
+import { createClient } from "@/lib/supabase/server";
+import type { Branch, Department } from "@/lib/types/company";
+import type { EmployeeDocument } from "@/lib/types/document";
+import type { Employee } from "@/lib/types/employee";
+
+import { DocumentsManager } from "./documents-manager";
+import { EmployeeProfileForm } from "./employee-profile-form";
+
+export default async function EmployeeDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const profile = await getCurrentProfile();
+  if (!profile) redirect("/login");
+  if (profile.role !== "company_admin" && profile.role !== "hr") {
+    redirect("/");
+  }
+  if (!profile.company_id) redirect("/");
+
+  const supabase = await createClient();
+  const [
+    { data: employee },
+    { data: branches },
+    { data: departments },
+    { data: people },
+    { data: documents },
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", id)
+      .eq("company_id", profile.company_id)
+      .single<Employee>(),
+    supabase
+      .from("branches")
+      .select("*")
+      .eq("company_id", profile.company_id)
+      .order("name")
+      .returns<Branch[]>(),
+    supabase
+      .from("departments")
+      .select("*")
+      .eq("company_id", profile.company_id)
+      .order("name")
+      .returns<Department[]>(),
+    supabase
+      .from("profiles")
+      .select("*")
+      .eq("company_id", profile.company_id)
+      .order("full_name")
+      .returns<Employee[]>(),
+    supabase
+      .from("employee_documents")
+      .select("*")
+      .eq("employee_id", id)
+      .eq("company_id", profile.company_id)
+      .order("created_at", { ascending: false })
+      .returns<EmployeeDocument[]>(),
+  ]);
+
+  if (!employee) notFound();
+
+  return (
+    <>
+      <SiteHeader title={employee.full_name ?? employee.email} />
+      <div className="flex-1 p-6">
+        <div className="mx-auto max-w-3xl">
+          <Tabs defaultValue="profile">
+            <TabsList>
+              <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="documents">
+                Documents
+                {documents && documents.length > 0 ? ` (${documents.length})` : ""}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="profile">
+              <EmployeeProfileForm
+                employee={employee}
+                branches={branches ?? []}
+                departments={departments ?? []}
+                people={(people ?? []).filter((p) => p.id !== employee.id)}
+                canChangeRole={profile.role === "company_admin"}
+              />
+            </TabsContent>
+            <TabsContent value="documents">
+              <DocumentsManager employeeId={employee.id} documents={documents ?? []} />
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+    </>
+  );
+}

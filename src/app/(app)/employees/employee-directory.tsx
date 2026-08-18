@@ -1,0 +1,305 @@
+"use client";
+
+import { Plus, Search, SearchX, UserRound } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+
+import { EmptyState } from "@/components/empty-state";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge, type badgeVariants } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { Branch, Department } from "@/lib/types/company";
+import {
+  EMPLOYEE_STATUS_LABELS,
+  EMPLOYMENT_TYPE_LABELS,
+  type Employee,
+  type EmployeeStatus,
+} from "@/lib/types/employee";
+import type { VariantProps } from "class-variance-authority";
+
+import { InviteEmployeeDialog } from "./invite-employee-dialog";
+
+const ALL = "__all__";
+
+type BadgeVariant = VariantProps<typeof badgeVariants>["variant"];
+
+const STATUS_BADGE_VARIANT: Record<EmployeeStatus, BadgeVariant> = {
+  active: "success",
+  probation: "warning",
+  on_leave: "secondary",
+  suspended: "destructive",
+  resigned: "outline",
+  terminated: "destructive",
+  retired: "outline",
+  archived: "outline",
+};
+
+type EmployeeRow = Employee & {
+  departments: { name: string } | null;
+  branches: { name: string } | null;
+};
+
+function initials(name: string) {
+  return (
+    name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "?"
+  );
+}
+
+export function EmployeeDirectory({
+  companyId,
+  employees,
+  branches,
+  departments,
+  initialStatusFilter,
+  initialDepartmentFilter,
+}: {
+  companyId: string;
+  employees: EmployeeRow[];
+  branches: Branch[];
+  departments: Department[];
+  initialStatusFilter?: string;
+  initialDepartmentFilter?: string;
+}) {
+  const [search, setSearch] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState(
+    initialDepartmentFilter ?? ALL,
+  );
+  const [branchFilter, setBranchFilter] = useState(ALL);
+  const [statusFilter, setStatusFilter] = useState(initialStatusFilter ?? ALL);
+  const [inviteOpen, setInviteOpen] = useState(false);
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return employees.filter((employee) => {
+      if (
+        query &&
+        !employee.full_name?.toLowerCase().includes(query) &&
+        !employee.email.toLowerCase().includes(query) &&
+        !employee.job_title?.toLowerCase().includes(query)
+      ) {
+        return false;
+      }
+      if (departmentFilter !== ALL && employee.department_id !== departmentFilter) {
+        return false;
+      }
+      if (branchFilter !== ALL && employee.branch_id !== branchFilter) {
+        return false;
+      }
+      if (statusFilter !== ALL && employee.employee_status !== statusFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [employees, search, departmentFilter, branchFilter, statusFilter]);
+
+  // Base UI's <Select.Value> needs an explicit value->label map to render
+  // the selected label — unlike Radix, it won't infer it from the rendered
+  // <SelectItem> children.
+  const departmentItems = useMemo<Record<string, string>>(
+    () => ({
+      [ALL]: "All departments",
+      ...Object.fromEntries(departments.map((d) => [d.id, d.name])),
+    }),
+    [departments],
+  );
+  const branchItems = useMemo<Record<string, string>>(
+    () => ({
+      [ALL]: "All branches",
+      ...Object.fromEntries(branches.map((b) => [b.id, b.name])),
+    }),
+    [branches],
+  );
+  const statusItems = useMemo<Record<string, string>>(
+    () => ({ [ALL]: "All statuses", ...EMPLOYEE_STATUS_LABELS }),
+    [],
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search name, email, title..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-56 pl-8"
+            />
+          </div>
+          <Select
+            value={departmentFilter}
+            onValueChange={(v) => setDepartmentFilter(v ?? ALL)}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="Department">
+                {(value: string) => departmentItems[value] ?? "Department"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All departments</SelectItem>
+              {departments.map((dept) => (
+                <SelectItem key={dept.id} value={dept.id}>
+                  {dept.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={branchFilter}
+            onValueChange={(v) => setBranchFilter(v ?? ALL)}
+          >
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="Branch">
+                {(value: string) => branchItems[value] ?? "Branch"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All branches</SelectItem>
+              {branches.map((branch) => (
+                <SelectItem key={branch.id} value={branch.id}>
+                  {branch.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={statusFilter}
+            onValueChange={(v) => setStatusFilter(v ?? ALL)}
+          >
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="Status">
+                {(value: string) => statusItems[value] ?? "Status"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All statuses</SelectItem>
+              {Object.entries(EMPLOYEE_STATUS_LABELS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <Button onClick={() => setInviteOpen(true)}>
+          <Plus />
+          Add employee
+        </Button>
+      </div>
+
+      <div className="rounded-lg border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Job title</TableHead>
+              <TableHead>Department</TableHead>
+              <TableHead>Branch</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6}>
+                  {employees.length === 0 ? (
+                    <EmptyState
+                      icon={UserRound}
+                      title="No employees yet"
+                      description="Add your first employee to start building your directory."
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={SearchX}
+                      title="No employees match these filters"
+                      description="Try a different search term or clear the filters above."
+                    />
+                  )}
+                </TableCell>
+              </TableRow>
+            ) : (
+              filtered.map((employee) => {
+                const name = employee.full_name ?? employee.email;
+                return (
+                  <TableRow key={employee.id}>
+                    <TableCell>
+                      <Link
+                        href={`/employees/${employee.id}`}
+                        className="flex items-center gap-3 hover:underline"
+                      >
+                        <Avatar className="size-8">
+                          <AvatarImage
+                            src={employee.avatar_url ?? undefined}
+                            alt={name}
+                          />
+                          <AvatarFallback>{initials(name)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-medium">{name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {employee.email}
+                          </p>
+                        </div>
+                      </Link>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {employee.job_title ?? "—"}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {employee.departments?.name ?? "—"}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {employee.branches?.name ?? "—"}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {employee.employment_type
+                        ? EMPLOYMENT_TYPE_LABELS[employee.employment_type]
+                        : "—"}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={STATUS_BADGE_VARIANT[employee.employee_status]}>
+                        {EMPLOYEE_STATUS_LABELS[employee.employee_status]}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <InviteEmployeeDialog
+        open={inviteOpen}
+        onOpenChange={setInviteOpen}
+        companyId={companyId}
+        branches={branches}
+        departments={departments}
+        managers={employees}
+      />
+    </div>
+  );
+}

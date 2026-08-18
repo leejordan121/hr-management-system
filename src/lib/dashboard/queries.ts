@@ -1,0 +1,218 @@
+import { createClient } from "@/lib/supabase/server";
+import { EXPIRY_WARNING_DAYS } from "@/lib/types/document";
+
+export async function getPlatformStats() {
+  const supabase = await createClient();
+
+  const [{ count: companyCount }, { count: userCount }] = await Promise.all([
+    supabase.from("companies").select("*", { count: "exact", head: true }),
+    supabase.from("profiles").select("*", { count: "exact", head: true }),
+  ]);
+
+  return {
+    companyCount: companyCount ?? 0,
+    userCount: userCount ?? 0,
+  };
+}
+
+type DepartmentHeadcountRow = {
+  department_id: string | null;
+  departments: { name: string } | null;
+};
+
+export async function getCompanyHeadcountStats(companyId: string) {
+  const supabase = await createClient();
+
+  const startOfMonth = new Date();
+  startOfMonth.setDate(1);
+  startOfMonth.setHours(0, 0, 0, 0);
+
+  const [
+    { count: totalEmployees },
+    { count: activeEmployees },
+    { count: newThisMonth },
+    { data: departmentRows },
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("*", { count: "exact", head: true })
+      .eq("company_id", companyId),
+    supabase
+      .from("profiles")
+      .select("*", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .eq("employee_status", "active"),
+    supabase
+      .from("profiles")
+      .select("*", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .gte("created_at", startOfMonth.toISOString()),
+    supabase
+      .from("profiles")
+      .select("department_id, departments!profiles_department_id_fkey(name)")
+      .eq("company_id", companyId)
+      .not("department_id", "is", null)
+      .returns<DepartmentHeadcountRow[]>(),
+  ]);
+
+  const headcountByDepartment = new Map<
+    string,
+    { id: string; name: string; count: number }
+  >();
+
+  for (const row of departmentRows ?? []) {
+    if (!row.department_id) continue;
+    const existing = headcountByDepartment.get(row.department_id);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      headcountByDepartment.set(row.department_id, {
+        id: row.department_id,
+        name: row.departments?.name ?? "Unknown",
+        count: 1,
+      });
+    }
+  }
+
+  return {
+    totalEmployees: totalEmployees ?? 0,
+    activeEmployees: activeEmployees ?? 0,
+    newThisMonth: newThisMonth ?? 0,
+    departmentHeadcount: Array.from(headcountByDepartment.values()).sort(
+      (a, b) => b.count - a.count,
+    ),
+  };
+}
+
+// Birthdays/anniversaries recur yearly, so they can't be a plain date-range
+// query — compare month/day against "today" and roll over to next year if
+// it already passed this year.
+function isWithinNextRecurrence(
+  dateStr: string,
+  today: Date,
+  withinDays: number,
+) {
+  const date = new Date(dateStr);
+  const next = new Date(today.getFullYear(), date.getMonth(), date.getDate());
+  if (next < today) {
+    next.setFullYear(today.getFullYear() + 1);
+  }
+  const diffDays = Math.ceil(
+    (next.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+  );
+  return diffDays <= withinDays;
+}
+
+export async function getUpcomingEventStats(companyId: string, withinDays = 30) {
+  const supabase = await createClient();
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const warningDateStr = new Date(
+    today.getTime() + withinDays * 24 * 60 * 60 * 1000,
+  )
+    .toISOString()
+    .slice(0, 10);
+  const todayStr = today.toISOString().slice(0, 10);
+
+  const [{ data: birthdayRows }, { data: anniversaryRows }, { count: probationEndingSoon }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("date_of_birth")
+        .eq("company_id", companyId)
+        .not("date_of_birth", "is", null),
+      supabase
+        .from("profiles")
+        .select("joining_date")
+        .eq("company_id", companyId)
+        .not("joining_date", "is", null),
+      supabase
+        .from("profiles")
+        .select("*", { count: "exact", head: true })
+        .eq("company_id", companyId)
+        .eq("employee_status", "probation")
+        .not("probation_end_date", "is", null)
+        .gte("probation_end_date", todayStr)
+        .lte("probation_end_date", warningDateStr),
+    ]);
+
+  const upcomingBirthdays = (birthdayRows ?? []).filter(
+    (row) =>
+      row.date_of_birth &&
+      isWithinNextRecurrence(row.date_of_birth, today, withinDays),
+  ).length;
+
+  const upcomingWorkAnniversaries = (anniversaryRows ?? []).filter(
+    (row) =>
+      row.joining_date &&
+      isWithinNextRecurrence(row.joining_date, today, withinDays),
+  ).length;
+
+  return {
+    upcomingBirthdays,
+    upcomingWorkAnniversaries,
+    probationEndingSoon: probationEndingSoon ?? 0,
+  };
+}
+
+export async function getTodayAttendanceStats(companyId: string) {
+  const supabase = await createClient();
+  const today = new Date().toISOString().slice(0, 10);
+
+  const [{ count: checkedInToday }, { count: workingRemotely }] =
+    await Promise.all([
+      supabase
+        .from("attendance")
+        .select("*", { count: "exact", head: true })
+        .eq("company_id", companyId)
+        .eq("date", today)
+        .not("check_in", "is", null),
+      supabase
+        .from("attendance")
+        .select("*", { count: "exact", head: true })
+        .eq("company_id", companyId)
+        .eq("date", today)
+        .eq("status", "work_from_home"),
+    ]);
+
+  return {
+    checkedInToday: checkedInToday ?? 0,
+    workingRemotely: workingRemotely ?? 0,
+  };
+}
+
+export async function getExpiringDocumentStats(companyId: string) {
+  const supabase = await createClient();
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const warningDate = new Date(today);
+  warningDate.setDate(warningDate.getDate() + EXPIRY_WARNING_DAYS);
+  const todayStr = today.toISOString().slice(0, 10);
+  const warningDateStr = warningDate.toISOString().slice(0, 10);
+
+  const [{ count: documentsExpiringSoon }, { count: contractsExpiringSoon }] =
+    await Promise.all([
+      supabase
+        .from("employee_documents")
+        .select("*", { count: "exact", head: true })
+        .eq("company_id", companyId)
+        .not("expiry_date", "is", null)
+        .gte("expiry_date", todayStr)
+        .lte("expiry_date", warningDateStr),
+      supabase
+        .from("employee_documents")
+        .select("*", { count: "exact", head: true })
+        .eq("company_id", companyId)
+        .eq("document_type", "employment_contract")
+        .not("expiry_date", "is", null)
+        .gte("expiry_date", todayStr)
+        .lte("expiry_date", warningDateStr),
+    ]);
+
+  return {
+    documentsExpiringSoon: documentsExpiringSoon ?? 0,
+    contractsExpiringSoon: contractsExpiringSoon ?? 0,
+  };
+}

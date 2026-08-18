@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HR Management System
 
-## Getting Started
+Multi-company HR & Company Management platform. Built as Next.js (App Router) +
+Supabase (Postgres, Auth, Storage).
 
-First, run the development server:
+## Module 1 — System Overview (done)
+
+Hierarchy: `Super Admin -> Companies -> Company Admin/HR -> Managers -> Employees`.
+
+- `supabase/migrations/0001_module1_system_overview.sql` creates:
+  - `companies`, `branches`, `departments` (hierarchical via `parent_department_id`)
+  - `profiles` (one row per `auth.users` row — role, company/branch/department, `manager_id`)
+  - RLS policies on every table scoping reads/writes to `current_company_id()`,
+    with `super_admin` bypassing scoping entirely. This is what gives each
+    company isolated data.
+  - A trigger that creates a `profiles` row automatically when someone signs up.
+
+## Setup
+
+1. Create a Supabase project at [supabase.com](https://supabase.com).
+2. Copy `.env.local.example` to `.env.local` and fill in the URL/keys from
+   **Project Settings -> API**.
+3. Run the migration against your project:
+   - Easiest: paste the contents of `supabase/migrations/0001_module1_system_overview.sql`
+     into the Supabase SQL Editor and run it.
+   - Or, with the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
+     linked to your project: `supabase db push`.
+4. Create your first user (Supabase Dashboard -> Authentication -> Add user, or
+   sign up through `/login` once `npm run dev` is running). This auto-creates a
+   `profiles` row with `role = 'employee'` and no company.
+5. Promote that user to `super_admin` so you can start creating companies —
+   run in the SQL Editor:
+   ```sql
+   update public.profiles set role = 'super_admin' where email = 'you@example.com';
+   ```
+
+## Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). You'll be redirected to
+`/login` until signed in; after sign-in you land on a page showing your role
+and company scope, read back through RLS.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Next modules
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Module 3 (Company Management) will flesh out the `companies` table with the
+full profile fields (logo, tax IDs, currency, fiscal year, etc.) and add CRUD
+UI for companies/branches/departments. Module 4+ builds out Employee
+Management on top of `profiles`.

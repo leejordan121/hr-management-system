@@ -1,0 +1,455 @@
+import {
+  Activity,
+  BarChart3,
+  Building,
+  Building2,
+  Cake,
+  CalendarCheck,
+  CalendarClock,
+  CalendarDays,
+  CalendarX,
+  ClipboardCheck,
+  ClipboardList,
+  Clock,
+  FileClock,
+  FileText,
+  FileWarning,
+  FileX,
+  Home,
+  ListTodo,
+  LogIn,
+  Megaphone,
+  PartyPopper,
+  Receipt,
+  Timer,
+  TrendingDown,
+  UserCheck,
+  UserCircle,
+  UserPlus,
+  Users,
+  Wallet,
+} from "lucide-react";
+import Link from "next/link";
+
+import { StatCard } from "@/components/dashboard/stat-card";
+import { SiteHeader } from "@/components/site-header";
+import {
+  getCompanyHeadcountStats,
+  getExpiringDocumentStats,
+  getPlatformStats,
+  getTodayAttendanceStats,
+  getUpcomingEventStats,
+} from "@/lib/dashboard/queries";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/supabase/get-profile";
+import {
+  ATTENDANCE_STATUS_LABELS,
+  computeWorkedMinutes,
+  formatMinutes,
+  type AttendanceRecord,
+} from "@/lib/types/attendance";
+
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+function DashboardGreeting({
+  name,
+  subtitle,
+}: {
+  name: string;
+  subtitle: string;
+}) {
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold">
+        {greeting()}, {name.split(" ")[0]}
+      </h1>
+      <p className="text-sm text-muted-foreground">{subtitle}</p>
+    </div>
+  );
+}
+
+function DashboardSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="space-y-3">
+      <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export default async function DashboardPage() {
+  const profile = await getCurrentProfile();
+
+  // The (app) layout already redirects when there's no profile.
+  if (!profile) return null;
+
+  const displayName = profile.full_name ?? profile.email;
+
+  if (profile.role === "super_admin") {
+    return <SuperAdminDashboard name={displayName} />;
+  }
+
+  if (profile.role === "company_admin" || profile.role === "hr") {
+    return (
+      <HrAdminDashboard companyId={profile.company_id!} name={displayName} />
+    );
+  }
+
+  return <EmployeeDashboard name={displayName} employeeId={profile.id} />;
+}
+
+async function SuperAdminDashboard({ name }: { name: string }) {
+  const stats = await getPlatformStats();
+
+  return (
+    <>
+      <SiteHeader title="Dashboard" />
+      <div className="flex flex-1 flex-col gap-6 p-6">
+        <DashboardGreeting
+          name={name}
+          subtitle="Platform-wide overview across every company."
+        />
+        <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+          Super admins operate above any single company, so the company-scoped
+          HR dashboard doesn&apos;t apply here. The full Super Admin Panel
+          (companies, subscriptions, billing) is Module 43 — for now, here are
+          the platform totals.
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            label="Companies"
+            value={stats.companyCount}
+            icon={Building2}
+            href="/super-admin/companies"
+          />
+          <StatCard label="Total users" value={stats.userCount} icon={Users} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+async function HrAdminDashboard({
+  companyId,
+  name,
+}: {
+  companyId: string;
+  name: string;
+}) {
+  const [stats, eventStats, documentStats, attendanceStats] = await Promise.all([
+    getCompanyHeadcountStats(companyId),
+    getUpcomingEventStats(companyId),
+    getExpiringDocumentStats(companyId),
+    getTodayAttendanceStats(companyId),
+  ]);
+
+  return (
+    <>
+      <SiteHeader title="Dashboard" />
+      <div className="flex flex-1 flex-col gap-8 p-6">
+        <DashboardGreeting
+          name={name}
+          subtitle="Here's what's happening across your company today."
+        />
+
+        <DashboardSection title="Workforce">
+          <StatCard
+            label="Total employees"
+            value={stats.totalEmployees}
+            icon={Users}
+            href="/employees"
+          />
+          <StatCard
+            label="Active employees"
+            value={stats.activeEmployees}
+            icon={UserCheck}
+            href="/employees?status=active"
+          />
+          <StatCard
+            label="New employees this month"
+            value={stats.newThisMonth}
+            icon={UserPlus}
+            description="By account creation date, until Module 5 adds a joining date"
+          />
+          <StatCard
+            label="Employee turnover"
+            comingSoon="Offboarding (Module 20)"
+            icon={TrendingDown}
+          />
+        </DashboardSection>
+
+        <DashboardSection title="Today">
+          <StatCard
+            label="Today's attendance"
+            value={attendanceStats.checkedInToday}
+            icon={CalendarCheck}
+            description={`Out of ${stats.activeEmployees} active employees`}
+            href="/attendance/team"
+          />
+          <StatCard
+            label="Employees on leave today"
+            comingSoon="Leave Management (Module 9)"
+            icon={CalendarClock}
+          />
+          <StatCard
+            label="Employees absent today"
+            comingSoon="Attendance (Module 7 refinement)"
+            icon={CalendarX}
+          />
+          <StatCard
+            label="Employees working remotely"
+            value={attendanceStats.workingRemotely}
+            icon={Home}
+            href="/attendance/team"
+          />
+          <StatCard
+            label="Late employees"
+            comingSoon="Working Hours & Shifts (Module 8)"
+            icon={Clock}
+          />
+        </DashboardSection>
+
+        <DashboardSection title="Needs your attention">
+          <StatCard
+            label="Pending leave requests"
+            comingSoon="Leave Management (Module 9)"
+            icon={FileClock}
+          />
+          <StatCard
+            label="Pending expense claims"
+            comingSoon="Employee Expenses (Module 13)"
+            icon={Receipt}
+          />
+          <StatCard
+            label="Pending timesheets"
+            comingSoon="Time Tracking (Module 32)"
+            icon={ClipboardList}
+          />
+          <StatCard
+            label="Pending approvals"
+            comingSoon="Approval Workflow Engine (Module 39)"
+            icon={ClipboardCheck}
+          />
+          <StatCard
+            label="Contracts expiring soon"
+            value={documentStats.contractsExpiringSoon}
+            icon={FileWarning}
+            description="Within the next 30 days"
+          />
+          <StatCard
+            label="Documents expiring soon"
+            value={documentStats.documentsExpiringSoon}
+            icon={FileX}
+            description="Within the next 30 days"
+          />
+          <StatCard
+            label="Probation ending soon"
+            value={eventStats.probationEndingSoon}
+            icon={Timer}
+            description="Within the next 30 days"
+          />
+        </DashboardSection>
+
+        <DashboardSection title="Upcoming">
+          <StatCard
+            label="Upcoming holidays"
+            comingSoon="Holiday Management (Module 10)"
+            icon={CalendarDays}
+          />
+          <StatCard
+            label="Upcoming birthdays"
+            value={eventStats.upcomingBirthdays}
+            icon={Cake}
+            description="Within the next 30 days"
+          />
+          <StatCard
+            label="Upcoming work anniversaries"
+            value={eventStats.upcomingWorkAnniversaries}
+            icon={PartyPopper}
+            description="Within the next 30 days"
+          />
+        </DashboardSection>
+
+        <DashboardSection title="Finance & reports">
+          <StatCard
+            label="Payroll summary"
+            comingSoon="Payroll Management (Module 11)"
+            icon={Wallet}
+          />
+          <StatCard
+            label="Recent HR activities"
+            comingSoon="Audit Logs (Module 40)"
+            icon={Activity}
+          />
+        </DashboardSection>
+
+        <section className="space-y-3">
+          <h2 className="text-sm font-medium text-muted-foreground">
+            Department headcount
+          </h2>
+          {stats.departmentHeadcount.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {stats.departmentHeadcount.map((dept) => (
+                <StatCard
+                  key={dept.id}
+                  label={dept.name}
+                  value={dept.count}
+                  icon={Building}
+                  href={`/employees?department=${dept.id}`}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+              No departments yet — set these up in{" "}
+              <Link href="/company/departments" className="underline">
+                Company Management
+              </Link>
+              .
+            </div>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
+
+async function EmployeeDashboard({
+  name,
+  employeeId,
+}: {
+  name: string;
+  employeeId: string;
+}) {
+  const supabase = await createClient();
+  const { data: today } = await supabase
+    .from("attendance")
+    .select("*")
+    .eq("employee_id", employeeId)
+    .eq("date", new Date().toISOString().slice(0, 10))
+    .maybeSingle<AttendanceRecord>();
+
+  const worked = today ? computeWorkedMinutes(today) : null;
+
+  return (
+    <>
+      <SiteHeader title="Dashboard" />
+      <div className="flex flex-1 flex-col gap-8 p-6">
+        <DashboardGreeting
+          name={name}
+          subtitle="Here's your day at a glance."
+        />
+
+        <DashboardSection title="Today">
+          <StatCard
+            label="Today's attendance"
+            value={today ? ATTENDANCE_STATUS_LABELS[today.status] : "Not checked in"}
+            icon={CalendarCheck}
+            href="/attendance"
+          />
+          <StatCard
+            label="Check-in / check-out"
+            value={
+              today?.check_in
+                ? new Date(today.check_in).toLocaleTimeString(undefined, {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })
+                : "—"
+            }
+            description={
+              today?.check_out
+                ? `Checked out ${new Date(today.check_out).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
+                : undefined
+            }
+            icon={LogIn}
+            href="/attendance"
+          />
+          <StatCard
+            label="Working hours"
+            value={formatMinutes(worked)}
+            icon={Timer}
+            href="/attendance"
+          />
+        </DashboardSection>
+
+        <DashboardSection title="Leave & time off">
+          <StatCard
+            label="Leave balance"
+            comingSoon="Leave Management (Module 9)"
+            icon={CalendarClock}
+          />
+          <StatCard
+            label="My leave requests"
+            comingSoon="Leave Management (Module 9)"
+            icon={FileClock}
+          />
+          <StatCard
+            label="My attendance"
+            comingSoon="Attendance (Module 7)"
+            icon={BarChart3}
+          />
+          <StatCard
+            label="Upcoming holidays"
+            comingSoon="Holiday Management (Module 10)"
+            icon={CalendarDays}
+          />
+        </DashboardSection>
+
+        <DashboardSection title="My work">
+          <StatCard
+            label="My payslips"
+            comingSoon="Payslips (Module 12)"
+            icon={FileText}
+          />
+          <StatCard
+            label="My documents"
+            comingSoon="Employee Documents (Module 6)"
+            icon={ClipboardList}
+          />
+          <StatCard
+            label="My tasks"
+            comingSoon="Tasks (Module 31)"
+            icon={ListTodo}
+          />
+          <StatCard
+            label="Profile completion"
+            comingSoon="Employee Profile (Module 5)"
+            icon={UserCircle}
+          />
+        </DashboardSection>
+
+        <DashboardSection title="Company">
+          <StatCard
+            label="Announcements"
+            comingSoon="Company Announcements (Module 25)"
+            icon={Megaphone}
+          />
+          <StatCard
+            label="Company events"
+            comingSoon="Company Calendar (Module 30)"
+            icon={PartyPopper}
+          />
+          <StatCard
+            label="Birthdays"
+            comingSoon="Employee Profile (Module 5)"
+            icon={Cake}
+          />
+        </DashboardSection>
+      </div>
+    </>
+  );
+}
