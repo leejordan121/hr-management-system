@@ -60,6 +60,7 @@ const COMPANY_NAV = [
   { title: "Departments", url: "/company/departments", icon: Network, color: DEPARTMENTS },
   { title: "Shifts", url: "/company/shifts", icon: Clock, color: SHIFTS },
   { title: "Leave Types", url: "/company/leave-types", icon: CalendarDays, color: LEAVE },
+  { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
 ]
 
 const EMPLOYEES_NAV = [

@@ -272,7 +272,7 @@ async function HrAdminDashboard({
             icon={FileWarning}
             tone={documentStats.contractsExpiringSoon > 0 ? "warning" : "muted"}
             description="Within the next 30 days"
-            href="/employees"
+            href="/company/documents?expiring=1&type=employment_contract"
           />
           <StatCard
             label="Documents expiring soon"
@@ -280,7 +280,7 @@ async function HrAdminDashboard({
             icon={FileX}
             tone={documentStats.documentsExpiringSoon > 0 ? "warning" : "muted"}
             description="Within the next 30 days"
-            href="/employees"
+            href="/company/documents?expiring=1"
           />
           <StatCard
             label="Probation ending soon"
