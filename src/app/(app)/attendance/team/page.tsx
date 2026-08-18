@@ -22,17 +22,32 @@ export default async function TeamAttendancePage({
 
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
-  if (profile.role !== "company_admin" && profile.role !== "hr") redirect("/");
+  if (
+    profile.role !== "company_admin" &&
+    profile.role !== "hr" &&
+    profile.role !== "manager"
+  ) {
+    redirect("/");
+  }
   if (!profile.company_id) redirect("/");
 
+  const canEdit = profile.role === "company_admin" || profile.role === "hr";
+
   const supabase = await createClient();
+  // Managers only get their own direct reports, not the whole roster --
+  // matches what managers_view_reports_attendance already lets them see for
+  // the attendance rows themselves, this just scopes the employee list to
+  // match instead of listing everyone with mostly-blank rows.
+  let employeesQuery = supabase
+    .from("profiles")
+    .select("*")
+    .eq("company_id", profile.company_id);
+  if (!canEdit) {
+    employeesQuery = employeesQuery.eq("manager_id", profile.id);
+  }
+
   const [{ data: employees }, { data: records }] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("*")
-      .eq("company_id", profile.company_id)
-      .order("full_name")
-      .returns<Employee[]>(),
+    employeesQuery.order("full_name").returns<Employee[]>(),
     supabase
       .from("attendance")
       .select("*")
@@ -49,6 +64,7 @@ export default async function TeamAttendancePage({
           date={selectedDate}
           employees={employees ?? []}
           records={records ?? []}
+          canEdit={canEdit}
         />
       </div>
     </>

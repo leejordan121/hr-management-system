@@ -1,12 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft, ChevronRight, Pencil } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { EmptyState } from "@/components/empty-state";
 import { Badge, type badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -90,10 +91,12 @@ export function TeamAttendanceManager({
   date,
   employees,
   records,
+  canEdit,
 }: {
   date: string;
   employees: Employee[];
   records: AttendanceRecord[];
+  canEdit: boolean;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Employee | null>(null);
@@ -142,11 +145,22 @@ export function TeamAttendanceManager({
               <TableHead>Check-out</TableHead>
               <TableHead>Worked</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="w-10" />
+              {canEdit && <TableHead className="w-10" />}
             </TableRow>
           </TableHeader>
           <TableBody>
-            {employees.map((employee) => {
+            {employees.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={canEdit ? 6 : 5}>
+                  <EmptyState
+                    icon={Users}
+                    title="No one to show"
+                    description="Employees who report to you will show up here."
+                  />
+                </TableCell>
+              </TableRow>
+            ) : (
+              employees.map((employee) => {
               const record = recordByEmployee.get(employee.id);
               return (
                 <TableRow key={employee.id}>
@@ -173,23 +187,26 @@ export function TeamAttendanceManager({
                       </span>
                     )}
                   </TableCell>
-                  <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() => setEditing(employee)}
-                    >
-                      <Pencil />
-                    </Button>
-                  </TableCell>
+                  {canEdit && (
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => setEditing(employee)}
+                      >
+                        <Pencil />
+                      </Button>
+                    </TableCell>
+                  )}
                 </TableRow>
               );
-            })}
+              })
+            )}
           </TableBody>
         </Table>
       </div>
 
-      {editing && (
+      {canEdit && editing && (
         <EntryDialog
           key={editing.id}
           employee={editing}

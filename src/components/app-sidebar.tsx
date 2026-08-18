@@ -65,10 +65,13 @@ const COMPANY_NAV = [
 
 const EMPLOYEES_NAV = [
   { title: "Employee Directory", url: "/employees", icon: UserRound, color: PEOPLE },
-  { title: "Team Attendance", url: "/attendance/team", icon: CalendarClock, color: ATTENDANCE },
 ]
 
-const APPROVALS_NAV = [
+// Shown to company_admin/hr (whole company) and manager (their own reports
+// only, enforced server-side) alike -- these are supervisory tools, not
+// full org-management ones, so they don't belong in EMPLOYEES_NAV.
+const TEAM_NAV = [
+  { title: "Team Attendance", url: "/attendance/team", icon: CalendarClock, color: ATTENDANCE },
   { title: "Leave Approvals", url: "/leave/team", icon: CalendarCheck, color: LEAVE },
 ]
 
@@ -83,7 +86,7 @@ export function AppSidebar({ profile }: { profile: Profile }) {
   const showCompanyNav =
     profile.role === "company_admin" || profile.role === "hr"
   const showSuperAdminNav = profile.role === "super_admin"
-  const showApprovalsNav =
+  const showTeamNav =
     profile.role === "company_admin" ||
     profile.role === "hr" ||
     profile.role === "manager"
@@ -149,12 +152,12 @@ export function AppSidebar({ profile }: { profile: Profile }) {
           </SidebarGroup>
         )}
 
-        {showApprovalsNav && (
+        {showTeamNav && (
           <SidebarGroup>
             <SidebarGroupLabel>Team</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {APPROVALS_NAV.map((item) => (
+                {TEAM_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}

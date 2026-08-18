@@ -109,6 +109,10 @@ export default async function DashboardPage() {
     );
   }
 
+  if (profile.role === "manager") {
+    return <ManagerDashboard name={displayName} managerId={profile.id} />;
+  }
+
   return <EmployeeDashboard name={displayName} employeeId={profile.id} />;
 }
 
@@ -361,13 +365,10 @@ async function HrAdminDashboard({
   );
 }
 
-async function EmployeeDashboard({
-  name,
-  employeeId,
-}: {
-  name: string;
-  employeeId: string;
-}) {
+// Shared between EmployeeDashboard and ManagerDashboard -- a manager is
+// still a person with their own attendance/leave/documents, on top of
+// whatever team-scoped stats their role adds.
+async function getPersonalDashboardStats(employeeId: string) {
   const supabase = await createClient();
   const currentYear = new Date().getFullYear();
   const startOfMonth = new Date();
@@ -424,6 +425,149 @@ async function EmployeeDashboard({
     (r) => r.status === "pending",
   ).length;
 
+  return {
+    today,
+    worked,
+    daysAttendedThisMonth: daysAttendedThisMonth ?? 0,
+    leaveRemaining,
+    pendingLeaveRequests,
+    myDocuments: myDocuments ?? 0,
+  };
+}
+
+function PersonalDashboardSections({
+  stats,
+}: {
+  stats: Awaited<ReturnType<typeof getPersonalDashboardStats>>;
+}) {
+  const { today, worked, daysAttendedThisMonth, leaveRemaining, pendingLeaveRequests, myDocuments } =
+    stats;
+
+  return (
+    <>
+      <DashboardSection title="Today">
+        <StatCard
+          label="Today's attendance"
+          value={today ? ATTENDANCE_STATUS_LABELS[today.status] : "Not checked in"}
+          icon={CalendarCheck}
+          tone={today ? "success" : "muted"}
+          href="/attendance"
+        />
+        <StatCard
+          label="Check-in / check-out"
+          value={
+            today?.check_in
+              ? new Date(today.check_in).toLocaleTimeString(undefined, {
+                  hour: "numeric",
+                  minute: "2-digit",
+                })
+              : "—"
+          }
+          description={
+            today?.check_out
+              ? `Checked out ${new Date(today.check_out).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
+              : undefined
+          }
+          icon={LogIn}
+          tone="primary"
+          href="/attendance"
+        />
+        <StatCard
+          label="Working hours"
+          value={formatMinutes(worked)}
+          icon={Timer}
+          tone="primary"
+          href="/attendance"
+        />
+      </DashboardSection>
+
+      <DashboardSection title="Leave & time off">
+        <StatCard
+          label="Leave balance"
+          value={leaveRemaining}
+          description="Remaining days across all leave types"
+          icon={CalendarClock}
+          tone="primary"
+          href="/leave"
+        />
+        <StatCard
+          label="My leave requests"
+          value={pendingLeaveRequests}
+          description="Pending approval"
+          icon={FileClock}
+          tone={pendingLeaveRequests > 0 ? "warning" : "muted"}
+          href="/leave"
+        />
+        <StatCard
+          label="My attendance"
+          value={daysAttendedThisMonth}
+          description="Days attended this month"
+          icon={BarChart3}
+          tone="primary"
+          href="/attendance"
+        />
+        <StatCard
+          label="Upcoming holidays"
+          comingSoon="Holiday Management (Module 10)"
+          icon={CalendarDays}
+        />
+      </DashboardSection>
+
+      <DashboardSection title="My work">
+        <StatCard
+          label="My payslips"
+          comingSoon="Payslips (Module 12)"
+          icon={FileText}
+        />
+        <StatCard
+          label="My documents"
+          value={myDocuments}
+          icon={ClipboardList}
+          tone="primary"
+          href="/documents"
+        />
+        <StatCard
+          label="My tasks"
+          comingSoon="Tasks (Module 31)"
+          icon={ListTodo}
+        />
+        <StatCard
+          label="Profile completion"
+          comingSoon="Employee Profile (Module 5)"
+          icon={UserCircle}
+        />
+      </DashboardSection>
+
+      <DashboardSection title="Company">
+        <StatCard
+          label="Announcements"
+          comingSoon="Company Announcements (Module 25)"
+          icon={Megaphone}
+        />
+        <StatCard
+          label="Company events"
+          comingSoon="Company Calendar (Module 30)"
+          icon={PartyPopper}
+        />
+        <StatCard
+          label="Birthdays"
+          comingSoon="Employee Profile (Module 5)"
+          icon={Cake}
+        />
+      </DashboardSection>
+    </>
+  );
+}
+
+async function EmployeeDashboard({
+  name,
+  employeeId,
+}: {
+  name: string;
+  employeeId: string;
+}) {
+  const stats = await getPersonalDashboardStats(employeeId);
+
   return (
     <>
       <SiteHeader title="Dashboard" />
@@ -432,117 +576,157 @@ async function EmployeeDashboard({
           name={name}
           subtitle="Here's your day at a glance."
         />
+        <PersonalDashboardSections stats={stats} />
+      </div>
+    </>
+  );
+}
 
-        <DashboardSection title="Today">
-          <StatCard
-            label="Today's attendance"
-            value={today ? ATTENDANCE_STATUS_LABELS[today.status] : "Not checked in"}
-            icon={CalendarCheck}
-            tone={today ? "success" : "muted"}
-            href="/attendance"
-          />
-          <StatCard
-            label="Check-in / check-out"
-            value={
-              today?.check_in
-                ? new Date(today.check_in).toLocaleTimeString(undefined, {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  })
-                : "—"
-            }
-            description={
-              today?.check_out
-                ? `Checked out ${new Date(today.check_out).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
-                : undefined
-            }
-            icon={LogIn}
-            tone="primary"
-            href="/attendance"
-          />
-          <StatCard
-            label="Working hours"
-            value={formatMinutes(worked)}
-            icon={Timer}
-            tone="primary"
-            href="/attendance"
-          />
-        </DashboardSection>
+// A manager's own direct reports (profiles.manager_id = managerId) --
+// distinct from is_company_admin_or_hr's company-wide scope. Zeroed out
+// with no queries when the manager has no reports yet, rather than firing
+// four queries with an empty .in() filter.
+async function getManagerTeamStats(managerId: string) {
+  const supabase = await createClient();
+  const today = new Date().toISOString().slice(0, 10);
 
-        <DashboardSection title="Leave & time off">
-          <StatCard
-            label="Leave balance"
-            value={leaveRemaining}
-            description="Remaining days across all leave types"
-            icon={CalendarClock}
-            tone="primary"
-            href="/leave"
-          />
-          <StatCard
-            label="My leave requests"
-            value={pendingLeaveRequests}
-            description="Pending approval"
-            icon={FileClock}
-            tone={pendingLeaveRequests > 0 ? "warning" : "muted"}
-            href="/leave"
-          />
-          <StatCard
-            label="My attendance"
-            value={daysAttendedThisMonth ?? 0}
-            description="Days attended this month"
-            icon={BarChart3}
-            tone="primary"
-            href="/attendance"
-          />
-          <StatCard
-            label="Upcoming holidays"
-            comingSoon="Holiday Management (Module 10)"
-            icon={CalendarDays}
-          />
-        </DashboardSection>
+  const { data: reports } = await supabase
+    .from("profiles")
+    .select("id, employee_status")
+    .eq("manager_id", managerId);
 
-        <DashboardSection title="My work">
-          <StatCard
-            label="My payslips"
-            comingSoon="Payslips (Module 12)"
-            icon={FileText}
-          />
-          <StatCard
-            label="My documents"
-            value={myDocuments ?? 0}
-            icon={ClipboardList}
-            tone="primary"
-            href="/documents"
-          />
-          <StatCard
-            label="My tasks"
-            comingSoon="Tasks (Module 31)"
-            icon={ListTodo}
-          />
-          <StatCard
-            label="Profile completion"
-            comingSoon="Employee Profile (Module 5)"
-            icon={UserCircle}
-          />
-        </DashboardSection>
+  const teamIds = (reports ?? []).map((r) => r.id);
+  const activeTeamCount = (reports ?? []).filter(
+    (r) => r.employee_status === "active",
+  ).length;
 
-        <DashboardSection title="Company">
-          <StatCard
-            label="Announcements"
-            comingSoon="Company Announcements (Module 25)"
-            icon={Megaphone}
-          />
-          <StatCard
-            label="Company events"
-            comingSoon="Company Calendar (Module 30)"
-            icon={PartyPopper}
-          />
-          <StatCard
-            label="Birthdays"
-            comingSoon="Employee Profile (Module 5)"
-            icon={Cake}
-          />
-        </DashboardSection>
+  if (teamIds.length === 0) {
+    return {
+      teamSize: 0,
+      activeTeamCount: 0,
+      checkedInToday: 0,
+      lateToday: 0,
+      onLeaveToday: 0,
+      pendingLeaveRequests: 0,
+    };
+  }
+
+  const [
+    { count: checkedInToday },
+    { count: lateToday },
+    { data: onLeaveRows },
+    { count: pendingLeaveRequests },
+  ] = await Promise.all([
+    supabase
+      .from("attendance")
+      .select("*", { count: "exact", head: true })
+      .in("employee_id", teamIds)
+      .eq("date", today)
+      .not("check_in", "is", null),
+    supabase
+      .from("attendance")
+      .select("*", { count: "exact", head: true })
+      .in("employee_id", teamIds)
+      .eq("date", today)
+      .eq("status", "late"),
+    supabase
+      .from("leave_requests")
+      .select("employee_id")
+      .in("employee_id", teamIds)
+      .eq("status", "approved")
+      .lte("start_date", today)
+      .gte("end_date", today),
+    supabase
+      .from("leave_requests")
+      .select("*", { count: "exact", head: true })
+      .in("employee_id", teamIds)
+      .eq("status", "pending"),
+  ]);
+
+  return {
+    teamSize: teamIds.length,
+    activeTeamCount,
+    checkedInToday: checkedInToday ?? 0,
+    lateToday: lateToday ?? 0,
+    onLeaveToday: new Set((onLeaveRows ?? []).map((r) => r.employee_id)).size,
+    pendingLeaveRequests: pendingLeaveRequests ?? 0,
+  };
+}
+
+async function ManagerDashboard({
+  name,
+  managerId,
+}: {
+  name: string;
+  managerId: string;
+}) {
+  const [personalStats, teamStats] = await Promise.all([
+    getPersonalDashboardStats(managerId),
+    getManagerTeamStats(managerId),
+  ]);
+
+  return (
+    <>
+      <SiteHeader title="Dashboard" />
+      <div className="flex flex-1 flex-col gap-8 p-6">
+        <DashboardGreeting
+          name={name}
+          subtitle="Here's how your team is doing today."
+        />
+
+        {teamStats.teamSize === 0 ? (
+          <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+            No one reports to you yet — once employees are assigned you as
+            their manager, your team&apos;s attendance and leave will show up
+            here.
+          </div>
+        ) : (
+          <>
+            <DashboardSection title="My Team">
+              <StatCard
+                label="Team members"
+                value={teamStats.teamSize}
+                icon={Users}
+                tone="primary"
+                href="/attendance/team"
+              />
+              <StatCard
+                label="Checked in today"
+                value={teamStats.checkedInToday}
+                icon={CalendarCheck}
+                tone="success"
+                description={`Out of ${teamStats.activeTeamCount} active`}
+                href="/attendance/team"
+              />
+              <StatCard
+                label="On leave today"
+                value={teamStats.onLeaveToday}
+                icon={CalendarClock}
+                tone={teamStats.onLeaveToday > 0 ? "primary" : "muted"}
+                href="/leave/team"
+              />
+              <StatCard
+                label="Late today"
+                value={teamStats.lateToday}
+                icon={Clock}
+                tone={teamStats.lateToday > 0 ? "warning" : "muted"}
+                href="/attendance/team"
+              />
+            </DashboardSection>
+
+            <DashboardSection title="Needs your attention">
+              <StatCard
+                label="Pending leave requests"
+                value={teamStats.pendingLeaveRequests}
+                icon={FileClock}
+                tone={teamStats.pendingLeaveRequests > 0 ? "warning" : "muted"}
+                href="/leave/team"
+              />
+            </DashboardSection>
+          </>
+        )}
+
+        <PersonalDashboardSections stats={personalStats} />
       </div>
     </>
   );
