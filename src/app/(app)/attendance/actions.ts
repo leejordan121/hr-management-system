@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { isHolidayOn } from "@/lib/holidays/resolve-holidays";
 import { getEffectiveShift, isLateCheckIn } from "@/lib/shifts/effective-shift";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
@@ -46,8 +47,16 @@ export async function checkIn(remote: boolean): Promise<ActionResult> {
 
   let status: AttendanceStatus = remote ? "work_from_home" : "present";
   if (!remote) {
-    const shift = await getEffectiveShift(supabase, profile);
-    if (shift) {
+    const [shift, { data: holidays }] = await Promise.all([
+      getEffectiveShift(supabase, profile),
+      supabase
+        .from("holidays")
+        .select("date, is_recurring, branch_id, department_id")
+        .eq("company_id", profile.company_id),
+    ]);
+    const isTodayAHoliday = isHolidayOn(holidays ?? [], today(), profile);
+
+    if (shift && !isTodayAHoliday) {
       const { data: company } = await supabase
         .from("companies")
         .select("timezone")

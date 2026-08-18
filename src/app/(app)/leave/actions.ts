@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { resolveHolidayDatesInRange } from "@/lib/holidays/resolve-holidays";
 import { countBusinessDays } from "@/lib/leave/business-days";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
@@ -39,18 +40,30 @@ export async function submitLeaveRequest(formData: FormData): Promise<ActionResu
   const data = parsed.data;
 
   const supabase = await createClient();
-  const { data: leaveType } = await supabase
-    .from("leave_types")
-    .select("id, is_active, requires_attachment")
-    .eq("id", data.leave_type_id)
-    .eq("company_id", profile.company_id)
-    .maybeSingle();
+  const [{ data: leaveType }, { data: holidays }] = await Promise.all([
+    supabase
+      .from("leave_types")
+      .select("id, is_active, requires_attachment")
+      .eq("id", data.leave_type_id)
+      .eq("company_id", profile.company_id)
+      .maybeSingle(),
+    supabase
+      .from("holidays")
+      .select("date, is_recurring, branch_id, department_id")
+      .eq("company_id", profile.company_id),
+  ]);
 
   if (!leaveType || !leaveType.is_active) {
     return { error: "That leave type isn't available." };
   }
 
-  const daysCount = countBusinessDays(data.start_date, data.end_date);
+  const holidayDates = resolveHolidayDatesInRange(
+    holidays ?? [],
+    data.start_date,
+    data.end_date,
+    profile,
+  );
+  const daysCount = countBusinessDays(data.start_date, data.end_date, holidayDates);
   if (daysCount <= 0) {
     return { error: "Selected range has no working days." };
   }

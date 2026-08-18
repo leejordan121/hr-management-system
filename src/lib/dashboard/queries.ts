@@ -1,3 +1,4 @@
+import { appliesToEmployee, isHolidayUpcoming } from "@/lib/holidays/resolve-holidays";
 import { createClient } from "@/lib/supabase/server";
 import { EXPIRY_WARNING_DAYS } from "@/lib/types/document";
 
@@ -218,6 +219,30 @@ export async function getLeaveStats(companyId: string) {
     pendingLeaveRequests: pendingLeaveRequests ?? 0,
     onLeaveToday,
   };
+}
+
+// employeeScope narrows to holidays relevant to one person (company-wide
+// plus their own branch/department); omit it for the HR-wide count, which
+// cares about every holiday regardless of scope.
+export async function getUpcomingHolidayCount(
+  companyId: string,
+  employeeScope?: { branch_id: string | null; department_id: string | null },
+  withinDays = 30,
+) {
+  const supabase = await createClient();
+  const { data: holidays } = await supabase
+    .from("holidays")
+    .select("date, is_recurring, branch_id, department_id")
+    .eq("company_id", companyId);
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return (holidays ?? []).filter(
+    (h) =>
+      (!employeeScope || appliesToEmployee(h, employeeScope)) &&
+      isHolidayUpcoming(h, today, withinDays),
+  ).length;
 }
 
 export async function getExpiringDocumentStats(companyId: string) {

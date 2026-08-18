@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { SiteHeader } from "@/components/site-header";
+import type { Holiday } from "@/lib/types/holiday";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import type { LeaveBalance, LeaveRequest, LeaveType } from "@/lib/types/leave";
@@ -18,7 +19,7 @@ export default async function LeavePage() {
   const currentYear = new Date().getFullYear();
 
   const supabase = await createClient();
-  const [{ data: leaveTypes }, { data: balances }, { data: requests }] =
+  const [{ data: leaveTypes }, { data: balances }, { data: requests }, { data: holidays }] =
     await Promise.all([
       supabase
         .from("leave_types")
@@ -40,6 +41,11 @@ export default async function LeavePage() {
         .order("created_at", { ascending: false })
         .limit(30)
         .returns<LeaveRequestRow[]>(),
+      supabase
+        .from("holidays")
+        .select("date, is_recurring, branch_id, department_id")
+        .eq("company_id", profile.company_id)
+        .returns<Pick<Holiday, "date" | "is_recurring" | "branch_id" | "department_id">[]>(),
     ]);
 
   return (
@@ -51,6 +57,8 @@ export default async function LeavePage() {
           balances={balances ?? []}
           requests={requests ?? []}
           currentYear={currentYear}
+          holidays={holidays ?? []}
+          employeeScope={{ branch_id: profile.branch_id, department_id: profile.department_id }}
         />
       </div>
     </>

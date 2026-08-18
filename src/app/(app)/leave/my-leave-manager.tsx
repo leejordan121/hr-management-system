@@ -41,7 +41,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { resolveHolidayDatesInRange } from "@/lib/holidays/resolve-holidays";
 import { countBusinessDays } from "@/lib/leave/business-days";
+import type { Holiday } from "@/lib/types/holiday";
 import {
   LEAVE_REQUEST_STATUS_LABELS,
   type LeaveBalance,
@@ -65,17 +67,23 @@ const STATUS_BADGE_VARIANT: Record<LeaveRequestStatus, BadgeVariant> = {
 
 type LeaveRequestRow = LeaveRequest & { leave_types: { name: string } | null };
 type LeaveBalanceRow = LeaveBalance & { leave_types: { name: string } | null };
+type HolidayScope = Pick<Holiday, "date" | "is_recurring" | "branch_id" | "department_id">;
+type EmployeeScope = { branch_id: string | null; department_id: string | null };
 
 export function MyLeaveManager({
   leaveTypes,
   balances,
   requests,
   currentYear,
+  holidays,
+  employeeScope,
 }: {
   leaveTypes: LeaveType[];
   balances: LeaveBalanceRow[];
   requests: LeaveRequestRow[];
   currentYear: number;
+  holidays: HolidayScope[];
+  employeeScope: EmployeeScope;
 }) {
   const [requestOpen, setRequestOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -256,6 +264,8 @@ export function MyLeaveManager({
         open={requestOpen}
         onOpenChange={setRequestOpen}
         leaveTypes={leaveTypes}
+        holidays={holidays}
+        employeeScope={employeeScope}
       />
     </div>
   );
@@ -265,10 +275,14 @@ function RequestLeaveDialog({
   open,
   onOpenChange,
   leaveTypes,
+  holidays,
+  employeeScope,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   leaveTypes: LeaveType[];
+  holidays: HolidayScope[];
+  employeeScope: EmployeeScope;
 }) {
   const [isPending, startTransition] = useTransition();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -293,7 +307,13 @@ function RequestLeaveDialog({
   const endDate = useWatch({ control: form.control, name: "end_date" });
   const selectedType = leaveTypes.find((t) => t.id === selectedTypeId);
   const previewDays =
-    startDate && endDate ? countBusinessDays(startDate, endDate) : 0;
+    startDate && endDate
+      ? countBusinessDays(
+          startDate,
+          endDate,
+          resolveHolidayDatesInRange(holidays, startDate, endDate, employeeScope),
+        )
+      : 0;
 
   function onSubmit(values: LeaveRequestInput) {
     if (selectedType?.requires_attachment && !selectedFile) {

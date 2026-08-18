@@ -40,6 +40,7 @@ import {
   getPlatformStats,
   getTodayAttendanceStats,
   getUpcomingEventStats,
+  getUpcomingHolidayCount,
 } from "@/lib/dashboard/queries";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -161,13 +162,14 @@ async function HrAdminDashboard({
   companyId: string;
   name: string;
 }) {
-  const [stats, eventStats, documentStats, attendanceStats, leaveStats] =
+  const [stats, eventStats, documentStats, attendanceStats, leaveStats, upcomingHolidays] =
     await Promise.all([
       getCompanyHeadcountStats(companyId),
       getUpcomingEventStats(companyId),
       getExpiringDocumentStats(companyId),
       getTodayAttendanceStats(companyId),
       getLeaveStats(companyId),
+      getUpcomingHolidayCount(companyId),
     ]);
 
   return (
@@ -299,8 +301,11 @@ async function HrAdminDashboard({
         <DashboardSection title="Upcoming">
           <StatCard
             label="Upcoming holidays"
-            comingSoon="Holiday Management (Module 10)"
+            value={upcomingHolidays}
+            description="Within the next 30 days"
             icon={CalendarDays}
+            tone="primary"
+            href="/company/holidays"
           />
           <StatCard
             label="Upcoming birthdays"
@@ -381,6 +386,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     { data: leaveBalances },
     { data: leaveRequests },
     { count: myDocuments },
+    { data: selfProfile },
   ] = await Promise.all([
     supabase
       .from("attendance")
@@ -408,6 +414,11 @@ async function getPersonalDashboardStats(employeeId: string) {
       .select("*", { count: "exact", head: true })
       .eq("employee_id", employeeId)
       .eq("visibility", "employee_visible"),
+    supabase
+      .from("profiles")
+      .select("company_id, branch_id, department_id")
+      .eq("id", employeeId)
+      .maybeSingle(),
   ]);
 
   const worked = today ? computeWorkedMinutes(today) : null;
@@ -425,6 +436,13 @@ async function getPersonalDashboardStats(employeeId: string) {
     (r) => r.status === "pending",
   ).length;
 
+  const upcomingHolidays = selfProfile?.company_id
+    ? await getUpcomingHolidayCount(selfProfile.company_id, {
+        branch_id: selfProfile.branch_id,
+        department_id: selfProfile.department_id,
+      })
+    : 0;
+
   return {
     today,
     worked,
@@ -432,6 +450,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     leaveRemaining,
     pendingLeaveRequests,
     myDocuments: myDocuments ?? 0,
+    upcomingHolidays,
   };
 }
 
@@ -440,8 +459,15 @@ function PersonalDashboardSections({
 }: {
   stats: Awaited<ReturnType<typeof getPersonalDashboardStats>>;
 }) {
-  const { today, worked, daysAttendedThisMonth, leaveRemaining, pendingLeaveRequests, myDocuments } =
-    stats;
+  const {
+    today,
+    worked,
+    daysAttendedThisMonth,
+    leaveRemaining,
+    pendingLeaveRequests,
+    myDocuments,
+    upcomingHolidays,
+  } = stats;
 
   return (
     <>
@@ -508,8 +534,11 @@ function PersonalDashboardSections({
         />
         <StatCard
           label="Upcoming holidays"
-          comingSoon="Holiday Management (Module 10)"
+          value={upcomingHolidays}
+          description="Within the next 30 days"
           icon={CalendarDays}
+          tone="primary"
+          href="/company/holidays"
         />
       </DashboardSection>
 

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { Clock } from "lucide-react";
+import { CalendarOff, Clock } from "lucide-react";
 
 import { SiteHeader } from "@/components/site-header";
 import { Badge, type badgeVariants } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { findHolidayOn } from "@/lib/holidays/resolve-holidays";
 import { getEffectiveShift } from "@/lib/shifts/effective-shift";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
@@ -51,27 +52,43 @@ export default async function AttendancePage() {
   if (!profile.company_id) redirect("/");
 
   const supabase = await createClient();
-  const [{ data: todayRecord }, { data: history }, shift] = await Promise.all([
-    supabase
-      .from("attendance")
-      .select("*")
-      .eq("employee_id", profile.id)
-      .eq("date", todayStr())
-      .maybeSingle<AttendanceRecord>(),
-    supabase
-      .from("attendance")
-      .select("*")
-      .eq("employee_id", profile.id)
-      .order("date", { ascending: false })
-      .limit(14)
-      .returns<AttendanceRecord[]>(),
-    getEffectiveShift(supabase, profile),
-  ]);
+  const [{ data: todayRecord }, { data: history }, shift, { data: holidays }] =
+    await Promise.all([
+      supabase
+        .from("attendance")
+        .select("*")
+        .eq("employee_id", profile.id)
+        .eq("date", todayStr())
+        .maybeSingle<AttendanceRecord>(),
+      supabase
+        .from("attendance")
+        .select("*")
+        .eq("employee_id", profile.id)
+        .order("date", { ascending: false })
+        .limit(14)
+        .returns<AttendanceRecord[]>(),
+      getEffectiveShift(supabase, profile),
+      supabase
+        .from("holidays")
+        .select("id, name, date, is_recurring, branch_id, department_id")
+        .eq("company_id", profile.company_id),
+    ]);
+
+  const todaysHoliday = findHolidayOn(holidays ?? [], todayStr(), profile);
 
   return (
     <>
       <SiteHeader title="My Attendance" />
       <div className="flex-1 space-y-6 p-6">
+        {todaysHoliday && (
+          <div className="flex items-center gap-2 rounded-xl border bg-card p-4 text-sm">
+            <CalendarOff className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
+            <span>
+              Today is a holiday: <span className="font-medium">{todaysHoliday.name}</span>
+            </span>
+          </div>
+        )}
+
         {shift && (
           <div className="flex items-center gap-2 rounded-xl border bg-card p-4 text-sm">
             <Clock className="size-4 shrink-0 text-muted-foreground" />
