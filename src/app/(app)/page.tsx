@@ -195,7 +195,8 @@ async function HrAdminDashboard({
             value={stats.newThisMonth}
             icon={UserPlus}
             tone="primary"
-            description="By account creation date, until Module 5 adds a joining date"
+            description="By joining date"
+            href="/employees"
           />
           <StatCard
             label="Employee turnover"
@@ -271,6 +272,7 @@ async function HrAdminDashboard({
             icon={FileWarning}
             tone={documentStats.contractsExpiringSoon > 0 ? "warning" : "muted"}
             description="Within the next 30 days"
+            href="/employees"
           />
           <StatCard
             label="Documents expiring soon"
@@ -278,6 +280,7 @@ async function HrAdminDashboard({
             icon={FileX}
             tone={documentStats.documentsExpiringSoon > 0 ? "warning" : "muted"}
             description="Within the next 30 days"
+            href="/employees"
           />
           <StatCard
             label="Probation ending soon"
@@ -285,6 +288,7 @@ async function HrAdminDashboard({
             icon={Timer}
             tone={eventStats.probationEndingSoon > 0 ? "warning" : "muted"}
             description="Within the next 30 days"
+            href="/employees?status=probation"
           />
         </DashboardSection>
 
@@ -300,6 +304,7 @@ async function HrAdminDashboard({
             icon={Cake}
             tone="primary"
             description="Within the next 30 days"
+            href="/employees"
           />
           <StatCard
             label="Upcoming work anniversaries"
@@ -307,6 +312,7 @@ async function HrAdminDashboard({
             icon={PartyPopper}
             tone="primary"
             description="Within the next 30 days"
+            href="/employees"
           />
         </DashboardSection>
 
@@ -373,6 +379,7 @@ async function EmployeeDashboard({
     { count: daysAttendedThisMonth },
     { data: leaveBalances },
     { data: leaveRequests },
+    { count: myDocuments },
   ] = await Promise.all([
     supabase
       .from("attendance")
@@ -395,6 +402,11 @@ async function EmployeeDashboard({
       .from("leave_requests")
       .select("leave_type_id, start_date, days_count, status")
       .eq("employee_id", employeeId),
+    supabase
+      .from("employee_documents")
+      .select("*", { count: "exact", head: true })
+      .eq("employee_id", employeeId)
+      .eq("visibility", "employee_visible"),
   ]);
 
   const worked = today ? computeWorkedMinutes(today) : null;
@@ -497,8 +509,10 @@ async function EmployeeDashboard({
           />
           <StatCard
             label="My documents"
-            comingSoon="Employee Documents (Module 6)"
+            value={myDocuments ?? 0}
             icon={ClipboardList}
+            tone="primary"
+            href="/documents"
           />
           <StatCard
             label="My tasks"

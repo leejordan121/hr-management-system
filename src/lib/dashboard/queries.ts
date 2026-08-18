@@ -26,6 +26,8 @@ export async function getCompanyHeadcountStats(companyId: string) {
   const startOfMonth = new Date();
   startOfMonth.setDate(1);
   startOfMonth.setHours(0, 0, 0, 0);
+  const startOfNextMonth = new Date(startOfMonth);
+  startOfNextMonth.setMonth(startOfNextMonth.getMonth() + 1);
 
   const [
     { count: totalEmployees },
@@ -46,7 +48,8 @@ export async function getCompanyHeadcountStats(companyId: string) {
       .from("profiles")
       .select("*", { count: "exact", head: true })
       .eq("company_id", companyId)
-      .gte("created_at", startOfMonth.toISOString()),
+      .gte("joining_date", startOfMonth.toISOString().slice(0, 10))
+      .lt("joining_date", startOfNextMonth.toISOString().slice(0, 10)),
     supabase
       .from("profiles")
       .select("department_id, departments!profiles_department_id_fkey(name)")

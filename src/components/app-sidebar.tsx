@@ -9,6 +9,7 @@ import {
   CalendarClock,
   CalendarDays,
   Clock,
+  FileText,
   LayoutDashboard,
   Network,
   UserRound,
@@ -44,11 +45,13 @@ const PEOPLE = "text-indigo-600 dark:text-indigo-400"
 const BRANCHES = "text-cyan-600 dark:text-cyan-400"
 const DEPARTMENTS = "text-fuchsia-600 dark:text-fuchsia-400"
 const SHIFTS = "text-orange-600 dark:text-orange-400"
+const DOCUMENTS = "text-sky-600 dark:text-sky-400"
 
 const MAIN_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
   { title: "My Attendance", url: "/attendance", icon: CalendarClock, color: ATTENDANCE },
   { title: "My Leave", url: "/leave", icon: CalendarDays, color: LEAVE },
+  { title: "My Documents", url: "/documents", icon: FileText, color: DOCUMENTS },
 ]
 
 const COMPANY_NAV = [
