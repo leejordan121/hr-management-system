@@ -44,7 +44,8 @@ const EMPLOYEES_NAV = [
 ]
 
 const SUPER_ADMIN_NAV = [
-  { title: "Companies", url: "/super-admin/companies", icon: Users },
+  { title: "Companies", url: "/super-admin/companies", icon: Building2 },
+  { title: "Users", url: "/super-admin/users", icon: Users },
 ]
 
 export function AppSidebar({ profile }: { profile: Profile }) {

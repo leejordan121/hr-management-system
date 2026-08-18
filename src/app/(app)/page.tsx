@@ -136,7 +136,13 @@ async function SuperAdminDashboard({ name }: { name: string }) {
             tone="primary"
             href="/super-admin/companies"
           />
-          <StatCard label="Total users" value={stats.userCount} icon={Users} tone="success" />
+          <StatCard
+            label="Total users"
+            value={stats.userCount}
+            icon={Users}
+            tone="success"
+            href="/super-admin/users"
+          />
         </div>
       </div>
     </>
