@@ -133,9 +133,10 @@ async function SuperAdminDashboard({ name }: { name: string }) {
             label="Companies"
             value={stats.companyCount}
             icon={Building2}
+            tone="primary"
             href="/super-admin/companies"
           />
-          <StatCard label="Total users" value={stats.userCount} icon={Users} />
+          <StatCard label="Total users" value={stats.userCount} icon={Users} tone="success" />
         </div>
       </div>
     </>
@@ -170,18 +171,21 @@ async function HrAdminDashboard({
             label="Total employees"
             value={stats.totalEmployees}
             icon={Users}
+            tone="primary"
             href="/employees"
           />
           <StatCard
             label="Active employees"
             value={stats.activeEmployees}
             icon={UserCheck}
+            tone="success"
             href="/employees?status=active"
           />
           <StatCard
             label="New employees this month"
             value={stats.newThisMonth}
             icon={UserPlus}
+            tone="primary"
             description="By account creation date, until Module 5 adds a joining date"
           />
           <StatCard
@@ -196,6 +200,7 @@ async function HrAdminDashboard({
             label="Today's attendance"
             value={attendanceStats.checkedInToday}
             icon={CalendarCheck}
+            tone="success"
             description={`Out of ${stats.activeEmployees} active employees`}
             href="/attendance/team"
           />
@@ -213,6 +218,7 @@ async function HrAdminDashboard({
             label="Employees working remotely"
             value={attendanceStats.workingRemotely}
             icon={Home}
+            tone="primary"
             href="/attendance/team"
           />
           <StatCard
@@ -247,18 +253,21 @@ async function HrAdminDashboard({
             label="Contracts expiring soon"
             value={documentStats.contractsExpiringSoon}
             icon={FileWarning}
+            tone={documentStats.contractsExpiringSoon > 0 ? "warning" : "muted"}
             description="Within the next 30 days"
           />
           <StatCard
             label="Documents expiring soon"
             value={documentStats.documentsExpiringSoon}
             icon={FileX}
+            tone={documentStats.documentsExpiringSoon > 0 ? "warning" : "muted"}
             description="Within the next 30 days"
           />
           <StatCard
             label="Probation ending soon"
             value={eventStats.probationEndingSoon}
             icon={Timer}
+            tone={eventStats.probationEndingSoon > 0 ? "warning" : "muted"}
             description="Within the next 30 days"
           />
         </DashboardSection>
@@ -273,12 +282,14 @@ async function HrAdminDashboard({
             label="Upcoming birthdays"
             value={eventStats.upcomingBirthdays}
             icon={Cake}
+            tone="primary"
             description="Within the next 30 days"
           />
           <StatCard
             label="Upcoming work anniversaries"
             value={eventStats.upcomingWorkAnniversaries}
             icon={PartyPopper}
+            tone="primary"
             description="Within the next 30 days"
           />
         </DashboardSection>
@@ -308,6 +319,7 @@ async function HrAdminDashboard({
                   label={dept.name}
                   value={dept.count}
                   icon={Building}
+                  tone="primary"
                   href={`/employees?department=${dept.id}`}
                 />
               ))}
@@ -358,6 +370,7 @@ async function EmployeeDashboard({
             label="Today's attendance"
             value={today ? ATTENDANCE_STATUS_LABELS[today.status] : "Not checked in"}
             icon={CalendarCheck}
+            tone={today ? "success" : "muted"}
             href="/attendance"
           />
           <StatCard
@@ -376,12 +389,14 @@ async function EmployeeDashboard({
                 : undefined
             }
             icon={LogIn}
+            tone="primary"
             href="/attendance"
           />
           <StatCard
             label="Working hours"
             value={formatMinutes(worked)}
             icon={Timer}
+            tone="primary"
             href="/attendance"
           />
         </DashboardSection>
