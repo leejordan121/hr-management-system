@@ -49,8 +49,17 @@ const SHIFTS = "text-orange-600 dark:text-orange-400"
 const DOCUMENTS = "text-sky-600 dark:text-sky-400"
 const HOLIDAYS = "text-rose-600 dark:text-rose-400"
 
-const MAIN_NAV = [
+const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
+]
+
+// A super_admin profile can never have a company_id (enforced by a DB
+// constraint -- they operate above any single company), and every one of
+// these pages redirects to "/" without one. So unlike every other nav
+// group here, this one is hidden FOR a role rather than shown for one --
+// otherwise a super admin sees four sidebar links that just bounce them
+// back to the dashboard.
+const PERSONAL_NAV = [
   { title: "My Attendance", url: "/attendance", icon: CalendarClock, color: ATTENDANCE },
   { title: "My Leave", url: "/leave", icon: CalendarDays, color: LEAVE },
   { title: "My Documents", url: "/documents", icon: FileText, color: DOCUMENTS },
@@ -89,6 +98,7 @@ export function AppSidebar({ profile }: { profile: Profile }) {
   const showCompanyNav =
     profile.role === "company_admin" || profile.role === "hr"
   const showSuperAdminNav = profile.role === "super_admin"
+  const showPersonalNav = profile.role !== "super_admin"
   const showTeamNav =
     profile.role === "company_admin" ||
     profile.role === "hr" ||
@@ -117,7 +127,7 @@ export function AppSidebar({ profile }: { profile: Profile }) {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {MAIN_NAV.map((item) => (
+              {DASHBOARD_NAV.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     isActive={pathname === item.url}
@@ -129,6 +139,19 @@ export function AppSidebar({ profile }: { profile: Profile }) {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              {showPersonalNav &&
+                PERSONAL_NAV.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      isActive={pathname === item.url}
+                      tooltip={item.title}
+                      render={<Link href={item.url} />}
+                    >
+                      <item.icon className={item.color} />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
