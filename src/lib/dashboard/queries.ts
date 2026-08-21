@@ -222,6 +222,24 @@ export async function getLeaveStats(companyId: string) {
   };
 }
 
+export async function getOffboardingStats(companyId: string) {
+  const supabase = await createClient();
+  const [{ count: pendingRequests }, { count: activeCases }] = await Promise.all([
+    supabase
+      .from("offboardings")
+      .select("*", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .eq("status", "requested"),
+    supabase
+      .from("offboardings")
+      .select("*", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .eq("status", "active"),
+  ]);
+
+  return { pendingRequests: pendingRequests ?? 0, activeCases: activeCases ?? 0 };
+}
+
 export async function getExpenseStats(companyId: string) {
   const supabase = await createClient();
   const { count: pendingExpenseClaims } = await supabase

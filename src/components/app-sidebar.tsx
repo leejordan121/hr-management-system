@@ -12,6 +12,7 @@ import {
   CalendarOff,
   Clock,
   Coins,
+  DoorOpen,
   FileText,
   LayoutDashboard,
   ListTodo,
@@ -58,6 +59,7 @@ const EXPENSES = "text-lime-600 dark:text-lime-400"
 const PAYROLL = "text-emerald-600 dark:text-emerald-400"
 const TASKS = "text-amber-600 dark:text-amber-400"
 const ANNOUNCEMENTS = "text-red-600 dark:text-red-400"
+const OFFBOARDING = "text-slate-600 dark:text-slate-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -78,6 +80,7 @@ const PERSONAL_NAV = [
   { title: "My Tasks", url: "/tasks", icon: ListTodo, color: TASKS },
   { title: "Announcements", url: "/company/announcements", icon: Megaphone, color: ANNOUNCEMENTS },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
+  { title: "Offboarding", url: "/offboarding", icon: DoorOpen, color: OFFBOARDING },
 ]
 
 const COMPANY_NAV = [
@@ -112,6 +115,7 @@ const TEAM_NAV = [
   { title: "Leave Approvals", url: "/leave/team", icon: CalendarCheck, color: LEAVE },
   { title: "Expense Approvals", url: "/expenses/team", icon: Receipt, color: EXPENSES },
   { title: "Team Tasks", url: "/tasks/team", icon: ListTodo, color: TASKS },
+  { title: "Offboarding", url: "/offboarding/team", icon: DoorOpen, color: OFFBOARDING },
 ]
 
 const SUPER_ADMIN_NAV = [

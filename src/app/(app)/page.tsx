@@ -39,6 +39,7 @@ import {
   getExpenseStats,
   getExpiringDocumentStats,
   getLeaveStats,
+  getOffboardingStats,
   getPayrollStats,
   getPlatformStats,
   getTodayAttendanceStats,
@@ -174,6 +175,7 @@ async function HrAdminDashboard({
     upcomingHolidays,
     expenseStats,
     payrollStats,
+    offboardingStats,
   ] = await Promise.all([
     getCompanyHeadcountStats(companyId),
     getUpcomingEventStats(companyId),
@@ -183,6 +185,7 @@ async function HrAdminDashboard({
     getUpcomingHolidayCount(companyId),
     getExpenseStats(companyId),
     getPayrollStats(companyId),
+    getOffboardingStats(companyId),
   ]);
 
   return (
@@ -218,9 +221,16 @@ async function HrAdminDashboard({
             href="/employees"
           />
           <StatCard
-            label="Employee turnover"
-            comingSoon="Offboarding (Module 20)"
+            label="Offboarding requests"
+            value={offboardingStats.pendingRequests}
+            description={
+              offboardingStats.activeCases > 0
+                ? `${offboardingStats.activeCases} case${offboardingStats.activeCases === 1 ? "" : "s"} in progress`
+                : "Awaiting your review"
+            }
             icon={TrendingDown}
+            tone={offboardingStats.pendingRequests > 0 ? "warning" : "muted"}
+            href="/offboarding/team"
           />
         </DashboardSection>
 
