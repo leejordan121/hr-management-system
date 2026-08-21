@@ -77,6 +77,9 @@ export function HolidaysManager({
   const [editingHoliday, setEditingHoliday] = useState<Holiday | null>(null);
   const [deletingHoliday, setDeletingHoliday] = useState<Holiday | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Bumped on every "new" open so the form dialog fully remounts instead of
+  // reusing the same "new" key from a previous creation this session.
+  const [newFormNonce, setNewFormNonce] = useState(0);
 
   const branchesById = useMemo(
     () => new Map(branches.map((b) => [b.id, b])),
@@ -89,6 +92,7 @@ export function HolidaysManager({
 
   function openCreate() {
     setEditingHoliday(null);
+    setNewFormNonce((n) => n + 1);
     setFormOpen(true);
   }
 
@@ -195,7 +199,7 @@ export function HolidaysManager({
       </div>
 
       <HolidayFormDialog
-        key={editingHoliday?.id ?? "new"}
+        key={editingHoliday?.id ?? `new-${newFormNonce}`}
         open={formOpen}
         onOpenChange={setFormOpen}
         companyId={companyId}

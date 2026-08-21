@@ -72,9 +72,13 @@ export function SalaryComponentsManager({
   const [editingComponent, setEditingComponent] = useState<SalaryComponent | null>(null);
   const [deletingComponent, setDeletingComponent] = useState<SalaryComponent | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Bumped on every "new" open so the form dialog fully remounts instead of
+  // reusing the same "new" key from a previous creation this session.
+  const [newFormNonce, setNewFormNonce] = useState(0);
 
   function openCreate() {
     setEditingComponent(null);
+    setNewFormNonce((n) => n + 1);
     setFormOpen(true);
   }
 
@@ -157,7 +161,7 @@ export function SalaryComponentsManager({
       </div>
 
       <ComponentFormDialog
-        key={editingComponent?.id ?? "new"}
+        key={editingComponent?.id ?? `new-${newFormNonce}`}
         open={formOpen}
         onOpenChange={setFormOpen}
         component={editingComponent}

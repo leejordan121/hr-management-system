@@ -83,6 +83,9 @@ export function MyExpensesManager({
   const [editingExpense, setEditingExpense] = useState<ExpenseRow | null>(null);
   const [deletingExpense, setDeletingExpense] = useState<ExpenseRow | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Bumped on every "new" open so the form dialog fully remounts instead of
+  // reusing the same "new" key from a previous creation this session.
+  const [newFormNonce, setNewFormNonce] = useState(0);
 
   const formatAmount = useMemo(() => {
     const formatter = new Intl.NumberFormat(undefined, { style: "currency", currency });
@@ -91,6 +94,7 @@ export function MyExpensesManager({
 
   function openCreate() {
     setEditingExpense(null);
+    setNewFormNonce((n) => n + 1);
     setFormOpen(true);
   }
 
@@ -231,7 +235,7 @@ export function MyExpensesManager({
       </div>
 
       <ExpenseFormDialog
-        key={editingExpense?.id ?? "new"}
+        key={editingExpense?.id ?? `new-${newFormNonce}`}
         open={formOpen}
         onOpenChange={setFormOpen}
         categories={categories}

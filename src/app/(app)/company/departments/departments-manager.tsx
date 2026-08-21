@@ -79,6 +79,9 @@ export function DepartmentsManager({
   const [editingDept, setEditingDept] = useState<Department | null>(null);
   const [deletingDept, setDeletingDept] = useState<Department | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Bumped on every "new" open so the form dialog fully remounts instead of
+  // reusing the same "new" key from a previous creation this session.
+  const [newFormNonce, setNewFormNonce] = useState(0);
 
   const branchesById = useMemo(
     () => new Map(branches.map((b) => [b.id, b])),
@@ -99,6 +102,7 @@ export function DepartmentsManager({
 
   function openCreate() {
     setEditingDept(null);
+    setNewFormNonce((n) => n + 1);
     setFormOpen(true);
   }
 
@@ -214,7 +218,7 @@ export function DepartmentsManager({
       </div>
 
       <DepartmentFormDialog
-        key={editingDept?.id ?? "new"}
+        key={editingDept?.id ?? `new-${newFormNonce}`}
         open={formOpen}
         onOpenChange={setFormOpen}
         companyId={companyId}

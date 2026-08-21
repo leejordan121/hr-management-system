@@ -58,9 +58,13 @@ export function LeaveTypesManager({
   const [editingType, setEditingType] = useState<LeaveType | null>(null);
   const [deletingType, setDeletingType] = useState<LeaveType | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Bumped on every "new" open so the form dialog fully remounts instead of
+  // reusing the same "new" key from a previous creation this session.
+  const [newFormNonce, setNewFormNonce] = useState(0);
 
   function openCreate() {
     setEditingType(null);
+    setNewFormNonce((n) => n + 1);
     setFormOpen(true);
   }
 
@@ -155,7 +159,7 @@ export function LeaveTypesManager({
       </div>
 
       <LeaveTypeFormDialog
-        key={editingType?.id ?? "new"}
+        key={editingType?.id ?? `new-${newFormNonce}`}
         open={formOpen}
         onOpenChange={setFormOpen}
         companyId={companyId}

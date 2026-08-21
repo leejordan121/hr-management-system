@@ -58,9 +58,13 @@ export function BranchesManager({
   const [editingBranch, setEditingBranch] = useState<Branch | null>(null);
   const [deletingBranch, setDeletingBranch] = useState<Branch | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Bumped on every "new" open so the form dialog fully remounts instead of
+  // reusing the same "new" key from a previous creation this session.
+  const [newFormNonce, setNewFormNonce] = useState(0);
 
   function openCreate() {
     setEditingBranch(null);
+    setNewFormNonce((n) => n + 1);
     setFormOpen(true);
   }
 
@@ -147,7 +151,7 @@ export function BranchesManager({
       </div>
 
       <BranchFormDialog
-        key={editingBranch?.id ?? "new"}
+        key={editingBranch?.id ?? `new-${newFormNonce}`}
         open={formOpen}
         onOpenChange={setFormOpen}
         companyId={companyId}

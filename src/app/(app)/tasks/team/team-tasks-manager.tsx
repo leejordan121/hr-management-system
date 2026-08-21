@@ -102,9 +102,13 @@ export function TeamTasksManager({
   const [editingTask, setEditingTask] = useState<TeamTaskRow | null>(null);
   const [deletingTask, setDeletingTask] = useState<TeamTaskRow | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Bumped on every "new" open so the form dialog fully remounts instead of
+  // reusing the same "new" key from a previous creation this session.
+  const [newFormNonce, setNewFormNonce] = useState(0);
 
   function openCreate() {
     setEditingTask(null);
+    setNewFormNonce((n) => n + 1);
     setFormOpen(true);
   }
 
@@ -219,7 +223,7 @@ export function TeamTasksManager({
       </div>
 
       <TaskFormDialog
-        key={editingTask?.id ?? "new"}
+        key={editingTask?.id ?? `new-${newFormNonce}`}
         open={formOpen}
         onOpenChange={setFormOpen}
         task={editingTask}

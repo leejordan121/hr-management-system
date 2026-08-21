@@ -64,9 +64,13 @@ export function ShiftsManager({
   const [editingShift, setEditingShift] = useState<Shift | null>(null);
   const [deletingShift, setDeletingShift] = useState<Shift | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Bumped on every "new" open so the form dialog fully remounts instead of
+  // reusing the same "new" key from a previous creation this session.
+  const [newFormNonce, setNewFormNonce] = useState(0);
 
   function openCreate() {
     setEditingShift(null);
+    setNewFormNonce((n) => n + 1);
     setFormOpen(true);
   }
 
@@ -164,7 +168,7 @@ export function ShiftsManager({
       </div>
 
       <ShiftFormDialog
-        key={editingShift?.id ?? "new"}
+        key={editingShift?.id ?? `new-${newFormNonce}`}
         open={formOpen}
         onOpenChange={setFormOpen}
         companyId={companyId}

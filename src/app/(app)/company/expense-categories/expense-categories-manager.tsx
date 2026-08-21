@@ -63,9 +63,13 @@ export function ExpenseCategoriesManager({
   const [editingCategory, setEditingCategory] = useState<ExpenseCategory | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<ExpenseCategory | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Bumped on every "new" open so the form dialog fully remounts instead of
+  // reusing the same "new" key from a previous creation this session.
+  const [newFormNonce, setNewFormNonce] = useState(0);
 
   function openCreate() {
     setEditingCategory(null);
+    setNewFormNonce((n) => n + 1);
     setFormOpen(true);
   }
 
@@ -148,7 +152,7 @@ export function ExpenseCategoriesManager({
       </div>
 
       <CategoryFormDialog
-        key={editingCategory?.id ?? "new"}
+        key={editingCategory?.id ?? `new-${newFormNonce}`}
         open={formOpen}
         onOpenChange={setFormOpen}
         category={editingCategory}
