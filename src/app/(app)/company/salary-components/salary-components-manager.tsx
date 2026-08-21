@@ -64,10 +64,8 @@ import {
 } from "./actions";
 
 export function SalaryComponentsManager({
-  companyId,
   components,
 }: {
-  companyId: string;
   components: SalaryComponent[];
 }) {
   const [formOpen, setFormOpen] = useState(false);
@@ -162,7 +160,6 @@ export function SalaryComponentsManager({
         key={editingComponent?.id ?? "new"}
         open={formOpen}
         onOpenChange={setFormOpen}
-        companyId={companyId}
         component={editingComponent}
       />
 
@@ -214,12 +211,10 @@ export function SalaryComponentsManager({
 function ComponentFormDialog({
   open,
   onOpenChange,
-  companyId,
   component,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  companyId: string;
   component: SalaryComponent | null;
 }) {
   const [isPending, startTransition] = useTransition();
@@ -238,7 +233,7 @@ function ComponentFormDialog({
     startTransition(async () => {
       const result = component
         ? await updateSalaryComponent(component.id, values)
-        : await createSalaryComponent(companyId, values);
+        : await createSalaryComponent(values);
 
       if ("error" in result) {
         toast.error(result.error);

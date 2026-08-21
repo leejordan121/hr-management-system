@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
-import { generatePayslipsForRun, type SkippedEmployee } from "@/lib/payroll/run-payroll";
+import { computePayslipsForRun, persistPayslips, type SkippedEmployee } from "@/lib/payroll/run-payroll";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 
@@ -50,22 +50,27 @@ export async function recomputePayRun(payRunId: string): Promise<RecomputeResult
     return { error: "Only a draft pay run can be recomputed." };
   }
 
+  // Compute before touching any existing data -- if this throws (a bad
+  // salary structure, a DB error), the pay run keeps its current payslips
+  // instead of being left empty by a delete that ran before generation was
+  // known to succeed.
+  let computed;
+  try {
+    computed = await computePayslipsForRun(supabase, companyId, payRun.period_start, payRun.period_end);
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Failed to recompute payslips." };
+  }
+
   const { error: deleteError } = await supabase.from("payslips").delete().eq("pay_run_id", payRunId);
   if (deleteError) return { error: deleteError.message };
 
   try {
-    const { generated, skipped } = await generatePayslipsForRun(
-      supabase,
-      companyId,
-      payRunId,
-      payRun.period_start,
-      payRun.period_end,
-    );
+    const { generated, skipped } = await persistPayslips(supabase, payRunId, computed);
     revalidatePath(`/payroll/runs/${payRunId}`);
     revalidatePath("/payroll/runs");
     return { success: true, generated, skipped };
   } catch (err) {
-    return { error: err instanceof Error ? err.message : "Failed to recompute payslips." };
+    return { error: err instanceof Error ? err.message : "Failed to save recomputed payslips." };
   }
 }
 

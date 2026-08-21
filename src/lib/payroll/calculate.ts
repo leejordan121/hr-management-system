@@ -65,9 +65,19 @@ function roundTo(n: number, decimals: number): number {
   return Math.round(n * factor) / factor;
 }
 
+// A plain "YYYY-MM-DD" calendar date has no timezone of its own. Parsing it
+// as UTC midnight (the "Z") and always reading/advancing via the
+// getUTC*/setUTCDate variants means the result never depends on the
+// server's local timezone -- mixing a local-time parse with UTC-based
+// getDay()/toISOString() would silently shift every date by one day
+// whenever the process isn't running in UTC.
+function parseIsoDateUtc(dateStr: string): Date {
+  return new Date(`${dateStr}T00:00:00Z`);
+}
+
 function addDays(dateStr: string, delta: number): string {
-  const date = new Date(`${dateStr}T00:00:00`);
-  date.setDate(date.getDate() + delta);
+  const date = parseIsoDateUtc(dateStr);
+  date.setUTCDate(date.getUTCDate() + delta);
   return date.toISOString().slice(0, 10);
 }
 
@@ -82,14 +92,14 @@ function businessDaysSet(
   holidayDates: Set<string>,
 ): Set<string> {
   const dates = new Set<string>();
-  const start = new Date(`${startDate}T00:00:00`);
-  const end = new Date(`${endDate}T00:00:00`);
+  const start = parseIsoDateUtc(startDate);
+  const end = parseIsoDateUtc(endDate);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return dates;
   const cursor = new Date(start);
   while (cursor <= end) {
     const iso = cursor.toISOString().slice(0, 10);
-    if (workingDaySet.has(cursor.getDay()) && !holidayDates.has(iso)) dates.add(iso);
-    cursor.setDate(cursor.getDate() + 1);
+    if (workingDaySet.has(cursor.getUTCDay()) && !holidayDates.has(iso)) dates.add(iso);
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
   return dates;
 }
@@ -99,6 +109,12 @@ function businessDaysSet(
 // calls this. Returns null when the period has no working days at all, or
 // the employee had zero working days actually on payroll within it
 // (nothing to divide/pay against either way).
+//
+// Every displayed amount (line items, gross, deductions, net) is built by
+// summing already-2dp-rounded pieces rather than rounding a precise running
+// total once at the end -- so "do the math by hand from the line items"
+// always reconciles to the penny with what's displayed, instead of
+// differing by a cent or two from independent rounding.
 export function calculatePayslip(input: CalculatePayslipInput): CalculatePayslipResult | null {
   const workingDaySet = new Set(input.workingDays);
 
@@ -131,8 +147,8 @@ export function calculatePayslip(input: CalculatePayslipInput): CalculatePayslip
   let unpaidDaysSum = 0;
   let grossEarningsSum = 0;
   let lossOfPaySum = 0;
-  const labelSuffix = (period: RatePeriod) =>
-    input.ratePeriods.length > 1 ? ` (from ${period.start})` : "";
+  const multiPeriod = input.ratePeriods.length > 1;
+  const labelSuffix = (period: RatePeriod) => (multiPeriod ? ` (from ${period.start})` : "");
 
   for (const period of input.ratePeriods) {
     const spanDates = businessDaysSet(period.start, period.end, workingDaySet, input.holidayDates);
@@ -141,19 +157,35 @@ export function calculatePayslip(input: CalculatePayslipInput): CalculatePayslip
 
     const shareOfPeriod = spanWorkingDays / totalWorkingDays;
 
+    // Nominal (un-prorated) monthly earnings, used only as the basis for
+    // the daily rate below -- the actual amounts credited for this span
+    // are the prorated, individually-rounded ones pushed into `items`.
     let nominalEarnings = period.basicSalary;
-    const spanItems: { component_id: string | null; component_name: string; amount: number }[] = [];
+    const proratedBasic = roundTo(period.basicSalary * shareOfPeriod, 2);
+    if (multiPeriod) {
+      items.push({
+        component_id: null,
+        component_name: `Basic salary${labelSuffix(period)}`,
+        component_type: "earning",
+        amount: proratedBasic,
+      });
+    }
+    let spanEarningsRounded = proratedBasic;
+
     for (const component of period.earningComponents) {
       const nominalAmount =
         component.calculation_type === "fixed"
           ? component.value
           : roundTo((component.value / 100) * period.basicSalary, 2);
-      spanItems.push({
+      const proratedAmount = roundTo(nominalAmount * shareOfPeriod, 2);
+      items.push({
         component_id: component.component_id,
         component_name: `${component.component_name}${labelSuffix(period)}`,
-        amount: roundTo(nominalAmount * shareOfPeriod, 2),
+        component_type: "earning",
+        amount: proratedAmount,
       });
       nominalEarnings += nominalAmount;
+      spanEarningsRounded += proratedAmount;
     }
 
     let unpaidDaysInSpan = 0;
@@ -161,16 +193,12 @@ export function calculatePayslip(input: CalculatePayslipInput): CalculatePayslip
       if (unpaidDates.has(date)) unpaidDaysInSpan++;
     }
 
-    const proratedGross = nominalEarnings * shareOfPeriod;
     const dailyRate = nominalEarnings / totalWorkingDays;
-    const lossOfPayForSpan = dailyRate * unpaidDaysInSpan;
+    const lossOfPayForSpan = roundTo(dailyRate * unpaidDaysInSpan, 2);
 
-    for (const item of spanItems) {
-      items.push({ ...item, component_type: "earning" });
-    }
     spanWorkingDaysSum += spanWorkingDays;
     unpaidDaysSum += unpaidDaysInSpan;
-    grossEarningsSum += proratedGross;
+    grossEarningsSum += spanEarningsRounded;
     lossOfPaySum += lossOfPayForSpan;
   }
 

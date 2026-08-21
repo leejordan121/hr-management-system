@@ -103,10 +103,13 @@ function buildRatePeriodSpans(
     cursorStart = history[0].effective_from > employmentStart ? history[0].effective_from : employmentStart;
   }
 
+  // history only ever contains rows with effective_from <= periodEnd (the
+  // caller's query already filters that), so every `next` here is
+  // guaranteed <= periodEnd -- no need to re-check it.
   const spans: { start: string; end: string; structure: StructureRow }[] = [];
   for (let i = cursorIndex + 1; i < history.length; i++) {
     const next = history[i];
-    if (next.effective_from > periodEnd || next.effective_from <= cursorStart) continue;
+    if (next.effective_from <= cursorStart) continue;
     spans.push({ start: cursorStart, end: addDays(next.effective_from, -1), structure: history[cursorIndex] });
     cursorStart = next.effective_from;
     cursorIndex = i;
@@ -143,16 +146,41 @@ export type GeneratePayslipsResult = {
   skipped: SkippedEmployee[];
 };
 
-// Computes and inserts one payslip (+ line items) per eligible employee for
-// a draft pay run. Called both when a pay run is first created and when an
-// admin recomputes a draft run (e.g. after fixing a salary structure).
-export async function generatePayslipsForRun(
+type PayslipRow = {
+  company_id: string;
+  employee_id: string;
+  basic_salary: number;
+  gross_earnings: number;
+  total_deductions: number;
+  net_pay: number;
+  working_days: number;
+  paid_days: number;
+  unpaid_leave_days: number;
+};
+type PayslipItemRow = {
+  component_id: string | null;
+  component_name: string;
+  component_type: SalaryComponentType;
+  amount: number;
+};
+
+export type ComputedPayslips = {
+  payslipRows: PayslipRow[];
+  itemsByEmployeeId: Map<string, PayslipItemRow[]>;
+  skipped: SkippedEmployee[];
+};
+
+// Pure computation (plus read-only queries) -- no writes to payslips or
+// payslip_items. Kept separate from persistPayslips() so a recompute can
+// finish this step, and only touch the existing rows once it's known to
+// have succeeded, instead of deleting them up front and risking an empty
+// pay run if generation then fails partway through.
+export async function computePayslipsForRun(
   supabase: SupabaseServerClient,
   companyId: string,
-  payRunId: string,
   periodStart: string,
   periodEnd: string,
-): Promise<GeneratePayslipsResult> {
+): Promise<ComputedPayslips> {
   const [
     { data: employees },
     { data: shifts },
@@ -187,7 +215,7 @@ export async function generatePayslipsForRun(
 
   const skipped: SkippedEmployee[] = [];
   if (!employees || employees.length === 0) {
-    return { generated: 0, skipped: [] };
+    return { payslipRows: [], itemsByEmployeeId: new Map(), skipped: [] };
   }
 
   const shiftWorkingDays = new Map<string, number[]>(
@@ -239,22 +267,8 @@ export async function generatePayslipsForRun(
     unpaidRangesByEmployee.set(request.employee_id, list);
   }
 
-  const payslipRows: {
-    pay_run_id: string;
-    company_id: string;
-    employee_id: string;
-    basic_salary: number;
-    gross_earnings: number;
-    total_deductions: number;
-    net_pay: number;
-    working_days: number;
-    paid_days: number;
-    unpaid_leave_days: number;
-  }[] = [];
-  const itemsByEmployeeId = new Map<
-    string,
-    { component_id: string | null; component_name: string; component_type: SalaryComponentType; amount: number }[]
-  >();
+  const payslipRows: PayslipRow[] = [];
+  const itemsByEmployeeId = new Map<string, PayslipItemRow[]>();
 
   for (const employee of employees) {
     const name = employee.full_name ?? employee.email;
@@ -315,7 +329,6 @@ export async function generatePayslipsForRun(
     }
 
     payslipRows.push({
-      pay_run_id: payRunId,
       company_id: companyId,
       employee_id: employee.id,
       basic_salary: result.basicSalary,
@@ -329,18 +342,27 @@ export async function generatePayslipsForRun(
     itemsByEmployeeId.set(employee.id, result.items);
   }
 
+  return { payslipRows, itemsByEmployeeId, skipped };
+}
+
+// Writes already-computed payslips (see computePayslipsForRun) for a pay
+// run. Does one insert-and-return instead of inserting then re-querying by
+// pay_run_id to recover generated ids.
+export async function persistPayslips(
+  supabase: SupabaseServerClient,
+  payRunId: string,
+  computed: ComputedPayslips,
+): Promise<GeneratePayslipsResult> {
+  const { payslipRows, itemsByEmployeeId, skipped } = computed;
   if (payslipRows.length === 0) {
     return { generated: 0, skipped };
   }
 
-  const { error: payslipsError } = await supabase.from("payslips").insert(payslipRows);
-  if (payslipsError) throw new Error(payslipsError.message);
-
-  const { data: insertedPayslips, error: fetchError } = await supabase
+  const { data: insertedPayslips, error: payslipsError } = await supabase
     .from("payslips")
-    .select("id, employee_id")
-    .eq("pay_run_id", payRunId);
-  if (fetchError) throw new Error(fetchError.message);
+    .insert(payslipRows.map((row) => ({ ...row, pay_run_id: payRunId })))
+    .select("id, employee_id");
+  if (payslipsError) throw new Error(payslipsError.message);
 
   const payslipIdByEmployee = new Map<string, string>(
     (insertedPayslips ?? []).map((p) => [p.employee_id, p.id]),
@@ -364,4 +386,20 @@ export async function generatePayslipsForRun(
   }
 
   return { generated: payslipRows.length, skipped };
+}
+
+// Computes and inserts one payslip (+ line items) per eligible employee for
+// a brand-new draft pay run, where there are no existing payslips to worry
+// about. A recompute on an existing run should call computePayslipsForRun
+// first and only delete+persistPayslips once that succeeds -- see
+// recomputePayRun in payroll/runs/[id]/actions.ts.
+export async function generatePayslipsForRun(
+  supabase: SupabaseServerClient,
+  companyId: string,
+  payRunId: string,
+  periodStart: string,
+  periodEnd: string,
+): Promise<GeneratePayslipsResult> {
+  const computed = await computePayslipsForRun(supabase, companyId, periodStart, periodEnd);
+  return persistPayslips(supabase, payRunId, computed);
 }

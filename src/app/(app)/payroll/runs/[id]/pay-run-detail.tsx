@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, CheckCircle2, ListTree, RefreshCw } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, ListTree, RefreshCw } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -75,6 +75,7 @@ export function PayRunDetail({
   }, [currency]);
 
   const totalNetPay = payslips.reduce((sum, p) => sum + p.net_pay, 0);
+  const negativeNetPayCount = payslips.filter((p) => p.net_pay < 0).length;
 
   function handleRecompute() {
     startTransition(async () => {
@@ -142,6 +143,14 @@ export function PayRunDetail({
         </div>
       </div>
 
+      {negativeNetPayCount > 0 && (
+        <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <AlertTriangle className="size-4 shrink-0" />
+          {negativeNetPayCount} payslip{negativeNetPayCount === 1 ? "" : "s"} came out to a negative
+          net pay — fixed deductions exceeded what was earned this period. Review before finalizing.
+        </div>
+      )}
+
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
@@ -181,7 +190,9 @@ export function PayRunDetail({
                   <TableCell className="text-muted-foreground">
                     {formatAmount(payslip.total_deductions)}
                   </TableCell>
-                  <TableCell className="font-medium">{formatAmount(payslip.net_pay)}</TableCell>
+                  <TableCell className={payslip.net_pay < 0 ? "font-medium text-destructive" : "font-medium"}>
+                    {formatAmount(payslip.net_pay)}
+                  </TableCell>
                   <TableCell className="text-muted-foreground">
                     {payslip.paid_days} / {payslip.working_days}
                     {payslip.unpaid_leave_days > 0 && (

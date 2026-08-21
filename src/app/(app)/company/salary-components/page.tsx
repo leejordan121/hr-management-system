@@ -25,7 +25,7 @@ export default async function SalaryComponentsPage() {
     <>
       <SiteHeader title="Salary Components" />
       <div className="flex-1 p-6">
-        <SalaryComponentsManager companyId={profile.company_id} components={components ?? []} />
+        <SalaryComponentsManager components={components ?? []} />
       </div>
     </>
   );
