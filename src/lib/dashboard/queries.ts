@@ -221,6 +221,17 @@ export async function getLeaveStats(companyId: string) {
   };
 }
 
+export async function getExpenseStats(companyId: string) {
+  const supabase = await createClient();
+  const { count: pendingExpenseClaims } = await supabase
+    .from("expenses")
+    .select("*", { count: "exact", head: true })
+    .eq("company_id", companyId)
+    .eq("status", "submitted");
+
+  return { pendingExpenseClaims: pendingExpenseClaims ?? 0 };
+}
+
 // employeeScope narrows to holidays relevant to one person (company-wide
 // plus their own branch/department); omit it for the HR-wide count, which
 // cares about every holiday regardless of scope.

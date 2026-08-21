@@ -35,6 +35,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { SiteHeader } from "@/components/site-header";
 import {
   getCompanyHeadcountStats,
+  getExpenseStats,
   getExpiringDocumentStats,
   getLeaveStats,
   getPlatformStats,
@@ -162,7 +163,7 @@ async function HrAdminDashboard({
   companyId: string;
   name: string;
 }) {
-  const [stats, eventStats, documentStats, attendanceStats, leaveStats, upcomingHolidays] =
+  const [stats, eventStats, documentStats, attendanceStats, leaveStats, upcomingHolidays, expenseStats] =
     await Promise.all([
       getCompanyHeadcountStats(companyId),
       getUpcomingEventStats(companyId),
@@ -170,6 +171,7 @@ async function HrAdminDashboard({
       getTodayAttendanceStats(companyId),
       getLeaveStats(companyId),
       getUpcomingHolidayCount(companyId),
+      getExpenseStats(companyId),
     ]);
 
   return (
@@ -259,8 +261,10 @@ async function HrAdminDashboard({
           />
           <StatCard
             label="Pending expense claims"
-            comingSoon="Employee Expenses (Module 13)"
+            value={expenseStats.pendingExpenseClaims}
             icon={Receipt}
+            tone={expenseStats.pendingExpenseClaims > 0 ? "warning" : "muted"}
+            href="/expenses/team"
           />
           <StatCard
             label="Pending timesheets"
@@ -386,6 +390,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     { data: leaveBalances },
     { data: leaveRequests },
     { count: myDocuments },
+    { count: myExpenses },
     { data: selfProfile },
   ] = await Promise.all([
     supabase
@@ -414,6 +419,11 @@ async function getPersonalDashboardStats(employeeId: string) {
       .select("*", { count: "exact", head: true })
       .eq("employee_id", employeeId)
       .eq("visibility", "employee_visible"),
+    supabase
+      .from("expenses")
+      .select("*", { count: "exact", head: true })
+      .eq("employee_id", employeeId)
+      .in("status", ["draft", "submitted"]),
     supabase
       .from("profiles")
       .select("company_id, branch_id, department_id")
@@ -450,6 +460,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     leaveRemaining,
     pendingLeaveRequests,
     myDocuments: myDocuments ?? 0,
+    myExpenses: myExpenses ?? 0,
     upcomingHolidays,
   };
 }
@@ -466,6 +477,7 @@ function PersonalDashboardSections({
     leaveRemaining,
     pendingLeaveRequests,
     myDocuments,
+    myExpenses,
     upcomingHolidays,
   } = stats;
 
@@ -554,6 +566,14 @@ function PersonalDashboardSections({
           icon={ClipboardList}
           tone="primary"
           href="/documents"
+        />
+        <StatCard
+          label="My expenses"
+          value={myExpenses}
+          description="Draft or awaiting approval"
+          icon={Receipt}
+          tone={myExpenses > 0 ? "warning" : "muted"}
+          href="/expenses"
         />
         <StatCard
           label="My tasks"

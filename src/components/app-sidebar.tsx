@@ -13,6 +13,7 @@ import {
   FileText,
   LayoutDashboard,
   Network,
+  Receipt,
   UserRound,
   Users,
 } from "lucide-react"
@@ -48,6 +49,7 @@ const DEPARTMENTS = "text-fuchsia-600 dark:text-fuchsia-400"
 const SHIFTS = "text-orange-600 dark:text-orange-400"
 const DOCUMENTS = "text-sky-600 dark:text-sky-400"
 const HOLIDAYS = "text-rose-600 dark:text-rose-400"
+const EXPENSES = "text-lime-600 dark:text-lime-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -63,6 +65,7 @@ const PERSONAL_NAV = [
   { title: "My Attendance", url: "/attendance", icon: CalendarClock, color: ATTENDANCE },
   { title: "My Leave", url: "/leave", icon: CalendarDays, color: LEAVE },
   { title: "My Documents", url: "/documents", icon: FileText, color: DOCUMENTS },
+  { title: "My Expenses", url: "/expenses", icon: Receipt, color: EXPENSES },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
 ]
 
@@ -72,6 +75,7 @@ const COMPANY_NAV = [
   { title: "Departments", url: "/company/departments", icon: Network, color: DEPARTMENTS },
   { title: "Shifts", url: "/company/shifts", icon: Clock, color: SHIFTS },
   { title: "Leave Types", url: "/company/leave-types", icon: CalendarDays, color: LEAVE },
+  { title: "Expense Categories", url: "/company/expense-categories", icon: Receipt, color: EXPENSES },
   { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
 ]
 
@@ -85,6 +89,7 @@ const EMPLOYEES_NAV = [
 const TEAM_NAV = [
   { title: "Team Attendance", url: "/attendance/team", icon: CalendarClock, color: ATTENDANCE },
   { title: "Leave Approvals", url: "/leave/team", icon: CalendarCheck, color: LEAVE },
+  { title: "Expense Approvals", url: "/expenses/team", icon: Receipt, color: EXPENSES },
 ]
 
 const SUPER_ADMIN_NAV = [
