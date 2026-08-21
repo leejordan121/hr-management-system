@@ -15,6 +15,7 @@ import {
   FileText,
   LayoutDashboard,
   ListTodo,
+  Megaphone,
   Network,
   Receipt,
   UserRound,
@@ -56,6 +57,7 @@ const HOLIDAYS = "text-rose-600 dark:text-rose-400"
 const EXPENSES = "text-lime-600 dark:text-lime-400"
 const PAYROLL = "text-emerald-600 dark:text-emerald-400"
 const TASKS = "text-amber-600 dark:text-amber-400"
+const ANNOUNCEMENTS = "text-red-600 dark:text-red-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -74,6 +76,7 @@ const PERSONAL_NAV = [
   { title: "My Expenses", url: "/expenses", icon: Receipt, color: EXPENSES },
   { title: "My Payslips", url: "/payslips", icon: Banknote, color: PAYROLL },
   { title: "My Tasks", url: "/tasks", icon: ListTodo, color: TASKS },
+  { title: "Announcements", url: "/company/announcements", icon: Megaphone, color: ANNOUNCEMENTS },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
 ]
 

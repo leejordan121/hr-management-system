@@ -3,9 +3,15 @@ import type { Holiday } from "@/lib/types/holiday";
 type HolidayScope = Pick<Holiday, "date" | "is_recurring" | "branch_id" | "department_id">;
 type EmployeeScope = { branch_id: string | null; department_id: string | null };
 
-export function appliesToEmployee(holiday: HolidayScope, employee: EmployeeScope): boolean {
-  if (holiday.branch_id && holiday.branch_id !== employee.branch_id) return false;
-  if (holiday.department_id && holiday.department_id !== employee.department_id) return false;
+// Only reads branch_id/department_id, so it works for anything using the
+// same nullable-scope convention (a null branch_id/department_id means
+// "applies company-wide") -- Holidays and Announcements both do.
+export function appliesToEmployee(
+  scoped: { branch_id: string | null; department_id: string | null },
+  employee: EmployeeScope,
+): boolean {
+  if (scoped.branch_id && scoped.branch_id !== employee.branch_id) return false;
+  if (scoped.department_id && scoped.department_id !== employee.department_id) return false;
   return true;
 }
 

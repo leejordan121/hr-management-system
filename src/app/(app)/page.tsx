@@ -33,6 +33,7 @@ import Link from "next/link";
 
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SiteHeader } from "@/components/site-header";
+import { appliesToEmployee } from "@/lib/holidays/resolve-holidays";
 import {
   getCompanyHeadcountStats,
   getExpenseStats,
@@ -413,6 +414,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     { count: myDocuments },
     { count: myExpenses },
     { count: myOpenTasks },
+    { data: announcements },
     { data: latestPayslip },
     { data: selfProfile },
   ] = await Promise.all([
@@ -453,6 +455,9 @@ async function getPersonalDashboardStats(employeeId: string) {
       .eq("assignee_id", employeeId)
       .neq("status", "done"),
     supabase
+      .from("announcements")
+      .select("branch_id, department_id, expires_at"),
+    supabase
       .from("payslips")
       .select("net_pay, pay_runs(period_start)")
       .eq("employee_id", employeeId)
@@ -488,6 +493,16 @@ async function getPersonalDashboardStats(employeeId: string) {
       })
     : 0;
 
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const myAnnouncements = (announcements ?? []).filter(
+    (a) =>
+      appliesToEmployee(a, {
+        branch_id: selfProfile?.branch_id ?? null,
+        department_id: selfProfile?.department_id ?? null,
+      }) &&
+      (!a.expires_at || a.expires_at >= todayStr),
+  ).length;
+
   const currency = selfProfile?.company_id
     ? (
         await supabase
@@ -507,6 +522,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     myDocuments: myDocuments ?? 0,
     myExpenses: myExpenses ?? 0,
     myOpenTasks: myOpenTasks ?? 0,
+    myAnnouncements,
     latestPayslip,
     currency,
     upcomingHolidays,
@@ -527,6 +543,7 @@ function PersonalDashboardSections({
     myDocuments,
     myExpenses,
     myOpenTasks,
+    myAnnouncements,
     latestPayslip,
     currency,
     upcomingHolidays,
@@ -654,8 +671,11 @@ function PersonalDashboardSections({
       <DashboardSection title="Company">
         <StatCard
           label="Announcements"
-          comingSoon="Company Announcements (Module 25)"
+          value={myAnnouncements}
+          description="Active for you right now"
           icon={Megaphone}
+          tone={myAnnouncements > 0 ? "primary" : "muted"}
+          href="/company/announcements"
         />
         <StatCard
           label="Company events"
