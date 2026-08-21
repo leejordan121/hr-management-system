@@ -2,37 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getCurrentProfile } from "@/lib/supabase/get-profile";
+import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
 import { createClient } from "@/lib/supabase/server";
 import { expenseCategorySchema } from "@/lib/validations/expense";
 
 export type ActionResult = { error: string } | { success: true };
 
-type PermissionCheck = { ok: true } | { ok: false; error: string };
-
-async function requireCompanyAdminOrHr(): Promise<PermissionCheck> {
-  const profile = await getCurrentProfile();
-  if (!profile) return { ok: false, error: "Not signed in." };
-  if (
-    profile.role !== "company_admin" &&
-    profile.role !== "hr" &&
-    profile.role !== "super_admin"
-  ) {
-    return {
-      ok: false,
-      error: "You don't have permission to manage expense categories.",
-    };
-  }
-  if (profile.role !== "super_admin" && !profile.company_id) {
-    return { ok: false, error: "No company assigned." };
-  }
-  return { ok: true };
-}
-
-export async function createExpenseCategory(
-  companyId: string,
-  input: unknown,
-): Promise<ActionResult> {
+export async function createExpenseCategory(input: unknown): Promise<ActionResult> {
   const check = await requireCompanyAdminOrHr();
   if (!check.ok) return { error: check.error };
 
@@ -44,7 +20,7 @@ export async function createExpenseCategory(
 
   const supabase = await createClient();
   const { error } = await supabase.from("expense_categories").insert({
-    company_id: companyId,
+    company_id: check.companyId,
     name: data.name,
     is_active: data.is_active,
   });
@@ -76,6 +52,7 @@ export async function updateExpenseCategory(
     .from("expense_categories")
     .update({ name: data.name, is_active: data.is_active })
     .eq("id", categoryId)
+    .eq("company_id", check.companyId)
     .select("id");
 
   if (error) {
@@ -97,6 +74,7 @@ export async function deleteExpenseCategory(categoryId: string): Promise<ActionR
     .from("expense_categories")
     .delete()
     .eq("id", categoryId)
+    .eq("company_id", check.companyId)
     .select("id");
 
   if (error) {

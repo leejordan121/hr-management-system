@@ -26,11 +26,7 @@ export default async function ExpenseCategoriesPage() {
     <>
       <SiteHeader title="Expense Categories" />
       <div className="flex-1 p-6">
-        <ExpenseCategoriesManager
-          companyId={profile.company_id}
-          categories={categories ?? []}
-          canManage={canManage}
-        />
+        <ExpenseCategoriesManager categories={categories ?? []} canManage={canManage} />
       </div>
     </>
   );

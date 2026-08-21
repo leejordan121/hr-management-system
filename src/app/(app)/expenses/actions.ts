@@ -53,10 +53,11 @@ export async function saveExpense(formData: FormData): Promise<ActionResult> {
     return { error: "That category isn't available." };
   }
 
+  let previousReceiptPath: string | null = null;
   if (typeof id === "string" && id) {
     const { data: existing } = await supabase
       .from("expenses")
-      .select("id, status")
+      .select("id, status, receipt_path")
       .eq("id", id)
       .eq("employee_id", profile.id)
       .maybeSingle();
@@ -65,6 +66,7 @@ export async function saveExpense(formData: FormData): Promise<ActionResult> {
     if (existing.status !== "draft") {
       return { error: "Only a draft expense can be edited — withdraw it first." };
     }
+    previousReceiptPath = existing.receipt_path;
   }
 
   const file = formData.get("receipt");
@@ -111,6 +113,12 @@ export async function saveExpense(formData: FormData): Promise<ActionResult> {
       await supabase.storage.from("expense-receipts").remove([receiptPath]);
     }
     return { error: error.message };
+  }
+
+  // A new receipt replaced the old one -- remove the now-unreferenced file
+  // instead of leaving it orphaned in storage.
+  if (receiptPath && previousReceiptPath && previousReceiptPath !== receiptPath) {
+    await supabase.storage.from("expense-receipts").remove([previousReceiptPath]);
   }
 
   revalidatePath("/expenses");

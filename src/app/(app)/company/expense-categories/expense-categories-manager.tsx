@@ -53,11 +53,9 @@ import {
 } from "./actions";
 
 export function ExpenseCategoriesManager({
-  companyId,
   categories,
   canManage,
 }: {
-  companyId: string;
   categories: ExpenseCategory[];
   canManage: boolean;
 }) {
@@ -153,7 +151,6 @@ export function ExpenseCategoriesManager({
         key={editingCategory?.id ?? "new"}
         open={formOpen}
         onOpenChange={setFormOpen}
-        companyId={companyId}
         category={editingCategory}
       />
 
@@ -205,12 +202,10 @@ export function ExpenseCategoriesManager({
 function CategoryFormDialog({
   open,
   onOpenChange,
-  companyId,
   category,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  companyId: string;
   category: ExpenseCategory | null;
 }) {
   const [isPending, startTransition] = useTransition();
@@ -227,7 +222,7 @@ function CategoryFormDialog({
     startTransition(async () => {
       const result = category
         ? await updateExpenseCategory(category.id, values)
-        : await createExpenseCategory(companyId, values);
+        : await createExpenseCategory(values);
 
       if ("error" in result) {
         toast.error(result.error);
