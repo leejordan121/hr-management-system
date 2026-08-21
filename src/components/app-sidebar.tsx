@@ -14,6 +14,7 @@ import {
   Coins,
   FileText,
   LayoutDashboard,
+  ListTodo,
   Network,
   Receipt,
   UserRound,
@@ -54,6 +55,7 @@ const DOCUMENTS = "text-sky-600 dark:text-sky-400"
 const HOLIDAYS = "text-rose-600 dark:text-rose-400"
 const EXPENSES = "text-lime-600 dark:text-lime-400"
 const PAYROLL = "text-emerald-600 dark:text-emerald-400"
+const TASKS = "text-amber-600 dark:text-amber-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -71,6 +73,7 @@ const PERSONAL_NAV = [
   { title: "My Documents", url: "/documents", icon: FileText, color: DOCUMENTS },
   { title: "My Expenses", url: "/expenses", icon: Receipt, color: EXPENSES },
   { title: "My Payslips", url: "/payslips", icon: Banknote, color: PAYROLL },
+  { title: "My Tasks", url: "/tasks", icon: ListTodo, color: TASKS },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
 ]
 
@@ -105,6 +108,7 @@ const TEAM_NAV = [
   { title: "Team Attendance", url: "/attendance/team", icon: CalendarClock, color: ATTENDANCE },
   { title: "Leave Approvals", url: "/leave/team", icon: CalendarCheck, color: LEAVE },
   { title: "Expense Approvals", url: "/expenses/team", icon: Receipt, color: EXPENSES },
+  { title: "Team Tasks", url: "/tasks/team", icon: ListTodo, color: TASKS },
 ]
 
 const SUPER_ADMIN_NAV = [

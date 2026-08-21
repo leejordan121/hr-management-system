@@ -412,6 +412,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     { data: leaveRequests },
     { count: myDocuments },
     { count: myExpenses },
+    { count: myOpenTasks },
     { data: latestPayslip },
     { data: selfProfile },
   ] = await Promise.all([
@@ -446,6 +447,11 @@ async function getPersonalDashboardStats(employeeId: string) {
       .select("*", { count: "exact", head: true })
       .eq("employee_id", employeeId)
       .in("status", ["draft", "submitted"]),
+    supabase
+      .from("tasks")
+      .select("*", { count: "exact", head: true })
+      .eq("assignee_id", employeeId)
+      .neq("status", "done"),
     supabase
       .from("payslips")
       .select("net_pay, pay_runs(period_start)")
@@ -500,6 +506,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     pendingLeaveRequests,
     myDocuments: myDocuments ?? 0,
     myExpenses: myExpenses ?? 0,
+    myOpenTasks: myOpenTasks ?? 0,
     latestPayslip,
     currency,
     upcomingHolidays,
@@ -519,6 +526,7 @@ function PersonalDashboardSections({
     pendingLeaveRequests,
     myDocuments,
     myExpenses,
+    myOpenTasks,
     latestPayslip,
     currency,
     upcomingHolidays,
@@ -630,8 +638,11 @@ function PersonalDashboardSections({
         />
         <StatCard
           label="My tasks"
-          comingSoon="Tasks (Module 31)"
+          value={myOpenTasks}
+          description="To do or in progress"
           icon={ListTodo}
+          tone={myOpenTasks > 0 ? "warning" : "muted"}
+          href="/tasks"
         />
         <StatCard
           label="Profile completion"
