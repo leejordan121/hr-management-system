@@ -70,6 +70,7 @@ const PERSONAL_NAV = [
   { title: "My Leave", url: "/leave", icon: CalendarDays, color: LEAVE },
   { title: "My Documents", url: "/documents", icon: FileText, color: DOCUMENTS },
   { title: "My Expenses", url: "/expenses", icon: Receipt, color: EXPENSES },
+  { title: "My Payslips", url: "/payslips", icon: Banknote, color: PAYROLL },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
 ]
 

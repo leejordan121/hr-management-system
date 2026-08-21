@@ -412,6 +412,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     { data: leaveRequests },
     { count: myDocuments },
     { count: myExpenses },
+    { data: latestPayslip },
     { data: selfProfile },
   ] = await Promise.all([
     supabase
@@ -446,6 +447,13 @@ async function getPersonalDashboardStats(employeeId: string) {
       .eq("employee_id", employeeId)
       .in("status", ["draft", "submitted"]),
     supabase
+      .from("payslips")
+      .select("net_pay, pay_runs(period_start)")
+      .eq("employee_id", employeeId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle<{ net_pay: number; pay_runs: { period_start: string } | null }>(),
+    supabase
       .from("profiles")
       .select("company_id, branch_id, department_id")
       .eq("id", employeeId)
@@ -474,6 +482,16 @@ async function getPersonalDashboardStats(employeeId: string) {
       })
     : 0;
 
+  const currency = selfProfile?.company_id
+    ? (
+        await supabase
+          .from("companies")
+          .select("currency")
+          .eq("id", selfProfile.company_id)
+          .maybeSingle()
+      ).data?.currency ?? "USD"
+    : "USD";
+
   return {
     today,
     worked,
@@ -482,6 +500,8 @@ async function getPersonalDashboardStats(employeeId: string) {
     pendingLeaveRequests,
     myDocuments: myDocuments ?? 0,
     myExpenses: myExpenses ?? 0,
+    latestPayslip,
+    currency,
     upcomingHolidays,
   };
 }
@@ -499,8 +519,13 @@ function PersonalDashboardSections({
     pendingLeaveRequests,
     myDocuments,
     myExpenses,
+    latestPayslip,
+    currency,
     upcomingHolidays,
   } = stats;
+
+  const formatAmount = (amount: number) =>
+    new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
 
   return (
     <>
@@ -578,8 +603,15 @@ function PersonalDashboardSections({
       <DashboardSection title="My work">
         <StatCard
           label="My payslips"
-          comingSoon="Payslips (Module 12)"
+          value={latestPayslip ? formatAmount(latestPayslip.net_pay) : "—"}
+          description={
+            latestPayslip?.pay_runs
+              ? `Latest payslip, net pay`
+              : "No payslips yet"
+          }
           icon={FileText}
+          tone={latestPayslip ? "primary" : "muted"}
+          href="/payslips"
         />
         <StatCard
           label="My documents"
