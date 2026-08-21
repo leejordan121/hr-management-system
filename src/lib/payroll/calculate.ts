@@ -1,0 +1,221 @@
+import { countBusinessDays } from "@/lib/leave/business-days";
+import type { SalaryCalculationType, SalaryComponentType } from "@/lib/types/payroll";
+
+export type PayslipComponentInput = {
+  component_id: string;
+  component_name: string;
+  component_type: SalaryComponentType;
+  calculation_type: SalaryCalculationType;
+  value: number;
+};
+
+export type UnpaidLeaveRange = { start_date: string; end_date: string };
+
+// One employee's basic salary was constant across [start, end] -- a pay
+// period normally has exactly one of these, but a mid-period raise (or a
+// joining date that clips the start of employment) splits it into more
+// than one, each still governed by whichever salary_structures row was
+// effective for that slice. `basicSalary`/`earningComponents` are the
+// *nominal monthly* rate -- each span's actual contribution is prorated by
+// its share of the whole period's working days, not paid in full.
+export type RatePeriod = {
+  start: string;
+  end: string;
+  basicSalary: number;
+  earningComponents: PayslipComponentInput[];
+};
+
+export type CalculatePayslipInput = {
+  periodStart: string;
+  periodEnd: string;
+  ratePeriods: RatePeriod[];
+  // Deductions are charged once for the whole pay period, not once per
+  // rate period or prorated -- a fixed insurance premium or loan
+  // installment is a flat monthly obligation. Percent-of-basic deductions
+  // are computed against the last rate period's basic.
+  deductionComponents: PayslipComponentInput[];
+  // Employee's effective shift working-days array (0=Sun..6=Sat).
+  workingDays: number[];
+  // Paid-holiday dates within the period, for this employee's scope.
+  holidayDates: Set<string>;
+  // Approved leave_requests date ranges whose leave_type.is_paid = false.
+  unpaidLeaveRanges: UnpaidLeaveRange[];
+};
+
+export type PayslipItemResult = {
+  component_id: string | null;
+  component_name: string;
+  component_type: SalaryComponentType;
+  amount: number;
+};
+
+export type CalculatePayslipResult = {
+  basicSalary: number;
+  workingDays: number;
+  paidDays: number;
+  unpaidLeaveDays: number;
+  items: PayslipItemResult[];
+  grossEarnings: number;
+  totalDeductions: number;
+  netPay: number;
+};
+
+function roundTo(n: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(n * factor) / factor;
+}
+
+function addDays(dateStr: string, delta: number): string {
+  const date = new Date(`${dateStr}T00:00:00`);
+  date.setDate(date.getDate() + delta);
+  return date.toISOString().slice(0, 10);
+}
+
+// Every date in [startDate, endDate] whose weekday is in workingDaySet and
+// isn't a holiday -- the same rule countBusinessDays counts, but as an
+// enumerable set so the global unpaid-leave date set (deduped across
+// overlapping leave requests) can be intersected against each rate span.
+function businessDaysSet(
+  startDate: string,
+  endDate: string,
+  workingDaySet: Set<number>,
+  holidayDates: Set<string>,
+): Set<string> {
+  const dates = new Set<string>();
+  const start = new Date(`${startDate}T00:00:00`);
+  const end = new Date(`${endDate}T00:00:00`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return dates;
+  const cursor = new Date(start);
+  while (cursor <= end) {
+    const iso = cursor.toISOString().slice(0, 10);
+    if (workingDaySet.has(cursor.getDay()) && !holidayDates.has(iso)) dates.add(iso);
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return dates;
+}
+
+// Pure arithmetic -- no Supabase access. The caller resolves the employee's
+// shift, holidays, rate-period history, and unpaid leave requests, then
+// calls this. Returns null when the period has no working days at all, or
+// the employee had zero working days actually on payroll within it
+// (nothing to divide/pay against either way).
+export function calculatePayslip(input: CalculatePayslipInput): CalculatePayslipResult | null {
+  const workingDaySet = new Set(input.workingDays);
+
+  // The whole period's nominal working-day count -- every span's share of
+  // a full month's pay is this employee's basic/components prorated by
+  // (that span's working days / this total), so a mid-period raise or a
+  // late joining date doesn't pay a full month's rate for a partial span.
+  const totalWorkingDays = countBusinessDays(
+    input.periodStart,
+    input.periodEnd,
+    input.holidayDates,
+    input.workingDays,
+  );
+  if (totalWorkingDays === 0 || input.ratePeriods.length === 0) return null;
+
+  // Global unpaid-leave date set, deduped across overlapping leave
+  // requests (nothing stops two approved requests from overlapping at the
+  // DB level) -- computed once, then intersected per rate span below.
+  const unpaidDates = new Set<string>();
+  for (const range of input.unpaidLeaveRanges) {
+    const clippedStart = range.start_date > input.periodStart ? range.start_date : input.periodStart;
+    const clippedEnd = range.end_date < input.periodEnd ? range.end_date : input.periodEnd;
+    for (const date of businessDaysSet(clippedStart, clippedEnd, workingDaySet, input.holidayDates)) {
+      unpaidDates.add(date);
+    }
+  }
+
+  const items: PayslipItemResult[] = [];
+  let spanWorkingDaysSum = 0;
+  let unpaidDaysSum = 0;
+  let grossEarningsSum = 0;
+  let lossOfPaySum = 0;
+  const labelSuffix = (period: RatePeriod) =>
+    input.ratePeriods.length > 1 ? ` (from ${period.start})` : "";
+
+  for (const period of input.ratePeriods) {
+    const spanDates = businessDaysSet(period.start, period.end, workingDaySet, input.holidayDates);
+    const spanWorkingDays = spanDates.size;
+    if (spanWorkingDays === 0) continue;
+
+    const shareOfPeriod = spanWorkingDays / totalWorkingDays;
+
+    let nominalEarnings = period.basicSalary;
+    const spanItems: { component_id: string | null; component_name: string; amount: number }[] = [];
+    for (const component of period.earningComponents) {
+      const nominalAmount =
+        component.calculation_type === "fixed"
+          ? component.value
+          : roundTo((component.value / 100) * period.basicSalary, 2);
+      spanItems.push({
+        component_id: component.component_id,
+        component_name: `${component.component_name}${labelSuffix(period)}`,
+        amount: roundTo(nominalAmount * shareOfPeriod, 2),
+      });
+      nominalEarnings += nominalAmount;
+    }
+
+    let unpaidDaysInSpan = 0;
+    for (const date of spanDates) {
+      if (unpaidDates.has(date)) unpaidDaysInSpan++;
+    }
+
+    const proratedGross = nominalEarnings * shareOfPeriod;
+    const dailyRate = nominalEarnings / totalWorkingDays;
+    const lossOfPayForSpan = dailyRate * unpaidDaysInSpan;
+
+    for (const item of spanItems) {
+      items.push({ ...item, component_type: "earning" });
+    }
+    spanWorkingDaysSum += spanWorkingDays;
+    unpaidDaysSum += unpaidDaysInSpan;
+    grossEarningsSum += proratedGross;
+    lossOfPaySum += lossOfPayForSpan;
+  }
+
+  if (spanWorkingDaysSum === 0) return null;
+
+  const lastPeriod = input.ratePeriods[input.ratePeriods.length - 1];
+  let deductionsTotal = 0;
+  for (const component of input.deductionComponents) {
+    const amount =
+      component.calculation_type === "fixed"
+        ? component.value
+        : roundTo((component.value / 100) * lastPeriod.basicSalary, 2);
+    items.push({
+      component_id: component.component_id,
+      component_name: component.component_name,
+      component_type: "deduction",
+      amount,
+    });
+    deductionsTotal += amount;
+  }
+
+  const lossOfPay = roundTo(lossOfPaySum, 2);
+  if (lossOfPay > 0) {
+    items.push({
+      component_id: null,
+      component_name: "Loss of Pay",
+      component_type: "deduction",
+      amount: lossOfPay,
+    });
+    deductionsTotal += lossOfPay;
+  }
+
+  const grossEarnings = roundTo(grossEarningsSum, 2);
+  const totalDeductions = roundTo(deductionsTotal, 2);
+
+  return {
+    basicSalary: lastPeriod.basicSalary,
+    workingDays: totalWorkingDays,
+    paidDays: roundTo(spanWorkingDaysSum - unpaidDaysSum, 1),
+    unpaidLeaveDays: roundTo(unpaidDaysSum, 1),
+    items,
+    grossEarnings,
+    totalDeductions,
+    netPay: roundTo(grossEarnings - totalDeductions, 2),
+  };
+}
+
+export { addDays };

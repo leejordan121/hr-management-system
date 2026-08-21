@@ -1,0 +1,257 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Pencil, Wallet } from "lucide-react";
+import { useMemo, useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { SalaryComponent, SalaryStructure, SalaryStructureItem } from "@/lib/types/payroll";
+import { salaryStructureSchema, type SalaryStructureInput } from "@/lib/validations/payroll";
+
+import type { PayrollEmployee } from "./page";
+import { upsertSalaryStructure } from "./actions";
+
+export function SalaryStructuresManager({
+  employees,
+  components,
+  currentStructureByEmployee,
+  itemsByStructureId,
+  currency,
+}: {
+  employees: PayrollEmployee[];
+  components: SalaryComponent[];
+  currentStructureByEmployee: Record<string, SalaryStructure>;
+  itemsByStructureId: Record<string, SalaryStructureItem[]>;
+  currency: string;
+}) {
+  const [editingEmployee, setEditingEmployee] = useState<PayrollEmployee | null>(null);
+
+  const formatAmount = useMemo(() => {
+    const formatter = new Intl.NumberFormat(undefined, { style: "currency", currency });
+    return (amount: number) => formatter.format(amount);
+  }, [currency]);
+
+  return (
+    <div className="space-y-4">
+      <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Employee</TableHead>
+              <TableHead>Basic salary</TableHead>
+              <TableHead>Effective from</TableHead>
+              <TableHead className="w-32" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {employees.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4}>
+                  <EmptyState
+                    icon={Wallet}
+                    title="No employees to pay"
+                    description="Active employees will show up here once added."
+                  />
+                </TableCell>
+              </TableRow>
+            ) : (
+              employees.map((employee) => {
+                const structure = currentStructureByEmployee[employee.id];
+                return (
+                  <TableRow key={employee.id}>
+                    <TableCell className="font-medium">
+                      {employee.full_name ?? employee.email}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {structure ? formatAmount(structure.basic_salary) : "Not set"}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {structure
+                        ? new Date(`${structure.effective_from}T00:00:00`).toLocaleDateString(undefined, {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })
+                        : "—"}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingEmployee(employee)}
+                        >
+                          <Pencil />
+                          {structure ? "Edit" : "Set salary"}
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {editingEmployee && (
+        <SalaryStructureFormDialog
+          key={editingEmployee.id}
+          employee={editingEmployee}
+          components={components}
+          structure={currentStructureByEmployee[editingEmployee.id] ?? null}
+          items={
+            currentStructureByEmployee[editingEmployee.id]
+              ? (itemsByStructureId[currentStructureByEmployee[editingEmployee.id].id] ?? [])
+              : []
+          }
+          onOpenChange={(open) => !open && setEditingEmployee(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function SalaryStructureFormDialog({
+  employee,
+  components,
+  structure,
+  items,
+  onOpenChange,
+}: {
+  employee: PayrollEmployee;
+  components: SalaryComponent[];
+  structure: SalaryStructure | null;
+  items: SalaryStructureItem[];
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [isPending, startTransition] = useTransition();
+
+  const form = useForm({
+    resolver: zodResolver(salaryStructureSchema),
+    defaultValues: {
+      basic_salary: structure?.basic_salary ?? undefined,
+      items: components.map((component) => ({
+        component_id: component.id,
+        value: items.find((item) => item.component_id === component.id)?.value ?? 0,
+      })),
+    },
+  });
+
+  function onSubmit(values: SalaryStructureInput) {
+    startTransition(async () => {
+      const result = await upsertSalaryStructure(employee.id, values);
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success("Salary structure saved");
+      onOpenChange(false);
+    });
+  }
+
+  return (
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{employee.full_name ?? employee.email}</DialogTitle>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="basic_salary"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Basic salary</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type="number"
+                      min={0}
+                      step={0.01}
+                      value={field.value as number}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {components.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No earning/deduction components set up yet — this employee will
+                just be paid their basic salary.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {components.map((component, index) => (
+                  <FormField
+                    key={component.id}
+                    control={form.control}
+                    name={`items.${index}.value`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {component.name}
+                          <span className="text-muted-foreground">
+                            {" "}
+                            ({component.component_type === "earning" ? "earning" : "deduction"},{" "}
+                            {component.calculation_type === "fixed" ? "fixed amount" : "% of basic"})
+                          </span>
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            type="number"
+                            min={0}
+                            step={0.01}
+                            value={field.value as number}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ))}
+              </div>
+            )}
+
+            <DialogFooter>
+              <Button type="submit" disabled={isPending}>
+                {isPending ? "Saving..." : "Save"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,0 +1,345 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Coins, MoreHorizontal, Plus } from "lucide-react";
+import { useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { EmptyState } from "@/components/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  SALARY_CALCULATION_TYPE_LABELS,
+  SALARY_COMPONENT_TYPE_LABELS,
+  type SalaryComponent,
+} from "@/lib/types/payroll";
+import {
+  salaryComponentSchema,
+  type SalaryComponentInput,
+} from "@/lib/validations/payroll";
+
+import {
+  createSalaryComponent,
+  deleteSalaryComponent,
+  updateSalaryComponent,
+} from "./actions";
+
+export function SalaryComponentsManager({
+  companyId,
+  components,
+}: {
+  companyId: string;
+  components: SalaryComponent[];
+}) {
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingComponent, setEditingComponent] = useState<SalaryComponent | null>(null);
+  const [deletingComponent, setDeletingComponent] = useState<SalaryComponent | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  function openCreate() {
+    setEditingComponent(null);
+    setFormOpen(true);
+  }
+
+  function openEdit(component: SalaryComponent) {
+    setEditingComponent(component);
+    setFormOpen(true);
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button onClick={openCreate}>
+          <Plus />
+          New component
+        </Button>
+      </div>
+
+      <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Calculation</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="w-10" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {components.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5}>
+                  <EmptyState
+                    icon={Coins}
+                    title="No salary components yet"
+                    description="Create earnings like HRA or Transport Allowance, and deductions like Tax or Insurance, to build salary structures from."
+                  />
+                </TableCell>
+              </TableRow>
+            ) : (
+              components.map((component) => (
+                <TableRow key={component.id}>
+                  <TableCell className="font-medium">{component.name}</TableCell>
+                  <TableCell>
+                    <Badge variant={component.component_type === "earning" ? "success" : "outline"}>
+                      {SALARY_COMPONENT_TYPE_LABELS[component.component_type]}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {SALARY_CALCULATION_TYPE_LABELS[component.calculation_type]}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={component.is_active ? "success" : "outline"}>
+                      {component.is_active ? "Active" : "Inactive"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" />}>
+                        <MoreHorizontal />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => openEdit(component)}>
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => setDeletingComponent(component)}
+                        >
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <ComponentFormDialog
+        key={editingComponent?.id ?? "new"}
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        companyId={companyId}
+        component={editingComponent}
+      />
+
+      <Dialog
+        open={!!deletingComponent}
+        onOpenChange={(open) => !open && setDeletingComponent(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete component</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Delete <strong>{deletingComponent?.name}</strong>? If it&apos;s used
+            in a salary structure, deleting will fail — deactivate it instead.
+          </p>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeletingComponent(null)}
+              disabled={isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={isPending}
+              onClick={() =>
+                startTransition(async () => {
+                  if (!deletingComponent) return;
+                  const result = await deleteSalaryComponent(deletingComponent.id);
+                  if ("error" in result) {
+                    toast.error(result.error);
+                  } else {
+                    toast.success("Component deleted");
+                    setDeletingComponent(null);
+                  }
+                })
+              }
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function ComponentFormDialog({
+  open,
+  onOpenChange,
+  companyId,
+  component,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  companyId: string;
+  component: SalaryComponent | null;
+}) {
+  const [isPending, startTransition] = useTransition();
+
+  const form = useForm({
+    resolver: zodResolver(salaryComponentSchema),
+    defaultValues: {
+      name: component?.name ?? "",
+      component_type: component?.component_type ?? "earning",
+      calculation_type: component?.calculation_type ?? "fixed",
+      is_active: component?.is_active ?? true,
+    },
+  });
+
+  function onSubmit(values: SalaryComponentInput) {
+    startTransition(async () => {
+      const result = component
+        ? await updateSalaryComponent(component.id, values)
+        : await createSalaryComponent(companyId, values);
+
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(component ? "Component updated" : "Component created");
+      onOpenChange(false);
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{component ? "Edit component" : "New component"}</DialogTitle>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="House Rent Allowance" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="component_type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Type</FormLabel>
+                  <Select
+                    items={SALARY_COMPONENT_TYPE_LABELS}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="earning">Earning</SelectItem>
+                      <SelectItem value="deduction">Deduction</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="calculation_type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Calculation</FormLabel>
+                  <Select
+                    items={SALARY_CALCULATION_TYPE_LABELS}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="fixed">Fixed amount</SelectItem>
+                      <SelectItem value="percent_of_basic">% of basic</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="is_active"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center gap-2 space-y-0">
+                  <FormControl>
+                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                  <FormLabel className="font-normal">Active</FormLabel>
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <Button type="submit" disabled={isPending}>
+                {isPending ? "Saving..." : component ? "Save changes" : "Create component"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

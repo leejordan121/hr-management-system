@@ -38,6 +38,7 @@ import {
   getExpenseStats,
   getExpiringDocumentStats,
   getLeaveStats,
+  getPayrollStats,
   getPlatformStats,
   getTodayAttendanceStats,
   getUpcomingEventStats,
@@ -163,16 +164,25 @@ async function HrAdminDashboard({
   companyId: string;
   name: string;
 }) {
-  const [stats, eventStats, documentStats, attendanceStats, leaveStats, upcomingHolidays, expenseStats] =
-    await Promise.all([
-      getCompanyHeadcountStats(companyId),
-      getUpcomingEventStats(companyId),
-      getExpiringDocumentStats(companyId),
-      getTodayAttendanceStats(companyId),
-      getLeaveStats(companyId),
-      getUpcomingHolidayCount(companyId),
-      getExpenseStats(companyId),
-    ]);
+  const [
+    stats,
+    eventStats,
+    documentStats,
+    attendanceStats,
+    leaveStats,
+    upcomingHolidays,
+    expenseStats,
+    payrollStats,
+  ] = await Promise.all([
+    getCompanyHeadcountStats(companyId),
+    getUpcomingEventStats(companyId),
+    getExpiringDocumentStats(companyId),
+    getTodayAttendanceStats(companyId),
+    getLeaveStats(companyId),
+    getUpcomingHolidayCount(companyId),
+    getExpenseStats(companyId),
+    getPayrollStats(companyId),
+  ]);
 
   return (
     <>
@@ -332,8 +342,19 @@ async function HrAdminDashboard({
         <DashboardSection title="Finance & reports">
           <StatCard
             label="Payroll summary"
-            comingSoon="Payroll Management (Module 11)"
+            value={payrollStats.draftPayRuns}
+            description={
+              payrollStats.employeesMissingSalarySetup > 0
+                ? `${payrollStats.employeesMissingSalarySetup} employee${payrollStats.employeesMissingSalarySetup === 1 ? "" : "s"} missing salary setup`
+                : "Draft pay runs awaiting review"
+            }
             icon={Wallet}
+            tone={
+              payrollStats.draftPayRuns > 0 || payrollStats.employeesMissingSalarySetup > 0
+                ? "warning"
+                : "muted"
+            }
+            href="/payroll/runs"
           />
           <StatCard
             label="Recent HR activities"

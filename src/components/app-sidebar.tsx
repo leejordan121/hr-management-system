@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  Banknote,
   Building,
   Building2,
   CalendarCheck,
@@ -10,12 +11,14 @@ import {
   CalendarDays,
   CalendarOff,
   Clock,
+  Coins,
   FileText,
   LayoutDashboard,
   Network,
   Receipt,
   UserRound,
   Users,
+  Wallet,
 } from "lucide-react"
 
 import { NavUser } from "@/components/nav-user"
@@ -50,6 +53,7 @@ const SHIFTS = "text-orange-600 dark:text-orange-400"
 const DOCUMENTS = "text-sky-600 dark:text-sky-400"
 const HOLIDAYS = "text-rose-600 dark:text-rose-400"
 const EXPENSES = "text-lime-600 dark:text-lime-400"
+const PAYROLL = "text-emerald-600 dark:text-emerald-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -76,7 +80,17 @@ const COMPANY_NAV = [
   { title: "Shifts", url: "/company/shifts", icon: Clock, color: SHIFTS },
   { title: "Leave Types", url: "/company/leave-types", icon: CalendarDays, color: LEAVE },
   { title: "Expense Categories", url: "/company/expense-categories", icon: Receipt, color: EXPENSES },
+  { title: "Salary Components", url: "/company/salary-components", icon: Coins, color: PAYROLL },
   { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
+]
+
+// Payroll processing is admin/HR-only -- there's no manager-of-record review
+// step like Leave/Expenses have, so this doesn't belong in TEAM_NAV, and it's
+// a transactional workflow (not a settings list) so it gets its own group
+// rather than folding into COMPANY_NAV.
+const PAYROLL_NAV = [
+  { title: "Salary Structures", url: "/payroll/salary-structures", icon: Wallet, color: PAYROLL },
+  { title: "Pay Runs", url: "/payroll/runs", icon: Banknote, color: PAYROLL },
 ]
 
 const EMPLOYEES_NAV = [
@@ -189,6 +203,28 @@ export function AppSidebar({ profile }: { profile: Profile }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {TEAM_NAV.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      isActive={pathname.startsWith(item.url)}
+                      tooltip={item.title}
+                      render={<Link href={item.url} />}
+                    >
+                      <item.icon className={item.color} />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {showCompanyNav && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Payroll</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {PAYROLL_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}

@@ -1,0 +1,95 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
+import { createClient } from "@/lib/supabase/server";
+import { salaryStructureSchema } from "@/lib/validations/payroll";
+
+export type ActionResult = { error: string } | { success: true };
+
+export async function upsertSalaryStructure(
+  employeeId: string,
+  input: unknown,
+): Promise<ActionResult> {
+  const check = await requireCompanyAdminOrHr();
+  if (!check.ok) return { error: check.error };
+  const { companyId } = check;
+
+  const parsed = salaryStructureSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+  }
+  const data = parsed.data;
+
+  const supabase = await createClient();
+
+  const { data: employee } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("id", employeeId)
+    .eq("company_id", companyId)
+    .maybeSingle();
+  if (!employee) return { error: "Employee not found." };
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  const { data: existing } = await supabase
+    .from("salary_structures")
+    .select("id")
+    .eq("employee_id", employeeId)
+    .eq("effective_from", today)
+    .maybeSingle();
+
+  let structureId = existing?.id as string | undefined;
+
+  if (structureId) {
+    const { error } = await supabase
+      .from("salary_structures")
+      .update({ basic_salary: data.basic_salary })
+      .eq("id", structureId);
+    if (error) return { error: error.message };
+  } else {
+    const { data: created, error } = await supabase
+      .from("salary_structures")
+      .insert({
+        company_id: companyId,
+        employee_id: employeeId,
+        basic_salary: data.basic_salary,
+        effective_from: today,
+      })
+      .select("id")
+      .single();
+    if (error) {
+      if (error.code === "23505") return { error: "This salary was just updated elsewhere -- reload and try again." };
+      return { error: error.message };
+    }
+    structureId = created.id;
+  }
+
+  // Only replace items for the components this form actually submitted
+  // (the company's *active* components) -- leaving untouched any item tied
+  // to a component that's since been deactivated, rather than silently
+  // dropping it just because an unrelated field on this structure changed.
+  if (data.items.length > 0) {
+    const componentIds = data.items.map((item) => item.component_id);
+    const { error: deleteError } = await supabase
+      .from("salary_structure_items")
+      .delete()
+      .eq("salary_structure_id", structureId)
+      .in("component_id", componentIds);
+    if (deleteError) return { error: deleteError.message };
+
+    const { error: insertError } = await supabase.from("salary_structure_items").insert(
+      data.items.map((item) => ({
+        salary_structure_id: structureId,
+        component_id: item.component_id,
+        value: item.value,
+      })),
+    );
+    if (insertError) return { error: insertError.message };
+  }
+
+  revalidatePath("/payroll/salary-structures");
+  return { success: true };
+}

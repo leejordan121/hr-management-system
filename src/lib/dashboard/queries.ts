@@ -1,6 +1,7 @@
 import { appliesToEmployee, isHolidayUpcoming } from "@/lib/holidays/resolve-holidays";
 import { createClient } from "@/lib/supabase/server";
 import { EXPIRY_WARNING_DAYS } from "@/lib/types/document";
+import { PAYROLL_ELIGIBLE_STATUSES } from "@/lib/types/payroll";
 
 export async function getPlatformStats() {
   const supabase = await createClient();
@@ -230,6 +231,39 @@ export async function getExpenseStats(companyId: string) {
     .eq("status", "submitted");
 
   return { pendingExpenseClaims: pendingExpenseClaims ?? 0 };
+}
+
+export async function getPayrollStats(companyId: string) {
+  const supabase = await createClient();
+
+  const [{ count: draftPayRuns }, { data: activeEmployees }, { data: employeesWithSalary }] =
+    await Promise.all([
+      supabase
+        .from("pay_runs")
+        .select("*", { count: "exact", head: true })
+        .eq("company_id", companyId)
+        .eq("status", "draft"),
+      supabase
+        .from("profiles")
+        .select("id")
+        .eq("company_id", companyId)
+        .in("employee_status", PAYROLL_ELIGIBLE_STATUSES),
+      supabase.from("salary_structures").select("employee_id").eq("company_id", companyId),
+    ]);
+
+  // Compare active-employee IDs against employees-with-a-structure IDs
+  // directly, rather than subtracting two independently-scoped counts --
+  // a former employee's old salary_structures row (never deleted on
+  // status change) would otherwise mask a real gap for a current one.
+  const withSalary = new Set((employeesWithSalary ?? []).map((r) => r.employee_id));
+  const employeesMissingSalarySetup = (activeEmployees ?? []).filter(
+    (e) => !withSalary.has(e.id),
+  ).length;
+
+  return {
+    draftPayRuns: draftPayRuns ?? 0,
+    employeesMissingSalarySetup,
+  };
 }
 
 // employeeScope narrows to holidays relevant to one person (company-wide
