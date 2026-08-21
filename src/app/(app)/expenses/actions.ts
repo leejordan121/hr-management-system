@@ -127,14 +127,17 @@ export async function submitExpense(expenseId: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from("expenses")
-    .select("id, status")
+    .select("id, status, expense_categories(is_active)")
     .eq("id", expenseId)
     .eq("employee_id", profile.id)
-    .maybeSingle();
+    .maybeSingle<{ id: string; status: string; expense_categories: { is_active: boolean } | null }>();
 
   if (!existing) return { error: "Expense not found." };
   if (existing.status !== "draft") {
     return { error: "Only a draft expense can be submitted." };
+  }
+  if (!existing.expense_categories?.is_active) {
+    return { error: "That category isn't available — edit the expense to pick a different one." };
   }
 
   const { error } = await supabase
@@ -146,6 +149,7 @@ export async function submitExpense(expenseId: string): Promise<ActionResult> {
 
   revalidatePath("/expenses");
   revalidatePath("/expenses/team");
+  revalidatePath("/");
   return { success: true };
 }
 
@@ -176,6 +180,7 @@ export async function withdrawExpense(expenseId: string): Promise<ActionResult> 
 
   revalidatePath("/expenses");
   revalidatePath("/expenses/team");
+  revalidatePath("/");
   return { success: true };
 }
 
@@ -205,6 +210,7 @@ export async function deleteExpense(expenseId: string): Promise<ActionResult> {
   }
 
   revalidatePath("/expenses");
+  revalidatePath("/");
   return { success: true };
 }
 
