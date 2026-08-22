@@ -6,6 +6,7 @@ import {
   Banknote,
   Building,
   Building2,
+  Calendar,
   CalendarCheck,
   CalendarClock,
   CalendarDays,
@@ -60,6 +61,7 @@ const PAYROLL = "text-emerald-600 dark:text-emerald-400"
 const TASKS = "text-amber-600 dark:text-amber-400"
 const ANNOUNCEMENTS = "text-red-600 dark:text-red-400"
 const OFFBOARDING = "text-slate-600 dark:text-slate-400"
+const CALENDAR = "text-blue-600 dark:text-blue-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -81,6 +83,7 @@ const PERSONAL_NAV = [
   { title: "Announcements", url: "/company/announcements", icon: Megaphone, color: ANNOUNCEMENTS },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
   { title: "Offboarding", url: "/offboarding", icon: DoorOpen, color: OFFBOARDING },
+  { title: "Calendar", url: "/calendar", icon: Calendar, color: CALENDAR },
 ]
 
 const COMPANY_NAV = [

@@ -425,6 +425,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     { count: myExpenses },
     { count: myOpenTasks },
     { data: announcements },
+    { data: companyEvents },
     { data: latestPayslip },
     { data: selfProfile },
   ] = await Promise.all([
@@ -467,6 +468,9 @@ async function getPersonalDashboardStats(employeeId: string) {
     supabase
       .from("announcements")
       .select("branch_id, department_id, expires_at"),
+    supabase
+      .from("company_events")
+      .select("branch_id, department_id, event_date"),
     supabase
       .from("payslips")
       .select("net_pay, pay_runs(period_start)")
@@ -513,6 +517,19 @@ async function getPersonalDashboardStats(employeeId: string) {
       (!a.expires_at || a.expires_at >= todayStr),
   ).length;
 
+  const in30Days = new Date();
+  in30Days.setDate(in30Days.getDate() + 30);
+  const in30DaysStr = in30Days.toISOString().slice(0, 10);
+  const myUpcomingEvents = (companyEvents ?? []).filter(
+    (e) =>
+      appliesToEmployee(e, {
+        branch_id: selfProfile?.branch_id ?? null,
+        department_id: selfProfile?.department_id ?? null,
+      }) &&
+      e.event_date >= todayStr &&
+      e.event_date <= in30DaysStr,
+  ).length;
+
   const currency = selfProfile?.company_id
     ? (
         await supabase
@@ -533,6 +550,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     myExpenses: myExpenses ?? 0,
     myOpenTasks: myOpenTasks ?? 0,
     myAnnouncements,
+    myUpcomingEvents,
     latestPayslip,
     currency,
     upcomingHolidays,
@@ -554,6 +572,7 @@ function PersonalDashboardSections({
     myExpenses,
     myOpenTasks,
     myAnnouncements,
+    myUpcomingEvents,
     latestPayslip,
     currency,
     upcomingHolidays,
@@ -689,8 +708,11 @@ function PersonalDashboardSections({
         />
         <StatCard
           label="Company events"
-          comingSoon="Company Calendar (Module 30)"
+          value={myUpcomingEvents}
+          description="In the next 30 days"
           icon={PartyPopper}
+          tone={myUpcomingEvents > 0 ? "primary" : "muted"}
+          href="/calendar"
         />
         <StatCard
           label="Birthdays"
