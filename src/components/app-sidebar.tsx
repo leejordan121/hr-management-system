@@ -12,6 +12,7 @@ import {
   CalendarDays,
   CalendarOff,
   Clock,
+  ClipboardCheck,
   Coins,
   DoorOpen,
   FileText,
@@ -20,6 +21,7 @@ import {
   Megaphone,
   Network,
   Receipt,
+  Timer,
   UserRound,
   Users,
   Wallet,
@@ -62,6 +64,7 @@ const TASKS = "text-amber-600 dark:text-amber-400"
 const ANNOUNCEMENTS = "text-red-600 dark:text-red-400"
 const OFFBOARDING = "text-slate-600 dark:text-slate-400"
 const CALENDAR = "text-blue-600 dark:text-blue-400"
+const TIME_TRACKING = "text-purple-600 dark:text-purple-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -80,6 +83,7 @@ const PERSONAL_NAV = [
   { title: "My Expenses", url: "/expenses", icon: Receipt, color: EXPENSES },
   { title: "My Payslips", url: "/payslips", icon: Banknote, color: PAYROLL },
   { title: "My Tasks", url: "/tasks", icon: ListTodo, color: TASKS },
+  { title: "My Time Entries", url: "/time-entries", icon: Timer, color: TIME_TRACKING },
   { title: "Announcements", url: "/company/announcements", icon: Megaphone, color: ANNOUNCEMENTS },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
   { title: "Offboarding", url: "/offboarding", icon: DoorOpen, color: OFFBOARDING },
@@ -104,6 +108,14 @@ const COMPANY_NAV = [
 const PAYROLL_NAV = [
   { title: "Salary Structures", url: "/payroll/salary-structures", icon: Wallet, color: PAYROLL },
   { title: "Pay Runs", url: "/payroll/runs", icon: Banknote, color: PAYROLL },
+]
+
+// Same reasoning as PAYROLL_NAV -- review is admin/HR-only with no
+// manager-of-record step, so it doesn't belong in TEAM_NAV, and it's a
+// review queue rather than a settings list, so it doesn't belong in
+// COMPANY_NAV either.
+const TIME_TRACKING_NAV = [
+  { title: "Review Time Entries", url: "/time-entries/review", icon: ClipboardCheck, color: TIME_TRACKING },
 ]
 
 const EMPLOYEES_NAV = [
@@ -240,6 +252,28 @@ export function AppSidebar({ profile }: { profile: Profile }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {PAYROLL_NAV.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      isActive={pathname.startsWith(item.url)}
+                      tooltip={item.title}
+                      render={<Link href={item.url} />}
+                    >
+                      <item.icon className={item.color} />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {showCompanyNav && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Time Tracking</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {TIME_TRACKING_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}

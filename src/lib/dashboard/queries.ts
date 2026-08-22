@@ -240,6 +240,17 @@ export async function getOffboardingStats(companyId: string) {
   return { pendingRequests: pendingRequests ?? 0, activeCases: activeCases ?? 0 };
 }
 
+export async function getTimeTrackingStats(companyId: string) {
+  const supabase = await createClient();
+  const { count: pendingTimeEntries } = await supabase
+    .from("time_entries")
+    .select("*", { count: "exact", head: true })
+    .eq("company_id", companyId)
+    .eq("status", "submitted");
+
+  return { pendingTimeEntries: pendingTimeEntries ?? 0 };
+}
+
 export async function getExpenseStats(companyId: string) {
   const supabase = await createClient();
   const { count: pendingExpenseClaims } = await supabase

@@ -41,6 +41,7 @@ import {
   getLeaveStats,
   getOffboardingStats,
   getPayrollStats,
+  getTimeTrackingStats,
   getPlatformStats,
   getTodayAttendanceStats,
   getUpcomingEventStats,
@@ -176,6 +177,7 @@ async function HrAdminDashboard({
     expenseStats,
     payrollStats,
     offboardingStats,
+    timeTrackingStats,
   ] = await Promise.all([
     getCompanyHeadcountStats(companyId),
     getUpcomingEventStats(companyId),
@@ -186,6 +188,7 @@ async function HrAdminDashboard({
     getExpenseStats(companyId),
     getPayrollStats(companyId),
     getOffboardingStats(companyId),
+    getTimeTrackingStats(companyId),
   ]);
 
   return (
@@ -289,8 +292,11 @@ async function HrAdminDashboard({
           />
           <StatCard
             label="Pending timesheets"
-            comingSoon="Time Tracking (Module 32)"
+            value={timeTrackingStats.pendingTimeEntries}
+            description="Awaiting your review"
             icon={ClipboardList}
+            tone={timeTrackingStats.pendingTimeEntries > 0 ? "warning" : "muted"}
+            href="/time-entries/review"
           />
           <StatCard
             label="Pending approvals"
