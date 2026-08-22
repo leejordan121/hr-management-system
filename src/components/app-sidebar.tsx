@@ -17,6 +17,7 @@ import {
   DoorOpen,
   FileText,
   LayoutDashboard,
+  ListChecks,
   ListTodo,
   Megaphone,
   Network,
@@ -25,6 +26,7 @@ import {
   UserRound,
   Users,
   Wallet,
+  Workflow,
 } from "lucide-react"
 
 import { NavUser } from "@/components/nav-user"
@@ -65,6 +67,7 @@ const ANNOUNCEMENTS = "text-red-600 dark:text-red-400"
 const OFFBOARDING = "text-slate-600 dark:text-slate-400"
 const CALENDAR = "text-blue-600 dark:text-blue-400"
 const TIME_TRACKING = "text-purple-600 dark:text-purple-400"
+const APPROVALS = "text-yellow-600 dark:text-yellow-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -99,6 +102,7 @@ const COMPANY_NAV = [
   { title: "Expense Categories", url: "/company/expense-categories", icon: Receipt, color: EXPENSES },
   { title: "Salary Components", url: "/company/salary-components", icon: Coins, color: PAYROLL },
   { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
+  { title: "Approval Chains", url: "/company/approval-chains", icon: Workflow, color: APPROVALS },
 ]
 
 // Payroll processing is admin/HR-only -- there's no manager-of-record review
@@ -131,6 +135,7 @@ const TEAM_NAV = [
   { title: "Expense Approvals", url: "/expenses/team", icon: Receipt, color: EXPENSES },
   { title: "Team Tasks", url: "/tasks/team", icon: ListTodo, color: TASKS },
   { title: "Offboarding", url: "/offboarding/team", icon: DoorOpen, color: OFFBOARDING },
+  { title: "Approvals", url: "/approvals", icon: ListChecks, color: APPROVALS },
 ]
 
 const SUPER_ADMIN_NAV = [

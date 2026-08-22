@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { decideApproval } from "@/lib/approval/decide-approval";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import type { OffboardingChecklist } from "@/lib/types/offboarding";
@@ -116,60 +117,26 @@ export async function withdrawInitiatedOffboarding(caseId: string): Promise<Acti
 export async function approveOffboarding(caseId: string): Promise<ActionResult> {
   const check = await requireAdminOrHr();
   if (!check.ok) return { error: check.error };
-  const { profile } = check;
 
-  const supabase = await createClient();
-  const { data: existing } = await supabase
-    .from("offboardings")
-    .select("id, status")
-    .eq("id", caseId)
-    .eq("company_id", profile.company_id)
-    .maybeSingle();
-
-  if (!existing) return { error: "Offboarding case not found." };
-  if (existing.status !== "requested") {
-    return { error: "Only a requested case can be approved." };
-  }
-
-  const { error } = await supabase
-    .from("offboardings")
-    .update({ status: "active", decided_by: profile.id, decided_at: new Date().toISOString() })
-    .eq("id", caseId);
-
-  if (error) return { error: error.message };
+  const result = await decideApproval("offboarding", caseId, "approved", null);
+  if ("error" in result) return result;
 
   revalidatePath("/offboarding/team");
   revalidatePath("/offboarding");
+  revalidatePath("/approvals");
   return { success: true };
 }
 
 export async function rejectOffboarding(caseId: string): Promise<ActionResult> {
   const check = await requireAdminOrHr();
   if (!check.ok) return { error: check.error };
-  const { profile } = check;
 
-  const supabase = await createClient();
-  const { data: existing } = await supabase
-    .from("offboardings")
-    .select("id, status")
-    .eq("id", caseId)
-    .eq("company_id", profile.company_id)
-    .maybeSingle();
-
-  if (!existing) return { error: "Offboarding case not found." };
-  if (existing.status !== "requested") {
-    return { error: "Only a requested case can be rejected." };
-  }
-
-  const { error } = await supabase
-    .from("offboardings")
-    .update({ status: "rejected", decided_by: profile.id, decided_at: new Date().toISOString() })
-    .eq("id", caseId);
-
-  if (error) return { error: error.message };
+  const result = await decideApproval("offboarding", caseId, "rejected", null);
+  if ("error" in result) return result;
 
   revalidatePath("/offboarding/team");
   revalidatePath("/offboarding");
+  revalidatePath("/approvals");
   return { success: true };
 }
 

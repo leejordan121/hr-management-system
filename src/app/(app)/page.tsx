@@ -38,6 +38,7 @@ import {
   getCompanyHeadcountStats,
   getExpenseStats,
   getExpiringDocumentStats,
+  getApprovalStats,
   getLeaveStats,
   getOffboardingStats,
   getPayrollStats,
@@ -178,6 +179,7 @@ async function HrAdminDashboard({
     payrollStats,
     offboardingStats,
     timeTrackingStats,
+    approvalStats,
   ] = await Promise.all([
     getCompanyHeadcountStats(companyId),
     getUpcomingEventStats(companyId),
@@ -189,6 +191,7 @@ async function HrAdminDashboard({
     getPayrollStats(companyId),
     getOffboardingStats(companyId),
     getTimeTrackingStats(companyId),
+    getApprovalStats(companyId),
   ]);
 
   return (
@@ -300,8 +303,11 @@ async function HrAdminDashboard({
           />
           <StatCard
             label="Pending approvals"
-            comingSoon="Approval Workflow Engine (Module 39)"
+            value={approvalStats.pendingApprovals}
+            description="Across Leave, Expenses, Offboarding, Time Entries"
             icon={ClipboardCheck}
+            tone={approvalStats.pendingApprovals > 0 ? "warning" : "muted"}
+            href="/approvals"
           />
           <StatCard
             label="Contracts expiring soon"

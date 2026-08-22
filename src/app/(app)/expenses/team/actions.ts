@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { decideApproval } from "@/lib/approval/decide-approval";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import { expenseReviewSchema } from "@/lib/validations/expense";
@@ -22,44 +23,17 @@ export async function reviewExpense(
   }
   const data = parsed.data;
 
-  const supabase = await createClient();
-  const { data: expense } = await supabase
-    .from("expenses")
-    .select("id, status, employee_id, profiles!expenses_employee_id_fkey(manager_id)")
-    .eq("id", expenseId)
-    .eq("company_id", profile.company_id)
-    .maybeSingle<{
-      id: string;
-      status: string;
-      employee_id: string;
-      profiles: { manager_id: string | null } | null;
-    }>();
-
-  if (!expense) return { error: "Expense not found." };
-  if (expense.status !== "submitted") {
-    return { error: "This expense has already been reviewed." };
-  }
-
-  const isAdminOrHr = profile.role === "company_admin" || profile.role === "hr";
-  const isManagerOfRecord = expense.profiles?.manager_id === profile.id;
-  if (!isAdminOrHr && !isManagerOfRecord) {
-    return { error: "You don't have permission to review this expense." };
-  }
-
-  const { error } = await supabase
-    .from("expenses")
-    .update({
-      status: data.status,
-      reviewed_by: profile.id,
-      reviewed_at: new Date().toISOString(),
-      review_notes: data.review_notes || null,
-    })
-    .eq("id", expenseId);
-
-  if (error) return { error: error.message };
+  const result = await decideApproval(
+    "expense",
+    expenseId,
+    data.status,
+    data.review_notes || null,
+  );
+  if ("error" in result) return result;
 
   revalidatePath("/expenses/team");
   revalidatePath("/expenses");
+  revalidatePath("/approvals");
   revalidatePath("/");
   return { success: true };
 }
