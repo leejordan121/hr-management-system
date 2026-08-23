@@ -16,6 +16,7 @@ import {
   Coins,
   DoorOpen,
   FileText,
+  IdCard,
   LayoutDashboard,
   ListChecks,
   ListTodo,
@@ -68,6 +69,7 @@ const OFFBOARDING = "text-slate-600 dark:text-slate-400"
 const CALENDAR = "text-blue-600 dark:text-blue-400"
 const TIME_TRACKING = "text-purple-600 dark:text-purple-400"
 const APPROVALS = "text-yellow-600 dark:text-yellow-400"
+const MY_PROFILE = "text-pink-600 dark:text-pink-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -80,6 +82,7 @@ const DASHBOARD_NAV = [
 // otherwise a super admin sees four sidebar links that just bounce them
 // back to the dashboard.
 const PERSONAL_NAV = [
+  { title: "My Profile", url: "/profile", icon: IdCard, color: MY_PROFILE },
   { title: "My Attendance", url: "/attendance", icon: CalendarClock, color: ATTENDANCE },
   { title: "My Leave", url: "/leave", icon: CalendarDays, color: LEAVE },
   { title: "My Documents", url: "/documents", icon: FileText, color: DOCUMENTS },

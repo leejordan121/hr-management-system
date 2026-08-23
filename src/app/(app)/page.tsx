@@ -34,6 +34,7 @@ import Link from "next/link";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SiteHeader } from "@/components/site-header";
 import { appliesToEmployee } from "@/lib/holidays/resolve-holidays";
+import { computeProfileCompletion } from "@/lib/profile/completion";
 import {
   getCompanyHeadcountStats,
   getExpenseStats,
@@ -492,7 +493,9 @@ async function getPersonalDashboardStats(employeeId: string) {
       .maybeSingle<{ net_pay: number; pay_runs: { period_start: string } | null }>(),
     supabase
       .from("profiles")
-      .select("company_id, branch_id, department_id")
+      .select(
+        "company_id, branch_id, department_id, avatar_url, phone, gender, date_of_birth, nationality, address_line1, city, country, emergency_contact_name, emergency_contact_phone",
+      )
       .eq("id", employeeId)
       .maybeSingle(),
   ]);
@@ -552,6 +555,14 @@ async function getPersonalDashboardStats(employeeId: string) {
       ).data?.currency ?? "USD"
     : "USD";
 
+  const profileCompletionPercent = selfProfile
+    ? computeProfileCompletion(selfProfile).percent
+    : 0;
+
+  const upcomingBirthdays = selfProfile?.company_id
+    ? (await getUpcomingEventStats(selfProfile.company_id)).upcomingBirthdays
+    : 0;
+
   return {
     today,
     worked,
@@ -566,6 +577,8 @@ async function getPersonalDashboardStats(employeeId: string) {
     latestPayslip,
     currency,
     upcomingHolidays,
+    profileCompletionPercent,
+    upcomingBirthdays,
   };
 }
 
@@ -588,6 +601,8 @@ function PersonalDashboardSections({
     latestPayslip,
     currency,
     upcomingHolidays,
+    profileCompletionPercent,
+    upcomingBirthdays,
   } = stats;
 
   const formatAmount = (amount: number) =>
@@ -704,8 +719,11 @@ function PersonalDashboardSections({
         />
         <StatCard
           label="Profile completion"
-          comingSoon="Employee Profile (Module 5)"
+          value={`${profileCompletionPercent}%`}
+          description={profileCompletionPercent < 100 ? "Add the missing details" : "All set"}
           icon={UserCircle}
+          tone={profileCompletionPercent >= 100 ? "success" : "muted"}
+          href="/profile"
         />
       </DashboardSection>
 
@@ -728,8 +746,11 @@ function PersonalDashboardSections({
         />
         <StatCard
           label="Birthdays"
-          comingSoon="Employee Profile (Module 5)"
+          value={upcomingBirthdays}
+          description="In the next 30 days"
           icon={Cake}
+          tone={upcomingBirthdays > 0 ? "primary" : "muted"}
+          href="/calendar"
         />
       </DashboardSection>
     </>

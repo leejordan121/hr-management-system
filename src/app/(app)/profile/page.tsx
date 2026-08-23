@@ -1,0 +1,47 @@
+import { redirect } from "next/navigation";
+
+import { SiteHeader } from "@/components/site-header";
+import { getCurrentProfile } from "@/lib/supabase/get-profile";
+import { createClient } from "@/lib/supabase/server";
+
+import { MyProfileManager } from "./my-profile-manager";
+
+export type MyProfileData = {
+  id: string;
+  full_name: string | null;
+  email: string;
+  avatar_url: string | null;
+  phone: string | null;
+  gender: string | null;
+  date_of_birth: string | null;
+  nationality: string | null;
+  address_line1: string | null;
+  city: string | null;
+  country: string | null;
+  emergency_contact_name: string | null;
+  emergency_contact_phone: string | null;
+};
+
+export default async function MyProfilePage() {
+  const profile = await getCurrentProfile();
+  if (!profile) redirect("/login");
+  if (profile.role === "super_admin" || !profile.company_id) redirect("/");
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("profiles")
+    .select(
+      "id, full_name, email, avatar_url, phone, gender, date_of_birth, nationality, address_line1, city, country, emergency_contact_name, emergency_contact_phone",
+    )
+    .eq("id", profile.id)
+    .single<MyProfileData>();
+
+  return (
+    <>
+      <SiteHeader title="My Profile" />
+      <div className="flex-1 p-6">
+        <MyProfileManager profile={data!} />
+      </div>
+    </>
+  );
+}
