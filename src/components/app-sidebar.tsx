@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import {
   Activity,
   Banknote,
+  Briefcase,
   Building,
   Building2,
   Calendar,
@@ -30,6 +31,7 @@ import {
   UserPlus,
   UserRound,
   Users,
+  Users2,
   Wallet,
   Workflow,
 } from "lucide-react"
@@ -78,6 +80,7 @@ const AUDIT_LOGS = "text-stone-600 dark:text-stone-400"
 const GOALS = "text-green-600 dark:text-green-400"
 const PERFORMANCE = "text-gray-600 dark:text-gray-400"
 const ONBOARDING = "text-zinc-600 dark:text-zinc-400"
+const RECRUITMENT = "text-neutral-600 dark:text-neutral-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -134,6 +137,14 @@ const PAYROLL_NAV = [
 // COMPANY_NAV either.
 const TIME_TRACKING_NAV = [
   { title: "Review Time Entries", url: "/time-entries/review", icon: ClipboardCheck, color: TIME_TRACKING },
+]
+
+// Same reasoning as PAYROLL_NAV/TIME_TRACKING_NAV -- admin/HR-only with no
+// manager-of-record step, and a transactional pipeline rather than a
+// settings list, so it gets its own group.
+const RECRUITMENT_NAV = [
+  { title: "Job Positions", url: "/recruitment/positions", icon: Briefcase, color: RECRUITMENT },
+  { title: "Candidates", url: "/recruitment/candidates", icon: Users2, color: RECRUITMENT },
 ]
 
 const EMPLOYEES_NAV = [
@@ -296,6 +307,28 @@ export function AppSidebar({ profile }: { profile: Profile }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {TIME_TRACKING_NAV.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      isActive={pathname.startsWith(item.url)}
+                      tooltip={item.title}
+                      render={<Link href={item.url} />}
+                    >
+                      <item.icon className={item.color} />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {showCompanyNav && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Recruitment</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {RECRUITMENT_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
