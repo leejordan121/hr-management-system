@@ -1,9 +1,11 @@
 "use client";
 
 import { Star } from "lucide-react";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
 import {
   PERFORMANCE_CATEGORY_LABELS,
   PERFORMANCE_CATEGORY_VALUES,
@@ -26,6 +29,7 @@ import {
 } from "@/lib/types/performance-review";
 
 import type { MyReviewRow } from "./page";
+import { updateMyReviewComment } from "./actions";
 
 function formatDate(d: string): string {
   return new Date(`${d}T00:00:00`).toLocaleDateString(undefined, {
@@ -88,7 +92,11 @@ export function MyReviewsManager({ reviews }: { reviews: MyReviewRow[] }) {
       </div>
 
       {viewingReview && (
-        <ReviewDetailDialog review={viewingReview} onOpenChange={() => setViewingReview(null)} />
+        <ReviewDetailDialog
+          key={viewingReview.id}
+          review={viewingReview}
+          onOpenChange={() => setViewingReview(null)}
+        />
       )}
     </div>
   );
@@ -102,6 +110,17 @@ function ReviewDetailDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const ratingsByCategory = Object.fromEntries(review.ratings.map((r) => [r.category, r.rating]));
+  const [comment, setComment] = useState(review.employee_comments ?? "");
+  const [isPending, startTransition] = useTransition();
+  const dirty = comment !== (review.employee_comments ?? "");
+
+  function save() {
+    startTransition(async () => {
+      const result = await updateMyReviewComment(review.id, comment);
+      if ("error" in result) toast.error(result.error);
+      else toast.success("Comment saved");
+    });
+  }
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
@@ -122,8 +141,27 @@ function ReviewDetailDialog({
           ))}
         </div>
         {review.comments && (
-          <div className="rounded-md bg-muted p-3 text-sm">{review.comments}</div>
+          <div>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">Manager comments</p>
+            <div className="rounded-md bg-muted p-3 text-sm">{review.comments}</div>
+          </div>
         )}
+        <div>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Your comments</p>
+          <Textarea
+            rows={3}
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="Add your own comments on this review..."
+          />
+          {dirty && (
+            <div className="mt-2 flex justify-end">
+              <Button size="sm" disabled={isPending} onClick={save}>
+                {isPending ? "Saving..." : "Save"}
+              </Button>
+            </div>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );

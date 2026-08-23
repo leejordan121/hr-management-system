@@ -20,6 +20,7 @@ export type PerformanceReview = {
   status: PerformanceReviewStatus;
   overall_score: number | null;
   comments: string | null;
+  employee_comments: string | null;
   created_at: string;
   updated_at: string;
 };

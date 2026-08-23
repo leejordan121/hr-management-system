@@ -295,7 +295,16 @@ function ReviewDetailDialog({
           ))}
         </div>
         {review.comments && (
-          <div className="rounded-md bg-muted p-3 text-sm">{review.comments}</div>
+          <div>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">Manager comments</p>
+            <div className="rounded-md bg-muted p-3 text-sm">{review.comments}</div>
+          </div>
+        )}
+        {review.employee_comments && (
+          <div>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">Employee comments</p>
+            <div className="rounded-md bg-muted p-3 text-sm">{review.employee_comments}</div>
+          </div>
         )}
       </DialogContent>
     </Dialog>
