@@ -11,6 +11,7 @@ export type ActionResult = { error: string } | { success: true };
 export async function upsertSalaryStructure(
   employeeId: string,
   input: unknown,
+  effectiveFrom?: string,
 ): Promise<ActionResult> {
   const check = await requireCompanyAdminOrHr();
   if (!check.ok) return { error: check.error };
@@ -32,13 +33,16 @@ export async function upsertSalaryStructure(
     .maybeSingle();
   if (!employee) return { error: "Employee not found." };
 
-  const today = new Date().toISOString().slice(0, 10);
+  // Defaults to today (the only date the page itself ever calls this
+  // with); a caller like Module 17's promotion flow can pass a specific
+  // date -- e.g. a near-future date HR is entering ahead of time.
+  const asOf = effectiveFrom ?? new Date().toISOString().slice(0, 10);
 
   const { data: existing } = await supabase
     .from("salary_structures")
     .select("id")
     .eq("employee_id", employeeId)
-    .eq("effective_from", today)
+    .eq("effective_from", asOf)
     .maybeSingle();
 
   let structureId = existing?.id as string | undefined;
@@ -56,7 +60,7 @@ export async function upsertSalaryStructure(
         company_id: companyId,
         employee_id: employeeId,
         basic_salary: data.basic_salary,
-        effective_from: today,
+        effective_from: asOf,
       })
       .select("id")
       .single();

@@ -8,12 +8,14 @@ import type { Branch, Department } from "@/lib/types/company";
 import type { EmployeeDocument } from "@/lib/types/document";
 import type { Employee } from "@/lib/types/employee";
 import type { LeaveBalance, LeaveRequest, LeaveType } from "@/lib/types/leave";
+import { pickCurrentStructurePerEmployee } from "@/lib/payroll/run-payroll";
 import type { Shift } from "@/lib/types/shift";
 
 import { AppraisalsManager, type AppraisalRow } from "./appraisals-manager";
 import { DocumentsManager } from "./documents-manager";
 import { EmployeeProfileForm } from "./employee-profile-form";
 import { LeaveBalancesManager } from "./leave-balances-manager";
+import { PromotionsManager, type PromotionRow } from "./promotions-manager";
 
 export default async function EmployeeDetailPage({
   params,
@@ -42,6 +44,8 @@ export default async function EmployeeDetailPage({
     { data: leaveBalances },
     { data: leaveRequests },
     { data: appraisals },
+    { data: promotions },
+    { data: salaryStructures },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -107,9 +111,22 @@ export default async function EmployeeDetailPage({
       .eq("status", "submitted")
       .order("period_end", { ascending: false })
       .returns<AppraisalRow[]>(),
+    supabase
+      .from("promotions")
+      .select("*, approver:profiles!promotions_approved_by_fkey(full_name, email)")
+      .eq("employee_id", id)
+      .order("effective_date", { ascending: false })
+      .returns<PromotionRow[]>(),
+    supabase
+      .from("salary_structures")
+      .select("employee_id, basic_salary, effective_from")
+      .eq("employee_id", id),
   ]);
 
   if (!employee) notFound();
+
+  const today = new Date().toISOString().slice(0, 10);
+  const currentStructure = pickCurrentStructurePerEmployee(salaryStructures ?? [], today).get(id);
 
   return (
     <>
@@ -125,6 +142,7 @@ export default async function EmployeeDetailPage({
               </TabsTrigger>
               <TabsTrigger value="leave">Leave</TabsTrigger>
               <TabsTrigger value="appraisals">Appraisals</TabsTrigger>
+              <TabsTrigger value="promotions">Promotions</TabsTrigger>
             </TabsList>
             <TabsContent value="profile">
               <EmployeeProfileForm
@@ -150,6 +168,14 @@ export default async function EmployeeDetailPage({
             </TabsContent>
             <TabsContent value="appraisals">
               <AppraisalsManager reviews={appraisals ?? []} />
+            </TabsContent>
+            <TabsContent value="promotions">
+              <PromotionsManager
+                employeeId={employee.id}
+                currentJobTitle={employee.job_title}
+                currentSalary={currentStructure?.basic_salary ?? null}
+                promotions={promotions ?? []}
+              />
             </TabsContent>
           </Tabs>
         </div>
