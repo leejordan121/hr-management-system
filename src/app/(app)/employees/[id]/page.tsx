@@ -15,6 +15,7 @@ import { AppraisalsManager, type AppraisalRow } from "./appraisals-manager";
 import { DocumentsManager } from "./documents-manager";
 import { EmployeeProfileForm } from "./employee-profile-form";
 import { LeaveBalancesManager } from "./leave-balances-manager";
+import { OnboardingManager, type OnboardingRow } from "./onboarding-manager";
 import { PromotionsManager, type PromotionRow } from "./promotions-manager";
 
 export default async function EmployeeDetailPage({
@@ -46,6 +47,7 @@ export default async function EmployeeDetailPage({
     { data: appraisals },
     { data: promotions },
     { data: salaryStructures },
+    { data: onboarding },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -121,6 +123,13 @@ export default async function EmployeeDetailPage({
       .from("salary_structures")
       .select("employee_id, basic_salary, effective_from")
       .eq("employee_id", id),
+    supabase
+      .from("onboardings")
+      .select("id, status, checklist, completed_at")
+      .eq("employee_id", id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .returns<OnboardingRow[]>(),
   ]);
 
   if (!employee) notFound();
@@ -143,6 +152,7 @@ export default async function EmployeeDetailPage({
               <TabsTrigger value="leave">Leave</TabsTrigger>
               <TabsTrigger value="appraisals">Appraisals</TabsTrigger>
               <TabsTrigger value="promotions">Promotions</TabsTrigger>
+              <TabsTrigger value="onboarding">Onboarding</TabsTrigger>
             </TabsList>
             <TabsContent value="profile">
               <EmployeeProfileForm
@@ -176,6 +186,9 @@ export default async function EmployeeDetailPage({
                 currentSalary={currentStructure?.basic_salary ?? null}
                 promotions={promotions ?? []}
               />
+            </TabsContent>
+            <TabsContent value="onboarding">
+              <OnboardingManager onboarding={onboarding?.[0] ?? null} />
             </TabsContent>
           </Tabs>
         </div>

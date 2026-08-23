@@ -27,6 +27,7 @@ import {
   Star,
   Target,
   Timer,
+  UserPlus,
   UserRound,
   Users,
   Wallet,
@@ -76,6 +77,7 @@ const MY_PROFILE = "text-pink-600 dark:text-pink-400"
 const AUDIT_LOGS = "text-stone-600 dark:text-stone-400"
 const GOALS = "text-green-600 dark:text-green-400"
 const PERFORMANCE = "text-gray-600 dark:text-gray-400"
+const ONBOARDING = "text-zinc-600 dark:text-zinc-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -148,6 +150,7 @@ const TEAM_NAV = [
   { title: "Team Tasks", url: "/tasks/team", icon: ListTodo, color: TASKS },
   { title: "Team Goals", url: "/goals/team", icon: Target, color: GOALS },
   { title: "Performance Reviews", url: "/reviews/team", icon: Star, color: PERFORMANCE },
+  { title: "Onboarding", url: "/onboarding", icon: UserPlus, color: ONBOARDING },
   { title: "Offboarding", url: "/offboarding/team", icon: DoorOpen, color: OFFBOARDING },
   { title: "Approvals", url: "/approvals", icon: ListChecks, color: APPROVALS },
 ]
