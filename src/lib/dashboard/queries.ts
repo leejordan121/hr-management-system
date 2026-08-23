@@ -1,3 +1,4 @@
+import { AUDIT_ACTION_LABELS, AUDIT_LOG_TABLE_LABELS } from "@/lib/types/audit-log";
 import { appliesToEmployee, isHolidayUpcoming } from "@/lib/holidays/resolve-holidays";
 import { createClient } from "@/lib/supabase/server";
 import { EXPIRY_WARNING_DAYS } from "@/lib/types/document";
@@ -361,5 +362,41 @@ export async function getExpiringDocumentStats(companyId: string) {
   return {
     documentsExpiringSoon: documentsExpiringSoon ?? 0,
     contractsExpiringSoon: contractsExpiringSoon ?? 0,
+  };
+}
+
+export async function getRecentAuditActivity(companyId: string) {
+  const supabase = await createClient();
+
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+  const [{ count: recentActivityCount }, { data: latestRows }] = await Promise.all([
+    supabase
+      .from("audit_logs")
+      .select("*", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .gte("created_at", sevenDaysAgo.toISOString()),
+    supabase
+      .from("audit_logs")
+      .select("actor_name, table_name, action")
+      .eq("company_id", companyId)
+      .order("created_at", { ascending: false })
+      .limit(1),
+  ]);
+
+  const latest = latestRows?.[0] as
+    | { actor_name: string; table_name: string; action: string }
+    | undefined;
+
+  return {
+    recentActivityCount: recentActivityCount ?? 0,
+    // Deliberately a simpler one-line description than the full humanized
+    // sentence used on /company/audit-logs (see src/lib/audit/summarize.ts)
+    // -- the dashboard shouldn't pull in batched employee-name resolution
+    // just to render a glanceable stat card.
+    latestActivitySummary: latest
+      ? `${latest.actor_name} ${AUDIT_ACTION_LABELS[latest.action as keyof typeof AUDIT_ACTION_LABELS]?.toLowerCase() ?? latest.action} a ${AUDIT_LOG_TABLE_LABELS[latest.table_name as keyof typeof AUDIT_LOG_TABLE_LABELS]?.toLowerCase() ?? latest.table_name}`
+      : null,
   };
 }

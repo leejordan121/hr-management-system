@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  Activity,
   Banknote,
   Building,
   Building2,
@@ -70,6 +71,7 @@ const CALENDAR = "text-blue-600 dark:text-blue-400"
 const TIME_TRACKING = "text-purple-600 dark:text-purple-400"
 const APPROVALS = "text-yellow-600 dark:text-yellow-400"
 const MY_PROFILE = "text-pink-600 dark:text-pink-400"
+const AUDIT_LOGS = "text-stone-600 dark:text-stone-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -106,6 +108,7 @@ const COMPANY_NAV = [
   { title: "Salary Components", url: "/company/salary-components", icon: Coins, color: PAYROLL },
   { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
   { title: "Approval Chains", url: "/company/approval-chains", icon: Workflow, color: APPROVALS },
+  { title: "Audit Logs", url: "/company/audit-logs", icon: Activity, color: AUDIT_LOGS },
 ]
 
 // Payroll processing is admin/HR-only -- there's no manager-of-record review

@@ -43,6 +43,7 @@ import {
   getLeaveStats,
   getOffboardingStats,
   getPayrollStats,
+  getRecentAuditActivity,
   getTimeTrackingStats,
   getPlatformStats,
   getTodayAttendanceStats,
@@ -181,6 +182,7 @@ async function HrAdminDashboard({
     offboardingStats,
     timeTrackingStats,
     approvalStats,
+    auditStats,
   ] = await Promise.all([
     getCompanyHeadcountStats(companyId),
     getUpcomingEventStats(companyId),
@@ -193,6 +195,7 @@ async function HrAdminDashboard({
     getOffboardingStats(companyId),
     getTimeTrackingStats(companyId),
     getApprovalStats(companyId),
+    getRecentAuditActivity(companyId),
   ]);
 
   return (
@@ -382,8 +385,11 @@ async function HrAdminDashboard({
           />
           <StatCard
             label="Recent HR activities"
-            comingSoon="Audit Logs (Module 40)"
+            value={auditStats.recentActivityCount}
+            description={auditStats.latestActivitySummary ?? "In the last 7 days"}
             icon={Activity}
+            tone={auditStats.recentActivityCount > 0 ? "primary" : "muted"}
+            href="/company/audit-logs"
           />
         </DashboardSection>
 
