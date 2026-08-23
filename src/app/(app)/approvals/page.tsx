@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import type { ApprovalRequest } from "@/lib/types/approval";
+import { PROFILE_CHANGE_FIELD_LABELS, type ProfileChangeRequest } from "@/lib/types/profile-change";
 
 import { ApprovalsManager, type PendingApprovalRow } from "./approvals-manager";
 
@@ -50,10 +51,16 @@ export default async function ApprovalsPage() {
     expense: actionable.filter((r) => r.subject_type === "expense").map((r) => r.subject_id),
     offboarding: actionable.filter((r) => r.subject_type === "offboarding").map((r) => r.subject_id),
     time_entry: actionable.filter((r) => r.subject_type === "time_entry").map((r) => r.subject_id),
+    profile_change: actionable.filter((r) => r.subject_type === "profile_change").map((r) => r.subject_id),
   };
 
-  const [{ data: leaveRows }, { data: expenseRows }, { data: offboardingRows }, { data: timeEntryRows }] =
-    await Promise.all([
+  const [
+    { data: leaveRows },
+    { data: expenseRows },
+    { data: offboardingRows },
+    { data: timeEntryRows },
+    { data: profileChangeRows },
+  ] = await Promise.all([
       idsByType.leave_request.length
         ? supabase
             .from("leave_requests")
@@ -85,6 +92,14 @@ export default async function ApprovalsPage() {
               "id, entry_date, hours, description, employee:profiles!time_entries_employee_id_fkey(full_name, email)",
             )
             .in("id", idsByType.time_entry)
+        : Promise.resolve({ data: [] }),
+      idsByType.profile_change.length
+        ? supabase
+            .from("profile_change_requests")
+            .select(
+              "id, field_name, old_value, new_value, employee:profiles!profile_change_requests_employee_id_fkey(full_name, email)",
+            )
+            .in("id", idsByType.profile_change)
         : Promise.resolve({ data: [] }),
     ]);
 
@@ -153,6 +168,21 @@ export default async function ApprovalsPage() {
       subjectId: row.id,
       employeeName: employeeLabel(row.employee),
       summary: `${row.hours}h · ${formatDate(row.entry_date)}${row.description ? ` · ${row.description}` : ""}`,
+    });
+  }
+  for (const r of profileChangeRows ?? []) {
+    const row = r as unknown as Pick<
+      ProfileChangeRequest,
+      "id" | "field_name" | "old_value" | "new_value"
+    > & { employee: EmployeeRef };
+    const fieldLabel = PROFILE_CHANGE_FIELD_LABELS[row.field_name];
+    const oldDisplay = row.old_value ? formatDate(row.old_value) : "—";
+    const newDisplay = formatDate(row.new_value);
+    rows.push({
+      subjectType: "profile_change",
+      subjectId: row.id,
+      employeeName: employeeLabel(row.employee),
+      summary: `${fieldLabel}: ${oldDisplay} → ${newDisplay}`,
     });
   }
 

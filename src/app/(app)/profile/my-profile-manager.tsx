@@ -19,11 +19,20 @@ import {
 import { Input } from "@/components/ui/input";
 import { avatarColorClass } from "@/lib/avatar-color";
 import { computeProfileCompletion } from "@/lib/profile/completion";
+import type { ProfileChangeRequest } from "@/lib/types/profile-change";
 import { cn } from "@/lib/utils";
 import { myProfileSchema, type MyProfileInput } from "@/lib/validations/my-profile";
 
 import type { MyProfileData } from "./page";
-import { updateMyProfile, uploadMyAvatar } from "./actions";
+import { updateMyProfile, uploadMyAvatar, withdrawProfileChangeRequest } from "./actions";
+
+function formatDate(dateStr: string): string {
+  return new Date(`${dateStr}T00:00:00`).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 
 function initials(name: string) {
   return (
@@ -36,7 +45,13 @@ function initials(name: string) {
   );
 }
 
-export function MyProfileManager({ profile }: { profile: MyProfileData }) {
+export function MyProfileManager({
+  profile,
+  pendingDateOfBirthChange,
+}: {
+  profile: MyProfileData;
+  pendingDateOfBirthChange: ProfileChangeRequest | null;
+}) {
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url);
@@ -67,7 +82,23 @@ export function MyProfileManager({ profile }: { profile: MyProfileData }) {
         toast.error(result.error);
         return;
       }
-      toast.success("Profile updated");
+      toast.success(
+        result.pendingApproval
+          ? "Saved. Your date of birth change is pending HR approval."
+          : "Profile updated",
+      );
+    });
+  }
+
+  function handleWithdraw() {
+    if (!pendingDateOfBirthChange) return;
+    startTransition(async () => {
+      const result = await withdrawProfileChangeRequest(pendingDateOfBirthChange.id);
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success("Change request withdrawn");
     });
   }
 
@@ -166,8 +197,31 @@ export function MyProfileManager({ profile }: { profile: MyProfileData }) {
                 <FormItem>
                   <FormLabel>Date of birth</FormLabel>
                   <FormControl>
-                    <Input type="date" {...field} />
+                    <Input type="date" {...field} disabled={!!pendingDateOfBirthChange} />
                   </FormControl>
+                  {pendingDateOfBirthChange ? (
+                    <div className="flex items-center justify-between gap-2 rounded-md bg-warning/10 p-2 text-xs text-warning">
+                      <span>
+                        Change to {formatDate(pendingDateOfBirthChange.new_value)} pending HR
+                        approval
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        disabled={isPending}
+                        onClick={handleWithdraw}
+                      >
+                        Withdraw
+                      </Button>
+                    </div>
+                  ) : (
+                    profile.date_of_birth && (
+                      <p className="text-xs text-muted-foreground">
+                        Changing this again will need HR approval.
+                      </p>
+                    )
+                  )}
                   <FormMessage />
                 </FormItem>
               )}

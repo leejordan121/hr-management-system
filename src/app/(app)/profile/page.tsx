@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
+import type { ProfileChangeRequest } from "@/lib/types/profile-change";
 
 import { MyProfileManager } from "./my-profile-manager";
 
@@ -28,19 +29,30 @@ export default async function MyProfilePage() {
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
 
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("profiles")
-    .select(
-      "id, full_name, email, avatar_url, phone, gender, date_of_birth, nationality, address_line1, city, country, emergency_contact_name, emergency_contact_phone",
-    )
-    .eq("id", profile.id)
-    .single<MyProfileData>();
+  const [{ data }, { data: pendingChanges }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select(
+        "id, full_name, email, avatar_url, phone, gender, date_of_birth, nationality, address_line1, city, country, emergency_contact_name, emergency_contact_phone",
+      )
+      .eq("id", profile.id)
+      .single<MyProfileData>(),
+    supabase
+      .from("profile_change_requests")
+      .select("*")
+      .eq("employee_id", profile.id)
+      .eq("status", "pending")
+      .returns<ProfileChangeRequest[]>(),
+  ]);
+
+  const pendingDateOfBirthChange =
+    pendingChanges?.find((c) => c.field_name === "date_of_birth") ?? null;
 
   return (
     <>
       <SiteHeader title="My Profile" />
       <div className="flex-1 p-6">
-        <MyProfileManager profile={data!} />
+        <MyProfileManager profile={data!} pendingDateOfBirthChange={pendingDateOfBirthChange} />
       </div>
     </>
   );
