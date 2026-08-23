@@ -40,6 +40,12 @@ export type CalculatePayslipInput = {
   holidayDates: Set<string>;
   // Approved leave_requests date ranges whose leave_type.is_paid = false.
   unpaidLeaveRanges: UnpaidLeaveRange[];
+  // Flat deductions with no backing salary_components row, charged once
+  // for the whole period like deductionComponents -- currently just loan
+  // repayment installments (Module 14). `ref` carries the source row's id
+  // (loan_installments.id) through to the resulting item unchanged, so the
+  // caller can trace which installment a persisted payslip_item came from.
+  extraDeductions?: { label: string; amount: number; ref: string }[];
 };
 
 export type PayslipItemResult = {
@@ -47,6 +53,7 @@ export type PayslipItemResult = {
   component_name: string;
   component_type: SalaryComponentType;
   amount: number;
+  loan_installment_id: string | null;
 };
 
 export type CalculatePayslipResult = {
@@ -168,6 +175,7 @@ export function calculatePayslip(input: CalculatePayslipInput): CalculatePayslip
         component_name: `Basic salary${labelSuffix(period)}`,
         component_type: "earning",
         amount: proratedBasic,
+        loan_installment_id: null,
       });
     }
     let spanEarningsRounded = proratedBasic;
@@ -183,6 +191,7 @@ export function calculatePayslip(input: CalculatePayslipInput): CalculatePayslip
         component_name: `${component.component_name}${labelSuffix(period)}`,
         component_type: "earning",
         amount: proratedAmount,
+        loan_installment_id: null,
       });
       nominalEarnings += nominalAmount;
       spanEarningsRounded += proratedAmount;
@@ -216,6 +225,7 @@ export function calculatePayslip(input: CalculatePayslipInput): CalculatePayslip
       component_name: component.component_name,
       component_type: "deduction",
       amount,
+      loan_installment_id: null,
     });
     deductionsTotal += amount;
   }
@@ -227,8 +237,21 @@ export function calculatePayslip(input: CalculatePayslipInput): CalculatePayslip
       component_name: "Loss of Pay",
       component_type: "deduction",
       amount: lossOfPay,
+      loan_installment_id: null,
     });
     deductionsTotal += lossOfPay;
+  }
+
+  for (const extra of input.extraDeductions ?? []) {
+    const amount = roundTo(extra.amount, 2);
+    items.push({
+      component_id: null,
+      component_name: extra.label,
+      component_type: "deduction",
+      amount,
+      loan_installment_id: extra.ref,
+    });
+    deductionsTotal += amount;
   }
 
   const grossEarnings = roundTo(grossEarningsSum, 2);

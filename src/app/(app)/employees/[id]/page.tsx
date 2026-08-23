@@ -8,6 +8,7 @@ import type { Branch, Department } from "@/lib/types/company";
 import type { EmployeeDocument } from "@/lib/types/document";
 import type { Employee } from "@/lib/types/employee";
 import type { LeaveBalance, LeaveRequest, LeaveType } from "@/lib/types/leave";
+import type { EmployeeLoan, LoanInstallment } from "@/lib/types/loan";
 import { pickCurrentStructurePerEmployee } from "@/lib/payroll/run-payroll";
 import type { Shift } from "@/lib/types/shift";
 
@@ -15,6 +16,7 @@ import { AppraisalsManager, type AppraisalRow } from "./appraisals-manager";
 import { DocumentsManager } from "./documents-manager";
 import { EmployeeProfileForm } from "./employee-profile-form";
 import { LeaveBalancesManager } from "./leave-balances-manager";
+import { LoansManager } from "./loans-manager";
 import { OnboardingManager, type OnboardingRow } from "./onboarding-manager";
 import { PromotionsManager, type PromotionRow } from "./promotions-manager";
 
@@ -48,6 +50,7 @@ export default async function EmployeeDetailPage({
     { data: promotions },
     { data: salaryStructures },
     { data: onboarding },
+    { data: loans },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -130,12 +133,34 @@ export default async function EmployeeDetailPage({
       .order("created_at", { ascending: false })
       .limit(1)
       .returns<OnboardingRow[]>(),
+    supabase
+      .from("employee_loans")
+      .select("*")
+      .eq("employee_id", id)
+      .order("created_at", { ascending: false })
+      .returns<EmployeeLoan[]>(),
   ]);
 
   if (!employee) notFound();
 
   const today = new Date().toISOString().slice(0, 10);
   const currentStructure = pickCurrentStructurePerEmployee(salaryStructures ?? [], today).get(id);
+
+  const loanIds = (loans ?? []).map((l) => l.id);
+  const { data: loanInstallments } =
+    loanIds.length > 0
+      ? await supabase
+          .from("loan_installments")
+          .select("*")
+          .in("loan_id", loanIds)
+          .order("installment_number")
+          .returns<LoanInstallment[]>()
+      : { data: [] as LoanInstallment[] };
+
+  const installmentsByLoanId: Record<string, LoanInstallment[]> = {};
+  for (const installment of loanInstallments ?? []) {
+    (installmentsByLoanId[installment.loan_id] ??= []).push(installment);
+  }
 
   return (
     <>
@@ -152,6 +177,7 @@ export default async function EmployeeDetailPage({
               <TabsTrigger value="leave">Leave</TabsTrigger>
               <TabsTrigger value="appraisals">Appraisals</TabsTrigger>
               <TabsTrigger value="promotions">Promotions</TabsTrigger>
+              <TabsTrigger value="loans">Loans</TabsTrigger>
               <TabsTrigger value="onboarding">Onboarding</TabsTrigger>
             </TabsList>
             <TabsContent value="profile">
@@ -185,6 +211,14 @@ export default async function EmployeeDetailPage({
                 currentJobTitle={employee.job_title}
                 currentSalary={currentStructure?.basic_salary ?? null}
                 promotions={promotions ?? []}
+              />
+            </TabsContent>
+            <TabsContent value="loans">
+              <LoansManager
+                employeeId={employee.id}
+                employeeName={employee.full_name ?? employee.email}
+                loans={loans ?? []}
+                installmentsByLoanId={installmentsByLoanId}
               />
             </TabsContent>
             <TabsContent value="onboarding">

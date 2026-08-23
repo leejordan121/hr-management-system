@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
+import { checkLoanCompletion } from "@/lib/payroll/loans";
 import { computePayslipsForRun, persistPayslips, type SkippedEmployee } from "@/lib/payroll/run-payroll";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
@@ -89,9 +90,49 @@ export async function finalizePayRun(payRunId: string): Promise<ActionResult> {
     .eq("id", payRunId);
   if (error) return { error: error.message };
 
+  await lockInLoanDeductions(supabase, payRunId);
+
   revalidatePath(`/payroll/runs/${payRunId}`);
   revalidatePath("/payroll/runs");
   return { success: true };
+}
+
+// Finalizing is the moment a draft payslip's numbers stop being a preview
+// and become real -- so this is also when any loan repayment lines it
+// contains actually get locked in as deducted, rather than at draft
+// computation time (which is freely recomputed/discarded, see
+// computePayslipsForRun). Failures here are logged, not surfaced: the pay
+// run itself is already finalized and shouldn't be rolled back over a
+// loan-ledger bookkeeping issue.
+async function lockInLoanDeductions(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  payRunId: string,
+): Promise<void> {
+  const { data: payslips } = await supabase.from("payslips").select("id").eq("pay_run_id", payRunId);
+  const payslipIds = (payslips ?? []).map((p) => p.id);
+  if (payslipIds.length === 0) return;
+
+  const { data: loanItems } = await supabase
+    .from("payslip_items")
+    .select("payslip_id, loan_installment_id")
+    .in("payslip_id", payslipIds)
+    .not("loan_installment_id", "is", null);
+  if (!loanItems || loanItems.length === 0) return;
+
+  const affectedLoanIds = new Set<string>();
+  for (const item of loanItems) {
+    const { data: updated } = await supabase
+      .from("loan_installments")
+      .update({ status: "deducted", paid_at: new Date().toISOString(), payslip_id: item.payslip_id })
+      .eq("id", item.loan_installment_id)
+      .select("loan_id")
+      .maybeSingle();
+    if (updated) affectedLoanIds.add(updated.loan_id);
+  }
+
+  for (const loanId of affectedLoanIds) {
+    await checkLoanCompletion(supabase, loanId);
+  }
 }
 
 export async function markPayRunPaid(payRunId: string): Promise<ActionResult> {

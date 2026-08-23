@@ -162,6 +162,7 @@ type PayslipItemRow = {
   component_name: string;
   component_type: SalaryComponentType;
   amount: number;
+  loan_installment_id: string | null;
 };
 
 export type ComputedPayslips = {
@@ -189,6 +190,7 @@ export async function computePayslipsForRun(
     { data: structures },
     { data: components },
     { data: leaveTypes },
+    { data: dueInstallments },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -211,6 +213,18 @@ export async function computePayslipsForRun(
       .select("id, name, component_type, calculation_type")
       .eq("company_id", companyId),
     supabase.from("leave_types").select("id").eq("company_id", companyId).eq("is_paid", false),
+    // Pending installments due by this period's end, for active loans only
+    // -- these become extra deduction lines below (see extraDeductionsByEmployee).
+    // Never mutated here; only finalizePayRun locks them in as 'deducted'.
+    supabase
+      .from("loan_installments")
+      .select(
+        "id, installment_number, amount, employee_loans!inner(employee_id, company_id, status, installment_count)",
+      )
+      .eq("status", "pending")
+      .lte("due_date", periodEnd)
+      .eq("employee_loans.company_id", companyId)
+      .eq("employee_loans.status", "active"),
   ]);
 
   const skipped: SkippedEmployee[] = [];
@@ -267,6 +281,30 @@ export async function computePayslipsForRun(
     unpaidRangesByEmployee.set(request.employee_id, list);
   }
 
+  // Grouped per employee -- more than one installment can be due at once
+  // if a prior period had no pay run, so each becomes its own line rather
+  // than being collapsed into a single lump sum.
+  const extraDeductionsByEmployee = new Map<string, { label: string; amount: number; ref: string }[]>();
+  for (const installment of (dueInstallments ?? []) as unknown as {
+    id: string;
+    installment_number: number;
+    amount: number;
+    // A many-to-one embed (many installments -> one loan) comes back as a
+    // single object from PostgREST, not an array -- confirmed live (an
+    // earlier `[0]` here read undefined and crashed payroll generation).
+    employee_loans: { employee_id: string; installment_count: number };
+  }[]) {
+    const loan = installment.employee_loans;
+    const employeeId = loan.employee_id;
+    const list = extraDeductionsByEmployee.get(employeeId) ?? [];
+    list.push({
+      label: `Loan repayment (installment ${installment.installment_number} of ${loan.installment_count})`,
+      amount: installment.amount,
+      ref: installment.id,
+    });
+    extraDeductionsByEmployee.set(employeeId, list);
+  }
+
   const payslipRows: PayslipRow[] = [];
   const itemsByEmployeeId = new Map<string, PayslipItemRow[]>();
 
@@ -321,6 +359,7 @@ export async function computePayslipsForRun(
       workingDays,
       holidayDates,
       unpaidLeaveRanges: unpaidRangesByEmployee.get(employee.id) ?? [],
+      extraDeductions: extraDeductionsByEmployee.get(employee.id) ?? [],
     });
 
     if (!result) {
@@ -377,6 +416,7 @@ export async function persistPayslips(
       component_name: item.component_name,
       component_type: item.component_type,
       amount: item.amount,
+      loan_installment_id: item.loan_installment_id,
     }));
   });
 

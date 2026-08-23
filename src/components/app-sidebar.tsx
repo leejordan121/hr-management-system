@@ -18,6 +18,7 @@ import {
   Coins,
   DoorOpen,
   FileText,
+  HandCoins,
   IdCard,
   LayoutDashboard,
   ListChecks,
@@ -129,6 +130,7 @@ const COMPANY_NAV = [
 const PAYROLL_NAV = [
   { title: "Salary Structures", url: "/payroll/salary-structures", icon: Wallet, color: PAYROLL },
   { title: "Pay Runs", url: "/payroll/runs", icon: Banknote, color: PAYROLL },
+  { title: "Loans & Advances", url: "/payroll/loans", icon: HandCoins, color: PAYROLL },
 ]
 
 // Same reasoning as PAYROLL_NAV -- review is admin/HR-only with no
