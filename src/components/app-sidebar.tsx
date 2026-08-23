@@ -20,6 +20,7 @@ import {
   FileText,
   HandCoins,
   IdCard,
+  Laptop,
   LayoutDashboard,
   ListChecks,
   ListTodo,
@@ -82,6 +83,10 @@ const GOALS = "text-green-600 dark:text-green-400"
 const PERFORMANCE = "text-gray-600 dark:text-gray-400"
 const ONBOARDING = "text-zinc-600 dark:text-zinc-400"
 const RECRUITMENT = "text-neutral-600 dark:text-neutral-400"
+// Every Tailwind hue above is already claimed by another module -- reused
+// from ONBOARDING since Onboarding's own nav entry lives in TEAM_NAV, so
+// this never renders alongside it in the same group (COMPANY_NAV/PERSONAL_NAV).
+const ASSETS = ONBOARDING
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -104,6 +109,7 @@ const PERSONAL_NAV = [
   { title: "My Goals", url: "/goals", icon: Target, color: GOALS },
   { title: "My Performance Reviews", url: "/reviews", icon: Star, color: PERFORMANCE },
   { title: "My Time Entries", url: "/time-entries", icon: Timer, color: TIME_TRACKING },
+  { title: "My Assets", url: "/assets", icon: Laptop, color: ASSETS },
   { title: "Announcements", url: "/company/announcements", icon: Megaphone, color: ANNOUNCEMENTS },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
   { title: "Offboarding", url: "/offboarding", icon: DoorOpen, color: OFFBOARDING },
@@ -119,6 +125,7 @@ const COMPANY_NAV = [
   { title: "Expense Categories", url: "/company/expense-categories", icon: Receipt, color: EXPENSES },
   { title: "Salary Components", url: "/company/salary-components", icon: Coins, color: PAYROLL },
   { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
+  { title: "Company Assets", url: "/company/assets", icon: Laptop, color: ASSETS },
   { title: "Approval Chains", url: "/company/approval-chains", icon: Workflow, color: APPROVALS },
   { title: "Audit Logs", url: "/company/audit-logs", icon: Activity, color: AUDIT_LOGS },
 ]

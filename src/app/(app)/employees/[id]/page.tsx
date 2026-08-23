@@ -13,6 +13,7 @@ import { pickCurrentStructurePerEmployee } from "@/lib/payroll/run-payroll";
 import type { Shift } from "@/lib/types/shift";
 
 import { AppraisalsManager, type AppraisalRow } from "./appraisals-manager";
+import { AssetsManager, type EmployeeAssetRow } from "./assets-manager";
 import { DocumentsManager } from "./documents-manager";
 import { EmployeeProfileForm } from "./employee-profile-form";
 import { LeaveBalancesManager } from "./leave-balances-manager";
@@ -162,6 +163,13 @@ export default async function EmployeeDetailPage({
     (installmentsByLoanId[installment.loan_id] ??= []).push(installment);
   }
 
+  const { data: assetAssignments } = await supabase
+    .from("asset_assignments")
+    .select("*, company_assets(*)")
+    .eq("employee_id", id)
+    .order("assigned_date", { ascending: false })
+    .returns<EmployeeAssetRow[]>();
+
   return (
     <>
       <SiteHeader title={employee.full_name ?? employee.email} />
@@ -178,6 +186,7 @@ export default async function EmployeeDetailPage({
               <TabsTrigger value="appraisals">Appraisals</TabsTrigger>
               <TabsTrigger value="promotions">Promotions</TabsTrigger>
               <TabsTrigger value="loans">Loans</TabsTrigger>
+              <TabsTrigger value="assets">Assets</TabsTrigger>
               <TabsTrigger value="onboarding">Onboarding</TabsTrigger>
             </TabsList>
             <TabsContent value="profile">
@@ -220,6 +229,9 @@ export default async function EmployeeDetailPage({
                 loans={loans ?? []}
                 installmentsByLoanId={installmentsByLoanId}
               />
+            </TabsContent>
+            <TabsContent value="assets">
+              <AssetsManager assignments={assetAssignments ?? []} />
             </TabsContent>
             <TabsContent value="onboarding">
               <OnboardingManager onboarding={onboarding?.[0] ?? null} />
