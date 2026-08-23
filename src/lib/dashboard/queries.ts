@@ -433,6 +433,21 @@ export async function getExpiringDocumentStats(companyId: string) {
   };
 }
 
+export async function getGoalStats(companyId: string) {
+  const supabase = await createClient();
+  const today = new Date().toISOString().slice(0, 10);
+
+  const { count: overdueGoals } = await supabase
+    .from("goals")
+    .select("*", { count: "exact", head: true })
+    .eq("company_id", companyId)
+    .neq("status", "completed")
+    .not("deadline", "is", null)
+    .lt("deadline", today);
+
+  return { overdueGoals: overdueGoals ?? 0 };
+}
+
 export async function getRecentAuditActivity(companyId: string) {
   const supabase = await createClient();
 

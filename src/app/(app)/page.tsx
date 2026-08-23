@@ -21,6 +21,7 @@ import {
   Megaphone,
   PartyPopper,
   Receipt,
+  Target,
   Timer,
   TrendingDown,
   UserCheck,
@@ -41,6 +42,7 @@ import {
   getExpenseStats,
   getExpiringDocumentStats,
   getApprovalStats,
+  getGoalStats,
   getLeaveStats,
   getOffboardingStats,
   getPayrollStats,
@@ -185,6 +187,7 @@ async function HrAdminDashboard({
     approvalStats,
     auditStats,
     absentStats,
+    goalStats,
   ] = await Promise.all([
     getCompanyHeadcountStats(companyId),
     getUpcomingEventStats(companyId),
@@ -199,6 +202,7 @@ async function HrAdminDashboard({
     getApprovalStats(companyId),
     getRecentAuditActivity(companyId),
     getAbsentTodayCount(companyId),
+    getGoalStats(companyId),
   ]);
 
   return (
@@ -341,6 +345,13 @@ async function HrAdminDashboard({
             tone={eventStats.probationEndingSoon > 0 ? "warning" : "muted"}
             description="Within the next 30 days"
             href="/employees?status=probation"
+          />
+          <StatCard
+            label="Overdue goals"
+            value={goalStats.overdueGoals}
+            icon={Target}
+            tone={goalStats.overdueGoals > 0 ? "warning" : "muted"}
+            href="/goals/team"
           />
         </DashboardSection>
 

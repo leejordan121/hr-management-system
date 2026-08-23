@@ -24,6 +24,8 @@ import {
   Megaphone,
   Network,
   Receipt,
+  Star,
+  Target,
   Timer,
   UserRound,
   Users,
@@ -72,6 +74,8 @@ const TIME_TRACKING = "text-purple-600 dark:text-purple-400"
 const APPROVALS = "text-yellow-600 dark:text-yellow-400"
 const MY_PROFILE = "text-pink-600 dark:text-pink-400"
 const AUDIT_LOGS = "text-stone-600 dark:text-stone-400"
+const GOALS = "text-green-600 dark:text-green-400"
+const PERFORMANCE = "text-gray-600 dark:text-gray-400"
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -91,6 +95,8 @@ const PERSONAL_NAV = [
   { title: "My Expenses", url: "/expenses", icon: Receipt, color: EXPENSES },
   { title: "My Payslips", url: "/payslips", icon: Banknote, color: PAYROLL },
   { title: "My Tasks", url: "/tasks", icon: ListTodo, color: TASKS },
+  { title: "My Goals", url: "/goals", icon: Target, color: GOALS },
+  { title: "My Performance Reviews", url: "/reviews", icon: Star, color: PERFORMANCE },
   { title: "My Time Entries", url: "/time-entries", icon: Timer, color: TIME_TRACKING },
   { title: "Announcements", url: "/company/announcements", icon: Megaphone, color: ANNOUNCEMENTS },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
@@ -140,6 +146,8 @@ const TEAM_NAV = [
   { title: "Leave Approvals", url: "/leave/team", icon: CalendarCheck, color: LEAVE },
   { title: "Expense Approvals", url: "/expenses/team", icon: Receipt, color: EXPENSES },
   { title: "Team Tasks", url: "/tasks/team", icon: ListTodo, color: TASKS },
+  { title: "Team Goals", url: "/goals/team", icon: Target, color: GOALS },
+  { title: "Performance Reviews", url: "/reviews/team", icon: Star, color: PERFORMANCE },
   { title: "Offboarding", url: "/offboarding/team", icon: DoorOpen, color: OFFBOARDING },
   { title: "Approvals", url: "/approvals", icon: ListChecks, color: APPROVALS },
 ]
