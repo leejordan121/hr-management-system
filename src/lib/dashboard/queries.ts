@@ -1,5 +1,6 @@
 import { AUDIT_ACTION_LABELS, AUDIT_LOG_TABLE_LABELS } from "@/lib/types/audit-log";
-import { appliesToEmployee, isHolidayUpcoming } from "@/lib/holidays/resolve-holidays";
+import { appliesToEmployee, isHolidayOn, isHolidayUpcoming } from "@/lib/holidays/resolve-holidays";
+import { resolveWorkingDays } from "@/lib/payroll/run-payroll";
 import { createClient } from "@/lib/supabase/server";
 import { EXPIRY_WARNING_DAYS } from "@/lib/types/document";
 import { PAYROLL_ELIGIBLE_STATUSES } from "@/lib/types/payroll";
@@ -193,6 +194,73 @@ export async function getTodayAttendanceStats(companyId: string) {
     workingRemotely: workingRemotely ?? 0,
     lateToday: lateToday ?? 0,
   };
+}
+
+// "Absent" isn't a value the attendance table ever gets populated with
+// automatically (rows are only created reactively -- an employee checks in,
+// or HR manually edits one), so this reconciles the same ingredients
+// Payroll (run-payroll.ts) already reconciles for a date range, just for a
+// single day: employee status, shift working days, holidays, and approved
+// leave. Deliberately not gated on shift start time -- like checkedInToday,
+// this is a plain as-of-now count that reads high early in the day and
+// drops as people check in.
+export async function getAbsentTodayCount(companyId: string) {
+  const supabase = await createClient();
+  const today = new Date().toISOString().slice(0, 10);
+  const todayWeekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+
+  const [
+    { data: employees },
+    { data: shifts },
+    { data: departments },
+    { data: holidays },
+    { data: onLeaveRows },
+    { data: attendanceRows },
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id, shift_id, department_id, branch_id")
+      .eq("company_id", companyId)
+      .in("employee_status", ["active", "probation"]),
+    supabase.from("shifts").select("id, working_days").eq("company_id", companyId),
+    supabase.from("departments").select("id, default_shift_id").eq("company_id", companyId),
+    supabase
+      .from("holidays")
+      .select("date, is_recurring, branch_id, department_id")
+      .eq("company_id", companyId),
+    supabase
+      .from("leave_requests")
+      .select("employee_id")
+      .eq("company_id", companyId)
+      .eq("status", "approved")
+      .lte("start_date", today)
+      .gte("end_date", today),
+    supabase
+      .from("attendance")
+      .select("employee_id, check_in, status")
+      .eq("company_id", companyId)
+      .eq("date", today),
+  ]);
+
+  const shiftWorkingDays = new Map((shifts ?? []).map((s) => [s.id, s.working_days as number[]]));
+  const departmentDefaultShift = new Map((departments ?? []).map((d) => [d.id, d.default_shift_id]));
+  const onLeaveSet = new Set((onLeaveRows ?? []).map((r) => r.employee_id));
+  const attendanceByEmployee = new Map((attendanceRows ?? []).map((a) => [a.employee_id, a]));
+
+  const absentToday = (employees ?? []).filter((employee) => {
+    const workingDays = resolveWorkingDays(employee, shiftWorkingDays, departmentDefaultShift);
+    if (!workingDays.includes(todayWeekday)) return false;
+    if (isHolidayOn(holidays ?? [], today, employee)) return false;
+    if (onLeaveSet.has(employee.id)) return false;
+
+    const attendance = attendanceByEmployee.get(employee.id);
+    if (attendance?.check_in) return false;
+    if (attendance?.status === "work_from_home" || attendance?.status === "business_trip") return false;
+
+    return true;
+  }).length;
+
+  return { absentToday };
 }
 
 export async function getLeaveStats(companyId: string) {

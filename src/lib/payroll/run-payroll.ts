@@ -19,7 +19,7 @@ const DEFAULT_WORKING_DAYS = [1, 2, 3, 4, 5];
 // Employees can be assigned a shift directly, or inherit their department's
 // default shift (same fallback as Module 8/Leave); no shift anywhere means
 // a plain Mon-Fri week.
-function resolveWorkingDays(
+export function resolveWorkingDays(
   employee: { shift_id: string | null; department_id: string | null },
   shiftWorkingDays: Map<string, number[]>,
   departmentDefaultShift: Map<string, string | null>,

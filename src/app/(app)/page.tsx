@@ -36,6 +36,7 @@ import { SiteHeader } from "@/components/site-header";
 import { appliesToEmployee } from "@/lib/holidays/resolve-holidays";
 import { computeProfileCompletion } from "@/lib/profile/completion";
 import {
+  getAbsentTodayCount,
   getCompanyHeadcountStats,
   getExpenseStats,
   getExpiringDocumentStats,
@@ -183,6 +184,7 @@ async function HrAdminDashboard({
     timeTrackingStats,
     approvalStats,
     auditStats,
+    absentStats,
   ] = await Promise.all([
     getCompanyHeadcountStats(companyId),
     getUpcomingEventStats(companyId),
@@ -196,6 +198,7 @@ async function HrAdminDashboard({
     getTimeTrackingStats(companyId),
     getApprovalStats(companyId),
     getRecentAuditActivity(companyId),
+    getAbsentTodayCount(companyId),
   ]);
 
   return (
@@ -262,8 +265,10 @@ async function HrAdminDashboard({
           />
           <StatCard
             label="Employees absent today"
-            comingSoon="Attendance (Module 7 refinement)"
+            value={absentStats.absentToday}
             icon={CalendarX}
+            tone={absentStats.absentToday > 0 ? "warning" : "muted"}
+            href="/attendance/team"
           />
           <StatCard
             label="Employees working remotely"
