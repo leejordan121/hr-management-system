@@ -24,6 +24,7 @@ import {
   Inbox,
   Laptop,
   LayoutDashboard,
+  LifeBuoy,
   ListChecks,
   ListTodo,
   Megaphone,
@@ -99,6 +100,9 @@ const DIRECTORY = PEOPLE
 // Same reasoning -- reused from APPROVALS since its own nav entry lives
 // in TEAM_NAV, never alongside PERSONAL_NAV or EMPLOYEE_REQUESTS_NAV.
 const EMPLOYEE_REQUESTS = APPROVALS
+// Same reasoning -- reused from SHIFTS since its own nav entry lives in
+// COMPANY_NAV, never alongside PERSONAL_NAV or HELPDESK_NAV.
+const HELPDESK = SHIFTS
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -122,6 +126,7 @@ const PERSONAL_NAV = [
   { title: "My Performance Reviews", url: "/reviews", icon: Star, color: PERFORMANCE },
   { title: "My Time Entries", url: "/time-entries", icon: Timer, color: TIME_TRACKING },
   { title: "My Requests", url: "/requests", icon: Inbox, color: EMPLOYEE_REQUESTS },
+  { title: "Helpdesk", url: "/helpdesk", icon: LifeBuoy, color: HELPDESK },
   { title: "My Assets", url: "/assets", icon: Laptop, color: ASSETS },
   { title: "Policies", url: "/policies", icon: ScrollText, color: POLICIES },
   { title: "Company Directory", url: "/directory", icon: Contact, color: DIRECTORY },
@@ -169,6 +174,13 @@ const TIME_TRACKING_NAV = [
 // so it gets its own group.
 const EMPLOYEE_REQUESTS_NAV = [
   { title: "Review Requests", url: "/requests/review", icon: Inbox, color: EMPLOYEE_REQUESTS },
+]
+
+// Same reasoning as PAYROLL_NAV/TIME_TRACKING_NAV -- admin/HR-only with no
+// manager-of-record step, and a review queue rather than a settings list,
+// so it gets its own group.
+const HELPDESK_NAV = [
+  { title: "Review Tickets", url: "/helpdesk/review", icon: LifeBuoy, color: HELPDESK },
 ]
 
 // Same reasoning as PAYROLL_NAV/TIME_TRACKING_NAV -- admin/HR-only with no
@@ -361,6 +373,28 @@ export function AppSidebar({ profile }: { profile: Profile }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {EMPLOYEE_REQUESTS_NAV.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      isActive={pathname.startsWith(item.url)}
+                      tooltip={item.title}
+                      render={<Link href={item.url} />}
+                    >
+                      <item.icon className={item.color} />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {showCompanyNav && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Helpdesk</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {HELPDESK_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
