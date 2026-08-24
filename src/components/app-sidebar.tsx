@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import {
   Activity,
   Banknote,
+  Bell,
   Briefcase,
   Building,
   Building2,
@@ -103,6 +104,9 @@ const EMPLOYEE_REQUESTS = APPROVALS
 // Same reasoning -- reused from SHIFTS since its own nav entry lives in
 // COMPANY_NAV, never alongside PERSONAL_NAV or HELPDESK_NAV.
 const HELPDESK = SHIFTS
+// Same reasoning -- reused from AUDIT_LOGS since its own nav entry lives
+// in COMPANY_NAV, never alongside PERSONAL_NAV.
+const NOTIFICATIONS = AUDIT_LOGS
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -115,6 +119,7 @@ const DASHBOARD_NAV = [
 // otherwise a super admin sees four sidebar links that just bounce them
 // back to the dashboard.
 const PERSONAL_NAV = [
+  { title: "Notifications", url: "/notifications", icon: Bell, color: NOTIFICATIONS },
   { title: "My Profile", url: "/profile", icon: IdCard, color: MY_PROFILE },
   { title: "My Attendance", url: "/attendance", icon: CalendarClock, color: ATTENDANCE },
   { title: "My Leave", url: "/leave", icon: CalendarDays, color: LEAVE },
