@@ -7,7 +7,7 @@ export const approvalChainPresetSchema = z.object({
 export type ApprovalChainPresetInput = z.infer<typeof approvalChainPresetSchema>;
 
 export const approvalDecisionSchema = z.object({
-  subject_type: z.enum(["leave_request", "expense", "offboarding", "time_entry", "profile_change"]),
+  subject_type: z.enum(["leave_request", "expense", "offboarding", "time_entry", "profile_change", "employee_request"]),
   subject_id: z.uuid(),
   decision: z.enum(["approved", "rejected"]),
   notes: z.union([z.literal(""), z.string().trim().max(1000)]).optional(),
