@@ -27,6 +27,7 @@ import {
   Megaphone,
   Network,
   Receipt,
+  ScrollText,
   Star,
   Target,
   Timer,
@@ -87,6 +88,9 @@ const RECRUITMENT = "text-neutral-600 dark:text-neutral-400"
 // from ONBOARDING since Onboarding's own nav entry lives in TEAM_NAV, so
 // this never renders alongside it in the same group (COMPANY_NAV/PERSONAL_NAV).
 const ASSETS = ONBOARDING
+// Same reasoning -- reused from RECRUITMENT since its nav entries live in
+// their own separate group, never alongside COMPANY_NAV/PERSONAL_NAV.
+const POLICIES = RECRUITMENT
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -110,6 +114,7 @@ const PERSONAL_NAV = [
   { title: "My Performance Reviews", url: "/reviews", icon: Star, color: PERFORMANCE },
   { title: "My Time Entries", url: "/time-entries", icon: Timer, color: TIME_TRACKING },
   { title: "My Assets", url: "/assets", icon: Laptop, color: ASSETS },
+  { title: "Policies", url: "/policies", icon: ScrollText, color: POLICIES },
   { title: "Announcements", url: "/company/announcements", icon: Megaphone, color: ANNOUNCEMENTS },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
   { title: "Offboarding", url: "/offboarding", icon: DoorOpen, color: OFFBOARDING },
@@ -126,6 +131,7 @@ const COMPANY_NAV = [
   { title: "Salary Components", url: "/company/salary-components", icon: Coins, color: PAYROLL },
   { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
   { title: "Company Assets", url: "/company/assets", icon: Laptop, color: ASSETS },
+  { title: "Company Policies", url: "/company/policies", icon: ScrollText, color: POLICIES },
   { title: "Approval Chains", url: "/company/approval-chains", icon: Workflow, color: APPROVALS },
   { title: "Audit Logs", url: "/company/audit-logs", icon: Activity, color: AUDIT_LOGS },
 ]
