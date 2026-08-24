@@ -16,6 +16,7 @@ import {
   Clock,
   ClipboardCheck,
   Coins,
+  Contact,
   DoorOpen,
   FileText,
   HandCoins,
@@ -91,6 +92,9 @@ const ASSETS = ONBOARDING
 // Same reasoning -- reused from RECRUITMENT since its nav entries live in
 // their own separate group, never alongside COMPANY_NAV/PERSONAL_NAV.
 const POLICIES = RECRUITMENT
+// Same reasoning -- reused from PEOPLE since EMPLOYEES_NAV (Employee
+// Directory) never renders in the same group as PERSONAL_NAV.
+const DIRECTORY = PEOPLE
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -115,6 +119,7 @@ const PERSONAL_NAV = [
   { title: "My Time Entries", url: "/time-entries", icon: Timer, color: TIME_TRACKING },
   { title: "My Assets", url: "/assets", icon: Laptop, color: ASSETS },
   { title: "Policies", url: "/policies", icon: ScrollText, color: POLICIES },
+  { title: "Company Directory", url: "/directory", icon: Contact, color: DIRECTORY },
   { title: "Announcements", url: "/company/announcements", icon: Megaphone, color: ANNOUNCEMENTS },
   { title: "Holidays", url: "/company/holidays", icon: CalendarOff, color: HOLIDAYS },
   { title: "Offboarding", url: "/offboarding", icon: DoorOpen, color: OFFBOARDING },
