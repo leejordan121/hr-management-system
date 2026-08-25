@@ -50,17 +50,19 @@ export default function SignupPage() {
 
   return (
     <main className="grid flex-1 lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground lg:flex">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-950 via-violet-950 to-fuchsia-950 p-10 text-white lg:flex">
+        <div className="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-indigo-500/25 blur-[100px]" />
+        <div className="pointer-events-none absolute -right-24 bottom-0 size-96 rounded-full bg-fuchsia-500/20 blur-[100px]" />
         <div
-          className="absolute inset-0 opacity-15"
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
+              "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
             backgroundSize: "24px 24px",
           }}
         />
         <div className="relative flex items-center gap-2 text-sm font-medium">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary-foreground/15">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-white/15">
             <Building2 className="size-4" />
           </div>
           HR Solutions
@@ -69,7 +71,7 @@ export default function SignupPage() {
           <h1 className="text-3xl font-semibold text-balance">
             Set up your company&apos;s workspace in under a minute.
           </h1>
-          <p className="max-w-md text-sm text-primary-foreground/80">
+          <p className="max-w-md text-sm text-violet-100/80">
             You&apos;ll be the first admin. Invite your team and fill in the
             rest of your company profile once you&apos;re in.
           </p>
@@ -155,7 +157,11 @@ export default function SignupPage() {
                 </Alert>
               )}
 
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button
+                type="submit"
+                className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/25 hover:from-indigo-500 hover:to-violet-500"
+                disabled={loading}
+              >
                 {loading ? "Creating your workspace..." : "Create workspace"}
               </Button>
             </form>
