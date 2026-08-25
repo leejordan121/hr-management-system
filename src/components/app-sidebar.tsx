@@ -22,6 +22,7 @@ import {
   FileText,
   FolderKanban,
   HandCoins,
+  HeartPulse,
   IdCard,
   Inbox,
   Laptop,
@@ -112,6 +113,15 @@ const NOTIFICATIONS = AUDIT_LOGS
 // COMPANY_NAV only, never alongside the Dashboard/PERSONAL_NAV group where
 // "Projects" renders.
 const PROJECTS = BRANCHES
+// Benefits is the first module to need entries in both the Dashboard/
+// PERSONAL_NAV box AND the COMPANY_NAV box (like Assets/Policies), but by
+// now every hue is already claimed by something else in at least one of
+// those two boxes -- fuchsia (DEPARTMENTS) is the only one still free in
+// PERSONAL_NAV, and teal (ATTENDANCE) is free in COMPANY_NAV, so unlike
+// every other module here this one can't reuse a single color across both
+// of its own entries without a same-box collision.
+const BENEFITS = DEPARTMENTS
+const COMPANY_BENEFITS = ATTENDANCE
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -131,6 +141,7 @@ const PERSONAL_NAV = [
   { title: "My Documents", url: "/documents", icon: FileText, color: DOCUMENTS },
   { title: "My Expenses", url: "/expenses", icon: Receipt, color: EXPENSES },
   { title: "My Payslips", url: "/payslips", icon: Banknote, color: PAYROLL },
+  { title: "My Benefits", url: "/benefits", icon: HeartPulse, color: BENEFITS },
   { title: "My Tasks", url: "/tasks", icon: ListTodo, color: TASKS },
   { title: "My Goals", url: "/goals", icon: Target, color: GOALS },
   { title: "My Performance Reviews", url: "/reviews", icon: Star, color: PERFORMANCE },
@@ -155,6 +166,7 @@ const COMPANY_NAV = [
   { title: "Leave Types", url: "/company/leave-types", icon: CalendarDays, color: LEAVE },
   { title: "Expense Categories", url: "/company/expense-categories", icon: Receipt, color: EXPENSES },
   { title: "Salary Components", url: "/company/salary-components", icon: Coins, color: PAYROLL },
+  { title: "Company Benefits", url: "/company/benefits", icon: HeartPulse, color: COMPANY_BENEFITS },
   { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
   { title: "Company Assets", url: "/company/assets", icon: Laptop, color: ASSETS },
   { title: "Company Policies", url: "/company/policies", icon: ScrollText, color: POLICIES },
