@@ -47,15 +47,19 @@ export default function ContactPage() {
   }
 
   return (
-    <section className="mx-auto max-w-xl px-6 py-16">
-      <div className="text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">Talk to us</h1>
-        <p className="mt-3 text-muted-foreground">
-          Questions about a larger rollout, custom needs, or anything else? Tell us a bit
-          about your team and we&apos;ll get back to you.
-        </p>
-      </div>
+    <>
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-violet-950 to-fuchsia-950">
+        <div className="pointer-events-none absolute -top-24 left-1/2 size-96 -translate-x-1/2 rounded-full bg-violet-500/25 blur-[100px]" />
+        <div className="relative mx-auto max-w-2xl px-6 py-16 text-center">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance text-white">Talk to us</h1>
+          <p className="mx-auto mt-3 max-w-xl text-violet-100/80">
+            Questions about a larger rollout, custom needs, or anything else? Tell us a bit
+            about your team and we&apos;ll get back to you.
+          </p>
+        </div>
+      </section>
 
+      <section className="mx-auto max-w-xl px-6 py-16">
       {submitted ? (
         <Alert className="mt-10">
           <CheckCircle2 />
@@ -131,12 +135,17 @@ export default function ContactPage() {
               </Alert>
             )}
 
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button
+              type="submit"
+              className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/25 hover:from-indigo-500 hover:to-violet-500"
+              disabled={loading}
+            >
               {loading ? "Sending..." : "Send message"}
             </Button>
           </form>
         </Form>
       )}
-    </section>
+      </section>
+    </>
   );
 }

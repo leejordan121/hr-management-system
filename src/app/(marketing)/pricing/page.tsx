@@ -88,12 +88,13 @@ const PLANS: Plan[] = [
 export default function PricingPage() {
   return (
     <>
-      <section className="border-b bg-muted/30">
-        <div className="mx-auto max-w-4xl px-6 py-16 text-center">
-          <h1 className="text-4xl font-semibold tracking-tight text-balance">
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-violet-950 to-fuchsia-950">
+        <div className="pointer-events-none absolute -top-24 right-0 size-96 rounded-full bg-fuchsia-500/25 blur-[100px]" />
+        <div className="relative mx-auto max-w-4xl px-6 py-16 text-center">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance text-white">
             Simple pricing that grows with your team
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-2xl text-violet-100/80">
             Every plan includes a full-featured workspace, isolated to your company.
             Upgrade as you grow -- no long-term contracts.
           </p>
@@ -107,12 +108,12 @@ export default function PricingPage() {
               key={plan.name}
               className={
                 plan.highlighted
-                  ? "flex flex-col rounded-2xl border-2 border-primary bg-card p-6 shadow-md"
+                  ? "relative flex flex-col rounded-2xl border-2 border-transparent bg-card p-6 shadow-xl shadow-violet-500/20 [background:linear-gradient(var(--card),var(--card))_padding-box,linear-gradient(135deg,var(--color-indigo-500),var(--color-violet-500),var(--color-fuchsia-500))_border-box]"
                   : "flex flex-col rounded-2xl border bg-card p-6 shadow-sm"
               }
             >
               {plan.highlighted && (
-                <span className="mb-3 w-fit rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
+                <span className="mb-3 w-fit rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 px-2.5 py-1 text-xs font-medium text-white shadow-sm">
                   Most popular
                 </span>
               )}
@@ -127,14 +128,20 @@ export default function PricingPage() {
               <ul className="mt-6 flex-1 space-y-2.5">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-2 text-sm">
-                    <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600">
+                      <Check className="size-2.5 text-white" strokeWidth={3} />
+                    </span>
                     <span>{feature}</span>
                   </li>
                 ))}
               </ul>
 
               <Button
-                className="mt-6 w-full"
+                className={
+                  plan.highlighted
+                    ? "mt-6 w-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white shadow-md shadow-violet-500/25 hover:from-indigo-500 hover:to-fuchsia-500"
+                    : "mt-6 w-full"
+                }
                 variant={plan.highlighted ? "default" : "outline"}
                 nativeButton={false}
                 render={<Link href={plan.cta.href} />}

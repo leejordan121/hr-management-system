@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { accentAt } from "@/components/marketing/palette";
+
 
 export const metadata: Metadata = {
   title: "Features — HR Solutions",
@@ -89,12 +91,13 @@ const CATEGORIES: Category[] = [
 export default function FeaturesPage() {
   return (
     <>
-      <section className="border-b bg-muted/30">
-        <div className="mx-auto max-w-4xl px-6 py-16 text-center">
-          <h1 className="text-4xl font-semibold tracking-tight text-balance">
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-violet-950 to-fuchsia-950">
+        <div className="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-violet-500/25 blur-[100px]" />
+        <div className="relative mx-auto max-w-4xl px-6 py-16 text-center">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance text-white">
             Everything HR Solutions can do
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-2xl text-violet-100/80">
             One platform, isolated per company, with a role for everyone from the
             company admin down to the newest hire.
           </p>
@@ -102,26 +105,40 @@ export default function FeaturesPage() {
       </section>
 
       <div className="mx-auto max-w-6xl space-y-16 px-6 py-16">
-        {CATEGORIES.map((category) => (
-          <section key={category.title}>
-            <h2 className="text-xl font-semibold tracking-tight">{category.title}</h2>
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {category.features.map((feature) => (
-                <div key={feature.title} className="rounded-xl border bg-card p-4 shadow-sm">
-                  <h3 className="text-sm font-medium text-foreground">{feature.title}</h3>
-                  <p className="mt-1.5 text-sm text-muted-foreground">{feature.description}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
+        {CATEGORIES.map((category, categoryIndex) => {
+          const accent = accentAt(categoryIndex);
+          return (
+            <section key={category.title}>
+              <div className="flex items-center gap-3">
+                <span className={`size-2.5 rounded-full ${accent.gradient}`} />
+                <h2 className="text-xl font-semibold tracking-tight">{category.title}</h2>
+              </div>
+              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {category.features.map((feature) => (
+                  <div
+                    key={feature.title}
+                    className={`rounded-xl border border-t-2 bg-card p-4 shadow-sm transition-shadow hover:shadow-md ${accent.border.replace("border-l-", "border-t-")}`}
+                  >
+                    <h3 className="text-sm font-medium text-foreground">{feature.title}</h3>
+                    <p className="mt-1.5 text-sm text-muted-foreground">{feature.description}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
 
-      <section className="border-t bg-muted/30">
-        <div className="mx-auto max-w-4xl px-6 py-16 text-center">
-          <h2 className="text-2xl font-semibold tracking-tight">See it running with your own data</h2>
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600">
+        <div className="relative mx-auto max-w-4xl px-6 py-16 text-center">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">See it running with your own data</h2>
           <div className="mt-6">
-            <Button size="lg" className="h-11 px-6 text-base" nativeButton={false} render={<Link href="/signup" />}>
+            <Button
+              size="lg"
+              className="h-11 bg-white px-6 text-base text-indigo-950 shadow-lg shadow-black/20 hover:bg-white/90"
+              nativeButton={false}
+              render={<Link href="/signup" />}
+            >
               Get Started free
             </Button>
           </div>

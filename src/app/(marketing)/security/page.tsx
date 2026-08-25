@@ -3,6 +3,7 @@ import { Building2, Fingerprint, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { iconClasses } from "@/components/marketing/palette";
 
 export const metadata: Metadata = {
   title: "Security — HR Solutions",
@@ -39,12 +40,13 @@ const PILLARS = [
 export default function SecurityPage() {
   return (
     <>
-      <section className="border-b bg-muted/30">
-        <div className="mx-auto max-w-4xl px-6 py-16 text-center">
-          <h1 className="text-4xl font-semibold tracking-tight text-balance">
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-violet-950 to-fuchsia-950">
+        <div className="pointer-events-none absolute -top-24 left-1/2 size-96 -translate-x-1/2 rounded-full bg-indigo-500/25 blur-[100px]" />
+        <div className="relative mx-auto max-w-4xl px-6 py-16 text-center">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance text-white">
             Built around data isolation, not bolted on after
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-2xl text-violet-100/80">
             HR data is sensitive by nature. Here&apos;s exactly how we protect it --
             no vague promises, just how the system actually works.
           </p>
@@ -53,9 +55,9 @@ export default function SecurityPage() {
 
       <div className="mx-auto max-w-4xl px-6 py-16">
         <div className="space-y-10">
-          {PILLARS.map((pillar) => (
+          {PILLARS.map((pillar, index) => (
             <div key={pillar.title} className="flex gap-5">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className={`flex size-11 shrink-0 items-center justify-center rounded-xl shadow-sm ${iconClasses(index)}`}>
                 <pillar.icon className="size-5" />
               </div>
               <div>
@@ -67,12 +69,17 @@ export default function SecurityPage() {
         </div>
       </div>
 
-      <section className="border-t bg-muted/30">
-        <div className="mx-auto max-w-4xl px-6 py-16 text-center">
-          <h2 className="text-2xl font-semibold tracking-tight">Have specific security questions?</h2>
-          <p className="mt-3 text-muted-foreground">We&apos;re happy to walk through the details.</p>
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600">
+        <div className="relative mx-auto max-w-4xl px-6 py-16 text-center">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">Have specific security questions?</h2>
+          <p className="mt-3 text-violet-100/90">We&apos;re happy to walk through the details.</p>
           <div className="mt-6">
-            <Button size="lg" className="h-11 px-6 text-base" nativeButton={false} render={<Link href="/contact" />}>
+            <Button
+              size="lg"
+              className="h-11 bg-white px-6 text-base text-indigo-950 shadow-lg shadow-black/20 hover:bg-white/90"
+              nativeButton={false}
+              render={<Link href="/contact" />}
+            >
               Talk to us
             </Button>
           </div>

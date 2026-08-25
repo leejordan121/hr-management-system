@@ -24,7 +24,7 @@ export function MarketingNav() {
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link href="/marketing" className="flex items-center gap-2 font-semibold">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-sm shadow-violet-500/30">
             <Building2 className="size-4" />
           </div>
           HR Solutions
@@ -51,7 +51,11 @@ export function MarketingNav() {
           <Button variant="ghost" nativeButton={false} render={<Link href="/login" />}>
             Sign in
           </Button>
-          <Button nativeButton={false} render={<Link href="/signup" />}>
+          <Button
+            nativeButton={false}
+            render={<Link href="/signup" />}
+            className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/25 hover:from-indigo-500 hover:to-violet-500"
+          >
             Get Started
           </Button>
         </div>
@@ -84,7 +88,11 @@ export function MarketingNav() {
               <Button variant="outline" className="flex-1" nativeButton={false} render={<Link href="/login" />}>
                 Sign in
               </Button>
-              <Button className="flex-1" nativeButton={false} render={<Link href="/signup" />}>
+              <Button
+                className="flex-1 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/25"
+                nativeButton={false}
+                render={<Link href="/signup" />}
+              >
                 Get Started
               </Button>
             </div>

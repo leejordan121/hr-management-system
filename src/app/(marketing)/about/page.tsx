@@ -11,9 +11,10 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <section className="border-b bg-muted/30">
-        <div className="mx-auto max-w-3xl px-6 py-16 text-center">
-          <h1 className="text-4xl font-semibold tracking-tight text-balance">
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-violet-950 to-fuchsia-950">
+        <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-fuchsia-500/25 blur-[100px]" />
+        <div className="relative mx-auto max-w-3xl px-6 py-16 text-center">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance text-white">
             HR software shouldn&apos;t make you choose between simple and complete
           </h1>
         </div>
@@ -46,11 +47,16 @@ export default function AboutPage() {
         </p>
       </div>
 
-      <section className="border-t bg-muted/30">
-        <div className="mx-auto max-w-4xl px-6 py-16 text-center">
-          <h2 className="text-2xl font-semibold tracking-tight">See it for yourself</h2>
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600">
+        <div className="relative mx-auto max-w-4xl px-6 py-16 text-center">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">See it for yourself</h2>
           <div className="mt-6">
-            <Button size="lg" className="h-11 px-6 text-base" nativeButton={false} render={<Link href="/signup" />}>
+            <Button
+              size="lg"
+              className="h-11 bg-white px-6 text-base text-indigo-950 shadow-lg shadow-black/20 hover:bg-white/90"
+              nativeButton={false}
+              render={<Link href="/signup" />}
+            >
               Get Started free
             </Button>
           </div>
