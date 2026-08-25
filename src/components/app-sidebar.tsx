@@ -335,6 +335,7 @@ const TEAM_NAV = [
 const SUPER_ADMIN_NAV = [
   { title: "Companies", url: "/super-admin/companies", icon: Building2, color: BRAND },
   { title: "Users", url: "/super-admin/users", icon: Users, color: PEOPLE },
+  { title: "Inquiries", url: "/super-admin/inquiries", icon: Inbox, color: HELPDESK },
 ]
 
 export function AppSidebar({ profile }: { profile: Profile }) {

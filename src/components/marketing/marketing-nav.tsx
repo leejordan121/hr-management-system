@@ -11,6 +11,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const NAV_LINKS = [
   { title: "Features", href: "/features" },
   { title: "Pricing", href: "/pricing" },
+  { title: "Security", href: "/security" },
+  { title: "About", href: "/about" },
+  { title: "Contact", href: "/contact" },
 ];
 
 export function MarketingNav() {
