@@ -40,6 +40,7 @@ import {
   Receipt,
   ScrollText,
   Share2,
+  ShieldCheck,
   Star,
   Target,
   Timer,
@@ -175,6 +176,11 @@ const COMPANY_DOCUMENT_LIBRARY = CALENDAR
 // itself, so color choice is free -- reusing AUDIT_LOGS (stone) since
 // Reports and Audit Logs are the same category of oversight tool.
 const REPORTS = AUDIT_LOGS
+// COMPANY_NAV still has room -- slate (OFFBOARDING) isn't used there yet
+// (Offboarding's own entries live in PERSONAL_NAV/TEAM_NAV), so this is a
+// genuine same-box-safe reuse for Roles & Permissions, a governance/
+// oversight page in the same spirit as Audit Logs.
+const ROLES_PERMISSIONS = OFFBOARDING
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -232,6 +238,7 @@ const COMPANY_NAV = [
   { title: "Company Assets", url: "/company/assets", icon: Laptop, color: ASSETS },
   { title: "Company Policies", url: "/company/policies", icon: ScrollText, color: POLICIES },
   { title: "Approval Chains", url: "/company/approval-chains", icon: Workflow, color: APPROVALS },
+  { title: "Roles & Permissions", url: "/company/roles-permissions", icon: ShieldCheck, color: ROLES_PERMISSIONS },
   { title: "Audit Logs", url: "/company/audit-logs", icon: Activity, color: AUDIT_LOGS },
 ]
 
