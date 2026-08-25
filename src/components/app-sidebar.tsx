@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import {
   Activity,
   Banknote,
+  BarChart3,
   Bell,
   BookOpen,
   Boxes,
@@ -167,6 +168,13 @@ const DOCUMENT_LIBRARY = POLICIES
 // only other appearance is PERSONAL_NAV), so this is a genuine
 // same-box-safe reuse.
 const COMPANY_DOCUMENT_LIBRARY = CALENDAR
+// Reports & Analytics gets its own single-item box (like PAYROLL_NAV/
+// TIME_TRACKING_NAV) rather than folding into COMPANY_NAV, since it's a
+// read-only analytics tool over data from every other module, not a
+// settings list. A single-item box can't collide with anything else in
+// itself, so color choice is free -- reusing AUDIT_LOGS (stone) since
+// Reports and Audit Logs are the same category of oversight tool.
+const REPORTS = AUDIT_LOGS
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -279,6 +287,13 @@ const RECRUITMENT_NAV = [
 
 const EMPLOYEES_NAV = [
   { title: "Employee Directory", url: "/employees", icon: UserRound, color: PEOPLE },
+]
+
+// Admin/HR-only read-only analytics over data from every other module --
+// its own group rather than TEAM_NAV (not a supervisory tool) or
+// COMPANY_NAV (not a settings list).
+const REPORTS_NAV = [
+  { title: "Reports & Analytics", url: "/reports", icon: BarChart3, color: REPORTS },
 ]
 
 // Shown to company_admin/hr (whole company) and manager (their own reports
@@ -525,6 +540,28 @@ export function AppSidebar({ profile }: { profile: Profile }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {RECRUITMENT_NAV.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      isActive={pathname.startsWith(item.url)}
+                      tooltip={item.title}
+                      render={<Link href={item.url} />}
+                    >
+                      <item.icon className={item.color} />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {showCompanyNav && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Reports</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {REPORTS_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
