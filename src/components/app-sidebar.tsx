@@ -6,6 +6,7 @@ import {
   Activity,
   Banknote,
   Bell,
+  BookOpen,
   Briefcase,
   Building,
   Building2,
@@ -143,6 +144,14 @@ const SKILLS_CERTIFICATIONS = PERFORMANCE
 // DIRECTORY reuse, none of them COMPANY_NAV), so this is a genuine
 // same-box-safe reuse rather than a forced repeat.
 const COMPANY_SKILLS_CERTIFICATIONS = PEOPLE
+// Same palette-exhaustion situation again for PERSONAL_NAV. Reusing GOALS
+// here since Training and Goals are both employee-development records --
+// a closer semantic pairing than repeating PERFORMANCE a second time.
+const TRAINING = GOALS
+// COMPANY_NAV still has room -- amber (TASKS) isn't used there yet (its
+// other appearances are PERSONAL_NAV/TEAM_NAV), so this is a genuine
+// same-box-safe reuse.
+const COMPANY_TRAINING = TASKS
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -165,6 +174,7 @@ const PERSONAL_NAV = [
   { title: "My Benefits", url: "/benefits", icon: HeartPulse, color: BENEFITS },
   { title: "My Referrals", url: "/referrals", icon: Share2, color: REFERRALS },
   { title: "Skills & Certifications", url: "/skills-certifications", icon: GraduationCap, color: SKILLS_CERTIFICATIONS },
+  { title: "My Training", url: "/training", icon: BookOpen, color: TRAINING },
   { title: "My Tasks", url: "/tasks", icon: ListTodo, color: TASKS },
   { title: "My Goals", url: "/goals", icon: Target, color: GOALS },
   { title: "My Performance Reviews", url: "/reviews", icon: Star, color: PERFORMANCE },
@@ -191,6 +201,7 @@ const COMPANY_NAV = [
   { title: "Salary Components", url: "/company/salary-components", icon: Coins, color: PAYROLL },
   { title: "Company Benefits", url: "/company/benefits", icon: HeartPulse, color: COMPANY_BENEFITS },
   { title: "Skills & Certifications", url: "/company/skills-certifications", icon: GraduationCap, color: COMPANY_SKILLS_CERTIFICATIONS },
+  { title: "Employee Training", url: "/company/training", icon: BookOpen, color: COMPANY_TRAINING },
   { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
   { title: "Company Assets", url: "/company/assets", icon: Laptop, color: ASSETS },
   { title: "Company Policies", url: "/company/policies", icon: ScrollText, color: POLICIES },
