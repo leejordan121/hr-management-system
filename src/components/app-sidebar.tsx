@@ -7,6 +7,7 @@ import {
   Banknote,
   Bell,
   BookOpen,
+  Boxes,
   Briefcase,
   Building,
   Building2,
@@ -152,6 +153,11 @@ const TRAINING = GOALS
 // other appearances are PERSONAL_NAV/TEAM_NAV), so this is a genuine
 // same-box-safe reuse.
 const COMPANY_TRAINING = TASKS
+// COMPANY_NAV still has room -- rose (HOLIDAYS) isn't used there yet (its
+// only other appearance is PERSONAL_NAV), so this is a genuine
+// same-box-safe reuse for Company Property (admin/hr-only, no
+// PERSONAL_NAV entry needed since there's no employee-facing use case).
+const COMPANY_PROPERTY = HOLIDAYS
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -202,6 +208,7 @@ const COMPANY_NAV = [
   { title: "Company Benefits", url: "/company/benefits", icon: HeartPulse, color: COMPANY_BENEFITS },
   { title: "Skills & Certifications", url: "/company/skills-certifications", icon: GraduationCap, color: COMPANY_SKILLS_CERTIFICATIONS },
   { title: "Employee Training", url: "/company/training", icon: BookOpen, color: COMPANY_TRAINING },
+  { title: "Company Property", url: "/company/property", icon: Boxes, color: COMPANY_PROPERTY },
   { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
   { title: "Company Assets", url: "/company/assets", icon: Laptop, color: ASSETS },
   { title: "Company Policies", url: "/company/policies", icon: ScrollText, color: POLICIES },
