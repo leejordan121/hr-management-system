@@ -4,7 +4,8 @@ export type ApprovalSubjectType =
   | "offboarding"
   | "time_entry"
   | "profile_change"
-  | "employee_request";
+  | "employee_request"
+  | "benefit_claim";
 export type ApprovalStepType = "manager_of_record" | "admin_hr";
 export type ApprovalDecisionType = "approved" | "rejected";
 
@@ -57,6 +58,7 @@ export const APPROVAL_SUBJECT_TYPE_LABELS: Record<ApprovalSubjectType, string> =
   time_entry: "Time Entries",
   profile_change: "Profile Changes",
   employee_request: "Employee Requests",
+  benefit_claim: "Benefit Claims",
 };
 
 export const APPROVAL_STEP_TYPE_LABELS: Record<ApprovalStepType, string> = {

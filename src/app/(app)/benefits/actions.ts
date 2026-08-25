@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
-import { enrollBenefitSchema } from "@/lib/validations/benefit";
+import { benefitClaimSchema, enrollBenefitSchema } from "@/lib/validations/benefit";
 
 export type ActionResult = { error: string } | { success: true };
 
@@ -98,6 +98,137 @@ export async function terminateOwnEnrollment(enrollmentId: string): Promise<Acti
     .update({ status: "terminated" })
     .eq("id", enrollmentId)
     .eq("employee_id", check.profile.id);
+  if (error) return { error: error.message };
+
+  revalidatePath("/benefits");
+  return { success: true };
+}
+
+export async function saveBenefitClaim(
+  claimId: string | null,
+  input: unknown,
+  submit: boolean,
+): Promise<ActionResult> {
+  const check = await requireSelf();
+  if (!check.ok) return { error: check.error };
+  const { profile } = check;
+
+  const parsed = benefitClaimSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+  const data = parsed.data;
+
+  const supabase = await createClient();
+  const fields = {
+    enrollment_id: data.enrollment_id,
+    amount: data.amount,
+    claim_date: data.claim_date,
+    description: data.description || null,
+    status: submit ? ("submitted" as const) : ("draft" as const),
+  };
+
+  if (claimId) {
+    const { data: existing } = await supabase
+      .from("benefit_claims")
+      .select("id, status")
+      .eq("id", claimId)
+      .eq("employee_id", profile.id)
+      .maybeSingle();
+
+    if (!existing) return { error: "Claim not found." };
+    if (existing.status !== "draft") {
+      return { error: "Only a draft claim can be edited — withdraw it first." };
+    }
+
+    const { error } = await supabase.from("benefit_claims").update(fields).eq("id", claimId);
+    if (error) return { error: error.message };
+  } else {
+    const { error } = await supabase.from("benefit_claims").insert({
+      ...fields,
+      company_id: profile.company_id,
+      employee_id: profile.id,
+    });
+    if (error) return { error: error.message };
+  }
+
+  revalidatePath("/benefits");
+  revalidatePath("/benefits/review");
+  revalidatePath("/approvals");
+  return { success: true };
+}
+
+export async function submitBenefitClaim(claimId: string): Promise<ActionResult> {
+  const check = await requireSelf();
+  if (!check.ok) return { error: check.error };
+  const { profile } = check;
+
+  const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from("benefit_claims")
+    .select("id, status")
+    .eq("id", claimId)
+    .eq("employee_id", profile.id)
+    .maybeSingle();
+
+  if (!existing) return { error: "Claim not found." };
+  if (existing.status !== "draft") return { error: "Only a draft claim can be submitted." };
+
+  const { error } = await supabase
+    .from("benefit_claims")
+    .update({ status: "submitted" })
+    .eq("id", claimId);
+  if (error) return { error: error.message };
+
+  revalidatePath("/benefits");
+  revalidatePath("/benefits/review");
+  revalidatePath("/approvals");
+  return { success: true };
+}
+
+export async function withdrawBenefitClaim(claimId: string): Promise<ActionResult> {
+  const check = await requireSelf();
+  if (!check.ok) return { error: check.error };
+  const { profile } = check;
+
+  const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from("benefit_claims")
+    .select("id, status")
+    .eq("id", claimId)
+    .eq("employee_id", profile.id)
+    .maybeSingle();
+
+  if (!existing) return { error: "Claim not found." };
+  if (existing.status !== "submitted") return { error: "Only a submitted claim can be withdrawn." };
+
+  const { error } = await supabase
+    .from("benefit_claims")
+    .update({ status: "draft" })
+    .eq("id", claimId);
+  if (error) return { error: error.message };
+
+  revalidatePath("/benefits");
+  revalidatePath("/benefits/review");
+  revalidatePath("/approvals");
+  return { success: true };
+}
+
+export async function deleteBenefitClaim(claimId: string): Promise<ActionResult> {
+  const check = await requireSelf();
+  if (!check.ok) return { error: check.error };
+  const { profile } = check;
+
+  const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from("benefit_claims")
+    .select("id, status")
+    .eq("id", claimId)
+    .eq("employee_id", profile.id)
+    .maybeSingle();
+
+  if (!existing) return { error: "Claim not found." };
+  if (existing.status !== "draft") return { error: "Only a draft claim can be deleted." };
+
+  const { error } = await supabase.from("benefit_claims").delete().eq("id", claimId);
   if (error) return { error: error.message };
 
   revalidatePath("/benefits");

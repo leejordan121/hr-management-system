@@ -54,6 +54,7 @@ export default async function ApprovalsPage() {
     time_entry: actionable.filter((r) => r.subject_type === "time_entry").map((r) => r.subject_id),
     profile_change: actionable.filter((r) => r.subject_type === "profile_change").map((r) => r.subject_id),
     employee_request: actionable.filter((r) => r.subject_type === "employee_request").map((r) => r.subject_id),
+    benefit_claim: actionable.filter((r) => r.subject_type === "benefit_claim").map((r) => r.subject_id),
   };
 
   const [
@@ -63,6 +64,7 @@ export default async function ApprovalsPage() {
     { data: timeEntryRows },
     { data: profileChangeRows },
     { data: employeeRequestRows },
+    { data: benefitClaimRows },
   ] = await Promise.all([
       idsByType.leave_request.length
         ? supabase
@@ -111,6 +113,14 @@ export default async function ApprovalsPage() {
               "id, request_type, title, employee:profiles!employee_requests_employee_id_fkey(full_name, email)",
             )
             .in("id", idsByType.employee_request)
+        : Promise.resolve({ data: [] }),
+      idsByType.benefit_claim.length
+        ? supabase
+            .from("benefit_claims")
+            .select(
+              "id, amount, claim_date, description, benefit_enrollments(benefit_plans(name)), employee:profiles!benefit_claims_employee_id_fkey(full_name, email)",
+            )
+            .in("id", idsByType.benefit_claim)
         : Promise.resolve({ data: [] }),
     ]);
 
@@ -208,6 +218,22 @@ export default async function ApprovalsPage() {
       subjectId: row.id,
       employeeName: employeeLabel(row.employee),
       summary: `${EMPLOYEE_REQUEST_TYPE_LABELS[row.request_type]} · ${row.title}`,
+    });
+  }
+  for (const r of benefitClaimRows ?? []) {
+    const row = r as unknown as {
+      id: string;
+      amount: number;
+      claim_date: string;
+      description: string | null;
+      benefit_enrollments: { benefit_plans: { name: string } | null } | null;
+      employee: EmployeeRef;
+    };
+    rows.push({
+      subjectType: "benefit_claim",
+      subjectId: row.id,
+      employeeName: employeeLabel(row.employee),
+      summary: `${row.benefit_enrollments?.benefit_plans?.name ?? "Benefit"} · $${row.amount.toFixed(2)} · ${formatDate(row.claim_date)}`,
     });
   }
 

@@ -206,6 +206,15 @@ const HELPDESK_NAV = [
   { title: "Review Tickets", url: "/helpdesk/review", icon: LifeBuoy, color: HELPDESK },
 ]
 
+// Same reasoning as PAYROLL_NAV/TIME_TRACKING_NAV/HELPDESK_NAV -- admin/HR-
+// only with no manager-of-record step, and a review queue rather than a
+// settings list, so it gets its own group. Safe to reuse COMPANY_BENEFITS
+// here too -- this group never renders alongside COMPANY_NAV, the only
+// other place that color appears.
+const BENEFIT_CLAIMS_NAV = [
+  { title: "Review Benefit Claims", url: "/benefits/review", icon: HeartPulse, color: COMPANY_BENEFITS },
+]
+
 // Same reasoning as PAYROLL_NAV/TIME_TRACKING_NAV -- admin/HR-only with no
 // manager-of-record step, and a transactional pipeline rather than a
 // settings list, so it gets its own group.
@@ -418,6 +427,28 @@ export function AppSidebar({ profile }: { profile: Profile }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {HELPDESK_NAV.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      isActive={pathname.startsWith(item.url)}
+                      tooltip={item.title}
+                      render={<Link href={item.url} />}
+                    >
+                      <item.icon className={item.color} />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {showCompanyNav && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Benefits</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {BENEFIT_CLAIMS_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}

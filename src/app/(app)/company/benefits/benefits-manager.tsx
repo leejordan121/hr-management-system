@@ -98,10 +98,12 @@ export function BenefitsManager({
   plans,
   enrollments,
   employees,
+  usedByEnrollment,
 }: {
   plans: BenefitPlan[];
   enrollments: EnrollmentRow[];
   employees: SelectableEmployee[];
+  usedByEnrollment: Record<string, number>;
 }) {
   return (
     <Tabs defaultValue="plans">
@@ -113,7 +115,12 @@ export function BenefitsManager({
         <PlansTab plans={plans} />
       </TabsContent>
       <TabsContent value="enrollments">
-        <EnrollmentsTab enrollments={enrollments} plans={plans} employees={employees} />
+        <EnrollmentsTab
+          enrollments={enrollments}
+          plans={plans}
+          employees={employees}
+          usedByEnrollment={usedByEnrollment}
+        />
       </TabsContent>
     </Tabs>
   );
@@ -155,6 +162,7 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
               <TableHead>Provider</TableHead>
               <TableHead>Employee cost</TableHead>
               <TableHead>Employer cost</TableHead>
+              <TableHead>Annual limit</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="w-10" />
             </TableRow>
@@ -162,7 +170,7 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
           <TableBody>
             {plans.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7}>
+                <TableCell colSpan={8}>
                   <EmptyState
                     icon={HeartPulse}
                     title="No benefit plans yet"
@@ -183,6 +191,9 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatMoney(plan.employer_cost)}/mo
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {plan.annual_limit !== null ? formatMoney(plan.annual_limit) : "—"}
                   </TableCell>
                   <TableCell>
                     <Badge variant={PLAN_STATUS_BADGE_VARIANT[plan.status]}>
@@ -277,6 +288,7 @@ function PlanFormDialog({
       description: plan?.description ?? "",
       employee_cost: plan?.employee_cost ?? 0,
       employer_cost: plan?.employer_cost ?? 0,
+      annual_limit: plan?.annual_limit ?? "",
       status: plan?.status ?? "active",
     },
   });
@@ -401,6 +413,26 @@ function PlanFormDialog({
             </div>
             <FormField
               control={form.control}
+              name="annual_limit"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Annual limit (optional)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="No limit"
+                      {...field}
+                      value={field.value as number | string}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
               name="status"
               render={({ field }) => (
                 <FormItem>
@@ -440,10 +472,12 @@ function EnrollmentsTab({
   enrollments,
   plans,
   employees,
+  usedByEnrollment,
 }: {
   enrollments: EnrollmentRow[];
   plans: BenefitPlan[];
   employees: SelectableEmployee[];
+  usedByEnrollment: Record<string, number>;
 }) {
   const [planId, setPlanId] = useState("");
   const [employeeId, setEmployeeId] = useState("");
@@ -520,6 +554,7 @@ function EnrollmentsTab({
               <TableHead>Plan</TableHead>
               <TableHead>Coverage</TableHead>
               <TableHead>Enrolled</TableHead>
+              <TableHead>Usage</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="w-24" />
             </TableRow>
@@ -527,7 +562,7 @@ function EnrollmentsTab({
           <TableBody>
             {enrollments.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6}>
+                <TableCell colSpan={7}>
                   <EmptyState
                     icon={HeartPulse}
                     title="No enrollments yet"
@@ -544,6 +579,11 @@ function EnrollmentsTab({
                   <TableCell>{e.plan?.name ?? "—"}</TableCell>
                   <TableCell className="text-muted-foreground capitalize">{e.coverage_level}</TableCell>
                   <TableCell className="text-muted-foreground">{formatDate(e.enrolled_date)}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {e.plan?.annual_limit != null
+                      ? `${formatMoney(usedByEnrollment[e.id] ?? 0)} of ${formatMoney(e.plan.annual_limit)}`
+                      : "—"}
+                  </TableCell>
                   <TableCell>
                     <Badge variant={ENROLLMENT_STATUS_BADGE_VARIANT[e.status]}>
                       {BENEFIT_ENROLLMENT_STATUS_LABELS[e.status]}

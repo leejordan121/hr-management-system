@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
-import type { BenefitEnrollment, BenefitPlan } from "@/lib/types/benefit";
+import type { BenefitClaim, BenefitEnrollment, BenefitPlan } from "@/lib/types/benefit";
 
 import { MyBenefitsManager } from "./my-benefits-manager";
 
@@ -14,7 +14,7 @@ export default async function BenefitsPage() {
 
   const supabase = await createClient();
 
-  const [{ data: plans }, { data: enrollments }] = await Promise.all([
+  const [{ data: plans }, { data: enrollments }, { data: claims }] = await Promise.all([
     supabase
       .from("benefit_plans")
       .select("*")
@@ -28,13 +28,34 @@ export default async function BenefitsPage() {
       .eq("employee_id", profile.id)
       .neq("status", "terminated")
       .returns<BenefitEnrollment[]>(),
+    supabase
+      .from("benefit_claims")
+      .select("*")
+      .eq("employee_id", profile.id)
+      .order("claim_date", { ascending: false })
+      .returns<BenefitClaim[]>(),
   ]);
+
+  // Approved usage counts toward the running total shown against each
+  // plan's annual_limit; draft/submitted/rejected claims don't yet (or
+  // never will).
+  const usedByEnrollment = new Map<string, number>();
+  for (const c of claims ?? []) {
+    if (c.status === "approved") {
+      usedByEnrollment.set(c.enrollment_id, (usedByEnrollment.get(c.enrollment_id) ?? 0) + Number(c.amount));
+    }
+  }
 
   return (
     <>
       <SiteHeader title="My Benefits" />
       <div className="flex-1 p-6">
-        <MyBenefitsManager plans={plans ?? []} enrollments={enrollments ?? []} />
+        <MyBenefitsManager
+          plans={plans ?? []}
+          enrollments={enrollments ?? []}
+          claims={claims ?? []}
+          usedByEnrollment={Object.fromEntries(usedByEnrollment)}
+        />
       </div>
     </>
   );

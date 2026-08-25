@@ -15,6 +15,7 @@ function toPlanFields(data: {
   description?: string;
   employee_cost?: number | string;
   employer_cost?: number | string;
+  annual_limit?: number | string;
   status: string;
 }) {
   return {
@@ -24,6 +25,7 @@ function toPlanFields(data: {
     description: data.description || null,
     employee_cost: data.employee_cost === "" || data.employee_cost === undefined ? 0 : Number(data.employee_cost),
     employer_cost: data.employer_cost === "" || data.employer_cost === undefined ? 0 : Number(data.employer_cost),
+    annual_limit: data.annual_limit === "" || data.annual_limit === undefined ? null : Number(data.annual_limit),
     status: data.status,
   };
 }
