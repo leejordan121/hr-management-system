@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { InteractivePreview } from "@/components/marketing/interactive-preview";
 import { accentAt, iconClasses } from "@/components/marketing/palette";
 
 const HIGHLIGHTS = [
@@ -159,27 +160,42 @@ export default function MarketingHomePage() {
 
       <section className="mx-auto max-w-6xl px-6 py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight">Everything your HR team needs</h2>
+          <h2 className="text-3xl font-semibold tracking-tight">See it for yourself</h2>
           <p className="mt-3 text-muted-foreground">
-            A handful of the tools inside -- see the full list on the Features page.
+            This is a live preview with sample data -- your real workspace works exactly like
+            this, for your own team.
           </p>
         </div>
+        <div className="mt-10">
+          <InteractivePreview />
+        </div>
+      </section>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {HIGHLIGHTS.map((item, index) => {
-            return (
-              <div
-                key={item.title}
-                className="group rounded-xl border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                <div className={`flex size-10 items-center justify-center rounded-lg shadow-sm ${iconClasses(index)}`}>
-                  <item.icon className="size-5" />
+      <section className="border-t">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-semibold tracking-tight">Everything your HR team needs</h2>
+            <p className="mt-3 text-muted-foreground">
+              A handful of the tools inside -- see the full list on the Features page.
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {HIGHLIGHTS.map((item, index) => {
+              return (
+                <div
+                  key={item.title}
+                  className="group rounded-xl border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                >
+                  <div className={`flex size-10 items-center justify-center rounded-lg shadow-sm ${iconClasses(index)}`}>
+                    <item.icon className="size-5" />
+                  </div>
+                  <h3 className="mt-4 text-sm font-medium text-foreground">{item.title}</h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground">{item.description}</p>
                 </div>
-                <h3 className="mt-4 text-sm font-medium text-foreground">{item.title}</h3>
-                <p className="mt-1.5 text-sm text-muted-foreground">{item.description}</p>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
