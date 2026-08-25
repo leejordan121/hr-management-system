@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { createClient } from "@/lib/supabase/client";
-import type { Notification } from "@/lib/types/notification";
+import type { Notification, NotificationType } from "@/lib/types/notification";
 
 const POLL_INTERVAL_MS = 30_000;
 
@@ -42,19 +42,31 @@ export function NotificationBell() {
       } = await supabase.auth.getUser();
       if (!user || cancelled) return;
 
-      const [{ data }, { count }] = await Promise.all([
-        supabase
-          .from("notifications")
-          .select("*")
-          .eq("recipient_id", user.id)
-          .order("created_at", { ascending: false })
-          .limit(10),
-        supabase
-          .from("notifications")
-          .select("id", { count: "exact", head: true })
-          .eq("recipient_id", user.id)
-          .eq("is_read", false),
-      ]);
+      const { data: preferences } = await supabase
+        .from("notification_preferences")
+        .select("muted_types")
+        .eq("employee_id", user.id)
+        .maybeSingle<{ muted_types: NotificationType[] }>();
+      const mutedTypes = preferences?.muted_types ?? [];
+
+      let listQuery = supabase
+        .from("notifications")
+        .select("*")
+        .eq("recipient_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      let countQuery = supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("recipient_id", user.id)
+        .eq("is_read", false);
+      if (mutedTypes.length > 0) {
+        const exclusion = `(${mutedTypes.join(",")})`;
+        listQuery = listQuery.not("type", "in", exclusion);
+        countQuery = countQuery.not("type", "in", exclusion);
+      }
+
+      const [{ data }, { count }] = await Promise.all([listQuery, countQuery]);
 
       if (cancelled) return;
       setNotifications((data as Notification[]) ?? []);

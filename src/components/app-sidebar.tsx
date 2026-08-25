@@ -39,6 +39,7 @@ import {
   Network,
   Receipt,
   ScrollText,
+  Settings,
   Share2,
   ShieldCheck,
   Star,
@@ -181,6 +182,11 @@ const REPORTS = AUDIT_LOGS
 // genuine same-box-safe reuse for Roles & Permissions, a governance/
 // oversight page in the same spirit as Audit Logs.
 const ROLES_PERMISSIONS = OFFBOARDING
+// Settings gets its own single-item box, same reasoning as REPORTS_NAV --
+// a single-item box can't collide with anything in itself, so reusing
+// AUDIT_LOGS (stone) again here is fine; Settings, Reports, and Audit Logs
+// are all the same category of admin meta-tool.
+const SETTINGS = AUDIT_LOGS
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -301,6 +307,14 @@ const EMPLOYEES_NAV = [
 // COMPANY_NAV (not a settings list).
 const REPORTS_NAV = [
   { title: "Reports & Analytics", url: "/reports", icon: BarChart3, color: REPORTS },
+]
+
+// The unified Settings hub (Module 45) -- a landing page that links out to
+// every other settings surface (Company, HR, Payroll, Notifications,
+// Security & Access), including several that also have their own COMPANY_NAV
+// entry. That duplication is deliberate, matching the spec's own nav tree.
+const SETTINGS_NAV = [
+  { title: "Settings", url: "/company/settings", icon: Settings, color: SETTINGS },
 ]
 
 // Shown to company_admin/hr (whole company) and manager (their own reports
@@ -572,6 +586,27 @@ export function AppSidebar({ profile }: { profile: Profile }) {
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
+                      tooltip={item.title}
+                      render={<Link href={item.url} />}
+                    >
+                      <item.icon className={item.color} />
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {showCompanyNav && (
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {SETTINGS_NAV.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      isActive={pathname === item.url}
                       tooltip={item.title}
                       render={<Link href={item.url} />}
                     >

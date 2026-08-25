@@ -1,15 +1,32 @@
 "use client";
 
-import { Bell, Check } from "lucide-react";
+import { Bell, Check, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { EmptyState } from "@/components/empty-state";
-import { NOTIFICATION_TYPE_LABELS, type Notification } from "@/lib/types/notification";
+import { NOTIFICATION_TYPE_LABELS, type Notification, type NotificationType } from "@/lib/types/notification";
 
-import { markAllNotificationsRead, markNotificationRead } from "./actions";
+import { markAllNotificationsRead, markNotificationRead, updateMutedNotificationTypes } from "./actions";
+
+const PREFERENCE_GROUPS: { label: string; types: NotificationType[] }[] = [
+  { label: "Approval decisions", types: ["approval_decision"] },
+  { label: "Policy updates", types: ["policy_published"] },
+  { label: "Asset assignments", types: ["asset_assigned"] },
+  { label: "Helpdesk activity", types: ["ticket_message", "ticket_status_changed"] },
+  { label: "Announcements", types: ["announcement"] },
+];
 
 function formatDateTime(d: string): string {
   return new Date(d).toLocaleString(undefined, {
@@ -20,12 +37,47 @@ function formatDateTime(d: string): string {
   });
 }
 
-export function NotificationsList({ notifications: initial }: { notifications: Notification[] }) {
+export function NotificationsList({
+  notifications: initial,
+  mutedTypes,
+}: {
+  notifications: Notification[];
+  mutedTypes: NotificationType[];
+}) {
   const [notifications, setNotifications] = useState(initial);
   const [isPending, startTransition] = useTransition();
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [muted, setMuted] = useState<Set<NotificationType>>(new Set(mutedTypes));
   const router = useRouter();
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+  function toggleGroup(types: NotificationType[]) {
+    setMuted((prev) => {
+      const next = new Set(prev);
+      const currentlyShown = !types.every((t) => next.has(t));
+      for (const t of types) {
+        if (currentlyShown) next.add(t);
+        else next.delete(t);
+      }
+      return next;
+    });
+  }
+
+  function handleSavePreferences() {
+    startTransition(async () => {
+      const result = await updateMutedNotificationTypes(Array.from(muted));
+      if ("error" in result) toast.error(result.error);
+      else {
+        toast.success("Preferences saved");
+        setPreferencesOpen(false);
+        // notifications/page.tsx keys this component on mutedTypes, so this
+        // remounts it with the freshly-filtered server list once it lands.
+        router.refresh();
+      }
+    });
+  }
+
 
   function handleClick(notification: Notification) {
     if (!notification.is_read) {
@@ -46,14 +98,66 @@ export function NotificationsList({ notifications: initial }: { notifications: N
 
   return (
     <div className="space-y-4">
-      {unreadCount > 0 && (
-        <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" size="sm" onClick={() => setPreferencesOpen(true)}>
+          <Settings />
+          Preferences
+        </Button>
+        {unreadCount > 0 && (
           <Button variant="outline" size="sm" disabled={isPending} onClick={handleMarkAllRead}>
             <Check />
             Mark all read
           </Button>
-        </div>
-      )}
+        )}
+      </div>
+
+      <Dialog
+        open={preferencesOpen}
+        onOpenChange={(open) => {
+          if (!open) setMuted(new Set(mutedTypes));
+          setPreferencesOpen(open);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Notification preferences</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Choose which kinds of notifications you want to see. Unchecking a category hides it here and from the
+            notification bell -- it won&apos;t affect anyone else.
+          </p>
+          <div className="space-y-3">
+            {PREFERENCE_GROUPS.map((group) => {
+              const checked = !group.types.every((t) => muted.has(t));
+              return (
+                <button
+                  key={group.label}
+                  type="button"
+                  onClick={() => toggleGroup(group.types)}
+                  className="flex w-full items-center gap-2 text-left text-sm"
+                >
+                  <Checkbox checked={checked} className="pointer-events-none" />
+                  {group.label}
+                </button>
+              );
+            })}
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setMuted(new Set(mutedTypes));
+                setPreferencesOpen(false);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleSavePreferences} disabled={isPending}>
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         {notifications.length === 0 ? (
