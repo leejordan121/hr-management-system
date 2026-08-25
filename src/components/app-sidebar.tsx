@@ -21,6 +21,7 @@ import {
   DoorOpen,
   FileText,
   FolderKanban,
+  GraduationCap,
   HandCoins,
   HeartPulse,
   IdCard,
@@ -132,6 +133,16 @@ const COMPANY_BENEFITS = ATTENDANCE
 // POLICIES' reuse, so this is a second-order reuse rather than a fresh
 // unrelated collision.
 const REFERRALS = RECRUITMENT
+// Same palette-exhaustion situation as Referrals -- PERSONAL_NAV has no
+// free hue left. Reusing PERFORMANCE here since Skills & Certifications is
+// a professional-growth record, the same category as Performance Reviews/
+// Goals, so the repeat isn't an arbitrary one.
+const SKILLS_CERTIFICATIONS = PERFORMANCE
+// COMPANY_NAV still has room -- indigo (PEOPLE) isn't used there yet (its
+// other appearances are EMPLOYEES_NAV/SUPER_ADMIN_NAV/PERSONAL_NAV's
+// DIRECTORY reuse, none of them COMPANY_NAV), so this is a genuine
+// same-box-safe reuse rather than a forced repeat.
+const COMPANY_SKILLS_CERTIFICATIONS = PEOPLE
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -153,6 +164,7 @@ const PERSONAL_NAV = [
   { title: "My Payslips", url: "/payslips", icon: Banknote, color: PAYROLL },
   { title: "My Benefits", url: "/benefits", icon: HeartPulse, color: BENEFITS },
   { title: "My Referrals", url: "/referrals", icon: Share2, color: REFERRALS },
+  { title: "Skills & Certifications", url: "/skills-certifications", icon: GraduationCap, color: SKILLS_CERTIFICATIONS },
   { title: "My Tasks", url: "/tasks", icon: ListTodo, color: TASKS },
   { title: "My Goals", url: "/goals", icon: Target, color: GOALS },
   { title: "My Performance Reviews", url: "/reviews", icon: Star, color: PERFORMANCE },
@@ -178,6 +190,7 @@ const COMPANY_NAV = [
   { title: "Expense Categories", url: "/company/expense-categories", icon: Receipt, color: EXPENSES },
   { title: "Salary Components", url: "/company/salary-components", icon: Coins, color: PAYROLL },
   { title: "Company Benefits", url: "/company/benefits", icon: HeartPulse, color: COMPANY_BENEFITS },
+  { title: "Skills & Certifications", url: "/company/skills-certifications", icon: GraduationCap, color: COMPANY_SKILLS_CERTIFICATIONS },
   { title: "Company Documents", url: "/company/documents", icon: FileText, color: DOCUMENTS },
   { title: "Company Assets", url: "/company/assets", icon: Laptop, color: ASSETS },
   { title: "Company Policies", url: "/company/policies", icon: ScrollText, color: POLICIES },
