@@ -9,7 +9,10 @@ import { MyTasksManager } from "./my-tasks-manager";
 
 export type MyTaskRow = Task & {
   assigner: { full_name: string | null; email: string } | null;
+  project: { name: string } | null;
 };
+
+export type SelectableProject = { id: string; name: string };
 
 export default async function TasksPage() {
   const profile = await getCurrentProfile();
@@ -17,19 +20,27 @@ export default async function TasksPage() {
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
 
   const supabase = await createClient();
-  const { data: tasks } = await supabase
-    .from("tasks")
-    .select("*, assigner:profiles!tasks_assigned_by_fkey(full_name, email)")
-    .eq("assignee_id", profile.id)
-    .order("status")
-    .order("due_date", { ascending: true, nullsFirst: false })
-    .returns<MyTaskRow[]>();
+  const [{ data: tasks }, { data: projects }] = await Promise.all([
+    supabase
+      .from("tasks")
+      .select("*, assigner:profiles!tasks_assigned_by_fkey(full_name, email), project:projects(name)")
+      .eq("assignee_id", profile.id)
+      .order("status")
+      .order("due_date", { ascending: true, nullsFirst: false })
+      .returns<MyTaskRow[]>(),
+    supabase
+      .from("projects")
+      .select("id, name")
+      .eq("company_id", profile.company_id)
+      .order("name")
+      .returns<SelectableProject[]>(),
+  ]);
 
   return (
     <>
       <SiteHeader title="My Tasks" />
       <div className="flex-1 p-6">
-        <MyTasksManager tasks={tasks ?? []} selfId={profile.id} />
+        <MyTasksManager tasks={tasks ?? []} selfId={profile.id} projects={projects ?? []} />
       </div>
     </>
   );

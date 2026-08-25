@@ -20,6 +20,7 @@ import {
   Contact,
   DoorOpen,
   FileText,
+  FolderKanban,
   HandCoins,
   IdCard,
   Inbox,
@@ -107,6 +108,10 @@ const HELPDESK = SHIFTS
 // Same reasoning -- reused from AUDIT_LOGS since its own nav entry lives
 // in COMPANY_NAV, never alongside PERSONAL_NAV.
 const NOTIFICATIONS = AUDIT_LOGS
+// Same reasoning -- reused from BRANCHES since its own nav entry lives in
+// COMPANY_NAV only, never alongside the Dashboard/PERSONAL_NAV group where
+// "Projects" renders.
+const PROJECTS = BRANCHES
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -130,6 +135,7 @@ const PERSONAL_NAV = [
   { title: "My Goals", url: "/goals", icon: Target, color: GOALS },
   { title: "My Performance Reviews", url: "/reviews", icon: Star, color: PERFORMANCE },
   { title: "My Time Entries", url: "/time-entries", icon: Timer, color: TIME_TRACKING },
+  { title: "Projects", url: "/projects", icon: FolderKanban, color: PROJECTS },
   { title: "My Requests", url: "/requests", icon: Inbox, color: EMPLOYEE_REQUESTS },
   { title: "Helpdesk", url: "/helpdesk", icon: LifeBuoy, color: HELPDESK },
   { title: "My Assets", url: "/assets", icon: Laptop, color: ASSETS },

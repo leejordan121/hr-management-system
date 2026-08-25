@@ -9,9 +9,12 @@ import { TeamTasksManager } from "./team-tasks-manager";
 
 export type TeamTaskRow = Task & {
   assignee: { full_name: string | null; email: string } | null;
+  project: { name: string } | null;
 };
 
 export type AssignableEmployee = { id: string; full_name: string | null; email: string };
+
+export type SelectableProject = { id: string; name: string };
 
 export default async function TeamTasksPage() {
   const profile = await getCurrentProfile();
@@ -31,10 +34,10 @@ export default async function TeamTasksPage() {
   // RLS narrows this to the caller's own reports' tasks (plus anything they
   // assigned) for a manager, and to the whole company for admin/HR -- same
   // pattern as Team Leave/Expenses.
-  const [{ data: tasks }, { data: assignableEmployees }] = await Promise.all([
+  const [{ data: tasks }, { data: assignableEmployees }, { data: projects }] = await Promise.all([
     supabase
       .from("tasks")
-      .select("*, assignee:profiles!tasks_assignee_id_fkey(full_name, email)")
+      .select("*, assignee:profiles!tasks_assignee_id_fkey(full_name, email), project:projects(name)")
       .eq("company_id", profile.company_id)
       // Tasks you assigned to yourself belong on "My Tasks", not here --
       // this view is about the team, not the manager's own workload.
@@ -55,6 +58,12 @@ export default async function TeamTasksPage() {
           .eq("manager_id", profile.id)
           .order("full_name")
           .returns<AssignableEmployee[]>(),
+    supabase
+      .from("projects")
+      .select("id, name")
+      .eq("company_id", profile.company_id)
+      .order("name")
+      .returns<SelectableProject[]>(),
   ]);
 
   return (
@@ -66,6 +75,7 @@ export default async function TeamTasksPage() {
           assignableEmployees={assignableEmployees ?? []}
           selfId={profile.id}
           canManageAll={isAdminOrHr}
+          projects={projects ?? []}
         />
       </div>
     </>

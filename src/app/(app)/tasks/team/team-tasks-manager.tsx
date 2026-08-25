@@ -56,7 +56,7 @@ import {
 import { assignedTaskSchema, type AssignedTaskInput } from "@/lib/validations/task";
 import type { VariantProps } from "class-variance-authority";
 
-import type { AssignableEmployee, TeamTaskRow } from "./page";
+import type { AssignableEmployee, SelectableProject, TeamTaskRow } from "./page";
 import {
   createAssignedTask,
   deleteAssignedTask,
@@ -92,11 +92,13 @@ export function TeamTasksManager({
   assignableEmployees,
   selfId,
   canManageAll,
+  projects,
 }: {
   tasks: TeamTaskRow[];
   assignableEmployees: AssignableEmployee[];
   selfId: string;
   canManageAll: boolean;
+  projects: SelectableProject[];
 }) {
   const [formOpen, setFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TeamTaskRow | null>(null);
@@ -140,6 +142,7 @@ export function TeamTasksManager({
             <TableRow>
               <TableHead>Assignee</TableHead>
               <TableHead>Title</TableHead>
+              <TableHead>Project</TableHead>
               <TableHead>Priority</TableHead>
               <TableHead>Due date</TableHead>
               <TableHead>Status</TableHead>
@@ -149,7 +152,7 @@ export function TeamTasksManager({
           <TableBody>
             {tasks.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6}>
+                <TableCell colSpan={7}>
                   <EmptyState
                     icon={ListTodo}
                     title="No team tasks yet"
@@ -166,6 +169,7 @@ export function TeamTasksManager({
                       {task.assignee?.full_name ?? task.assignee?.email ?? "—"}
                     </TableCell>
                     <TableCell>{task.title}</TableCell>
+                    <TableCell className="text-muted-foreground">{task.project?.name ?? "—"}</TableCell>
                     <TableCell>
                       <Badge variant={PRIORITY_BADGE_VARIANT[task.priority]}>
                         {TASK_PRIORITY_LABELS[task.priority]}
@@ -228,6 +232,7 @@ export function TeamTasksManager({
         onOpenChange={setFormOpen}
         task={editingTask}
         assignableEmployees={assignableEmployees}
+        projects={projects}
       />
 
       <Dialog open={!!deletingTask} onOpenChange={(open) => !open && setDeletingTask(null)}>
@@ -272,17 +277,20 @@ function TaskFormDialog({
   onOpenChange,
   task,
   assignableEmployees,
+  projects,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   task: TeamTaskRow | null;
   assignableEmployees: AssignableEmployee[];
+  projects: SelectableProject[];
 }) {
   const [isPending, startTransition] = useTransition();
 
   const employeeItems = Object.fromEntries(
     assignableEmployees.map((e) => [e.id, e.full_name ?? e.email]),
   );
+  const projectItems = Object.fromEntries(projects.map((p) => [p.id, p.name]));
 
   const form = useForm({
     resolver: zodResolver(assignedTaskSchema),
@@ -292,6 +300,7 @@ function TaskFormDialog({
       description: task?.description ?? "",
       priority: task?.priority ?? "medium",
       due_date: task?.due_date ?? "",
+      project_id: task?.project_id ?? "",
     },
   });
 
@@ -413,6 +422,34 @@ function TaskFormDialog({
                 )}
               />
             </div>
+            <FormField
+              control={form.control}
+              name="project_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Project (optional)</FormLabel>
+                  <Select
+                    items={projectItems}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="No project" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {projects.map((project) => (
+                        <SelectItem key={project.id} value={project.id}>
+                          {project.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending ? "Saving..." : task ? "Save changes" : "Create task"}

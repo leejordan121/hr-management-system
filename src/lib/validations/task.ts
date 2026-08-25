@@ -7,6 +7,7 @@ export const taskSchema = z.object({
   description: z.union([z.literal(""), z.string().trim().max(2000)]).optional(),
   priority: z.enum(["low", "medium", "high"]),
   due_date: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date")]).optional(),
+  project_id: z.union([z.literal(""), z.uuid()]).optional(),
 });
 
 export type TaskInput = z.infer<typeof taskSchema>;

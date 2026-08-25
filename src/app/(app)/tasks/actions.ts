@@ -35,6 +35,7 @@ export async function createOwnTask(input: unknown): Promise<ActionResult> {
     description: data.description || null,
     priority: data.priority,
     due_date: data.due_date || null,
+    project_id: data.project_id || null,
   });
 
   if (error) return { error: error.message };
@@ -62,6 +63,7 @@ export async function updateOwnTask(taskId: string, input: unknown): Promise<Act
       description: data.description || null,
       priority: data.priority,
       due_date: data.due_date || null,
+      project_id: data.project_id || null,
     })
     .eq("id", taskId);
 

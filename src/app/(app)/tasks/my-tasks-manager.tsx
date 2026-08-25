@@ -56,7 +56,7 @@ import {
 import { taskSchema, type TaskInput } from "@/lib/validations/task";
 import type { VariantProps } from "class-variance-authority";
 
-import type { MyTaskRow } from "./page";
+import type { MyTaskRow, SelectableProject } from "./page";
 import { createOwnTask, deleteOwnTask, updateOwnTask, updateTaskStatus } from "./actions";
 
 type BadgeVariant = VariantProps<typeof badgeVariants>["variant"];
@@ -76,7 +76,15 @@ function formatDueDate(dueDate: string | null): string {
   });
 }
 
-export function MyTasksManager({ tasks, selfId }: { tasks: MyTaskRow[]; selfId: string }) {
+export function MyTasksManager({
+  tasks,
+  selfId,
+  projects,
+}: {
+  tasks: MyTaskRow[];
+  selfId: string;
+  projects: SelectableProject[];
+}) {
   const [formOpen, setFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<MyTaskRow | null>(null);
   const [deletingTask, setDeletingTask] = useState<MyTaskRow | null>(null);
@@ -118,6 +126,7 @@ export function MyTasksManager({ tasks, selfId }: { tasks: MyTaskRow[]; selfId: 
           <TableHeader>
             <TableRow>
               <TableHead>Title</TableHead>
+              <TableHead>Project</TableHead>
               <TableHead>Priority</TableHead>
               <TableHead>Due date</TableHead>
               <TableHead>Assigned by</TableHead>
@@ -128,7 +137,7 @@ export function MyTasksManager({ tasks, selfId }: { tasks: MyTaskRow[]; selfId: 
           <TableBody>
             {tasks.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6}>
+                <TableCell colSpan={7}>
                   <EmptyState
                     icon={ListTodo}
                     title="No tasks yet"
@@ -142,6 +151,7 @@ export function MyTasksManager({ tasks, selfId }: { tasks: MyTaskRow[]; selfId: 
                 return (
                   <TableRow key={task.id}>
                     <TableCell className="font-medium">{task.title}</TableCell>
+                    <TableCell className="text-muted-foreground">{task.project?.name ?? "—"}</TableCell>
                     <TableCell>
                       <Badge variant={PRIORITY_BADGE_VARIANT[task.priority]}>
                         {TASK_PRIORITY_LABELS[task.priority]}
@@ -202,6 +212,7 @@ export function MyTasksManager({ tasks, selfId }: { tasks: MyTaskRow[]; selfId: 
         open={formOpen}
         onOpenChange={setFormOpen}
         task={editingTask}
+        projects={projects}
       />
 
       <Dialog open={!!deletingTask} onOpenChange={(open) => !open && setDeletingTask(null)}>
@@ -245,12 +256,16 @@ function TaskFormDialog({
   open,
   onOpenChange,
   task,
+  projects,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   task: MyTaskRow | null;
+  projects: SelectableProject[];
 }) {
   const [isPending, startTransition] = useTransition();
+
+  const projectItems = Object.fromEntries(projects.map((p) => [p.id, p.name]));
 
   const form = useForm({
     resolver: zodResolver(taskSchema),
@@ -259,6 +274,7 @@ function TaskFormDialog({
       description: task?.description ?? "",
       priority: task?.priority ?? "medium",
       due_date: task?.due_date ?? "",
+      project_id: task?.project_id ?? "",
     },
   });
 
@@ -349,6 +365,34 @@ function TaskFormDialog({
                 )}
               />
             </div>
+            <FormField
+              control={form.control}
+              name="project_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Project (optional)</FormLabel>
+                  <Select
+                    items={projectItems}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="No project" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {projects.map((project) => (
+                        <SelectItem key={project.id} value={project.id}>
+                          {project.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending ? "Saving..." : task ? "Save changes" : "Create task"}

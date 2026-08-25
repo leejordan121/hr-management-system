@@ -42,6 +42,7 @@ export async function createAssignedTask(input: unknown): Promise<ActionResult> 
     description: data.description || null,
     priority: data.priority,
     due_date: data.due_date || null,
+    project_id: data.project_id || null,
   });
 
   if (error) return { error: error.message };
@@ -69,6 +70,7 @@ export async function updateAssignedTask(taskId: string, input: unknown): Promis
       description: data.description || null,
       priority: data.priority,
       due_date: data.due_date || null,
+      project_id: data.project_id || null,
     })
     .eq("id", taskId);
 
