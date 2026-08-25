@@ -34,6 +34,7 @@ import {
   Network,
   Receipt,
   ScrollText,
+  Share2,
   Star,
   Target,
   Timer,
@@ -122,6 +123,15 @@ const PROJECTS = BRANCHES
 // of its own entries without a same-box collision.
 const BENEFITS = DEPARTMENTS
 const COMPANY_BENEFITS = ATTENDANCE
+// Every one of the 22 standard Tailwind hues (plus BRAND) is now used
+// somewhere in the Dashboard/PERSONAL_NAV box -- there is no hue left that
+// isn't already there, so "My Referrals" can't avoid a same-box repeat no
+// matter which color it picks. Reusing RECRUITMENT here is the least
+// arbitrary choice: Referrals is a direct front door into Recruitment
+// (Module 18), and RECRUITMENT already sits in that box once via
+// POLICIES' reuse, so this is a second-order reuse rather than a fresh
+// unrelated collision.
+const REFERRALS = RECRUITMENT
 
 const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
@@ -142,6 +152,7 @@ const PERSONAL_NAV = [
   { title: "My Expenses", url: "/expenses", icon: Receipt, color: EXPENSES },
   { title: "My Payslips", url: "/payslips", icon: Banknote, color: PAYROLL },
   { title: "My Benefits", url: "/benefits", icon: HeartPulse, color: BENEFITS },
+  { title: "My Referrals", url: "/referrals", icon: Share2, color: REFERRALS },
   { title: "My Tasks", url: "/tasks", icon: ListTodo, color: TASKS },
   { title: "My Goals", url: "/goals", icon: Target, color: GOALS },
   { title: "My Performance Reviews", url: "/reviews", icon: Star, color: PERFORMANCE },
@@ -221,6 +232,7 @@ const BENEFIT_CLAIMS_NAV = [
 const RECRUITMENT_NAV = [
   { title: "Job Positions", url: "/recruitment/positions", icon: Briefcase, color: RECRUITMENT },
   { title: "Candidates", url: "/recruitment/candidates", icon: Users2, color: RECRUITMENT },
+  { title: "Referrals", url: "/recruitment/referrals", icon: Share2, color: RECRUITMENT },
 ]
 
 const EMPLOYEES_NAV = [
