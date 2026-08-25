@@ -35,6 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { slugify } from "@/lib/slugify";
 import type { Company } from "@/lib/types/company";
 import {
   createCompanySchema,
@@ -42,14 +43,6 @@ import {
 } from "@/lib/validations/company";
 
 import { createCompany, setCompanyActive } from "./actions";
-
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
 
 export function CompaniesManager({ companies }: { companies: Company[] }) {
   const [open, setOpen] = useState(false);

@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, OctagonAlert } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -81,6 +82,12 @@ export default function LoginPage() {
             <h2 className="text-2xl font-semibold">Sign in</h2>
             <p className="text-sm text-muted-foreground">
               Enter your credentials to access your workspace.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              New here?{" "}
+              <Link href="/signup" className="text-primary underline underline-offset-4">
+                Create a workspace
+              </Link>
             </p>
           </div>
 
