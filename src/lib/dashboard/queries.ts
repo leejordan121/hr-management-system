@@ -448,6 +448,44 @@ export async function getGoalStats(companyId: string) {
   return { overdueGoals: overdueGoals ?? 0 };
 }
 
+// Simplified turnover formula (separations / current active headcount, not
+// the more rigorous "average headcount over the period") -- there's no
+// headcount-history table to compute a true average against, and this is
+// the same simplification most small-company HR dashboards use. A
+// completed offboarding (not just a requested one) is what actually counts
+// as a separation, keyed off last_working_day the same way payroll/
+// PAYROLL_ELIGIBLE_STATUSES already treats it as the effective exit date.
+export async function getEmployeeTurnoverStats(companyId: string) {
+  const supabase = await createClient();
+  const oneYearAgo = new Date();
+  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+  const oneYearAgoStr = oneYearAgo.toISOString().slice(0, 10);
+
+  const [{ count: separationsLast12Months }, { count: activeEmployees }] = await Promise.all([
+    supabase
+      .from("offboardings")
+      .select("*", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .eq("status", "completed")
+      .gte("last_working_day", oneYearAgoStr),
+    supabase
+      .from("profiles")
+      .select("*", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .eq("employee_status", "active"),
+  ]);
+
+  const turnoverRate =
+    activeEmployees && activeEmployees > 0
+      ? Math.round(((separationsLast12Months ?? 0) / activeEmployees) * 1000) / 10
+      : 0;
+
+  return {
+    separationsLast12Months: separationsLast12Months ?? 0,
+    turnoverRate,
+  };
+}
+
 export async function getRecentAuditActivity(companyId: string) {
   const supabase = await createClient();
 

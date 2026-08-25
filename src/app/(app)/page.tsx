@@ -20,6 +20,7 @@ import {
   LogIn,
   Megaphone,
   PartyPopper,
+  Percent,
   Receipt,
   Target,
   Timer,
@@ -39,6 +40,7 @@ import { computeProfileCompletion } from "@/lib/profile/completion";
 import {
   getAbsentTodayCount,
   getCompanyHeadcountStats,
+  getEmployeeTurnoverStats,
   getExpenseStats,
   getExpiringDocumentStats,
   getApprovalStats,
@@ -188,6 +190,7 @@ async function HrAdminDashboard({
     auditStats,
     absentStats,
     goalStats,
+    turnoverStats,
   ] = await Promise.all([
     getCompanyHeadcountStats(companyId),
     getUpcomingEventStats(companyId),
@@ -203,6 +206,7 @@ async function HrAdminDashboard({
     getRecentAuditActivity(companyId),
     getAbsentTodayCount(companyId),
     getGoalStats(companyId),
+    getEmployeeTurnoverStats(companyId),
   ]);
 
   return (
@@ -247,6 +251,14 @@ async function HrAdminDashboard({
             }
             icon={TrendingDown}
             tone={offboardingStats.pendingRequests > 0 ? "warning" : "muted"}
+            href="/offboarding/team"
+          />
+          <StatCard
+            label="Employee turnover"
+            value={`${turnoverStats.turnoverRate}%`}
+            description={`${turnoverStats.separationsLast12Months} separation${turnoverStats.separationsLast12Months === 1 ? "" : "s"} in the last 12 months`}
+            icon={Percent}
+            tone={turnoverStats.turnoverRate > 0 ? "primary" : "muted"}
             href="/offboarding/team"
           />
         </DashboardSection>
