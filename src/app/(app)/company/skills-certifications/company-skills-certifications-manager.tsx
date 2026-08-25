@@ -50,6 +50,7 @@ import {
 import {
   CERTIFICATION_STATUS_LABELS,
   getCertificationStatus,
+  PROFICIENCY_LEVEL_LABELS,
   SKILL_CATEGORY_LABELS,
   type CertificationStatus,
   type Skill,
@@ -58,7 +59,7 @@ import {
 import { skillSchema, type SkillInput } from "@/lib/validations/skill";
 import type { VariantProps } from "class-variance-authority";
 
-import type { CertificationRow } from "./page";
+import type { CertificationRow, EmployeeSkillDirectoryRow } from "./page";
 import {
   archiveOrDeleteSkill,
   createSkill,
@@ -87,18 +88,24 @@ function formatDate(d: string | null): string {
 export function CompanySkillsCertificationsManager({
   skills,
   certifications,
+  employeeSkills,
 }: {
   skills: Skill[];
   certifications: CertificationRow[];
+  employeeSkills: EmployeeSkillDirectoryRow[];
 }) {
   return (
     <Tabs defaultValue="skills">
       <TabsList>
         <TabsTrigger value="skills">Skills Catalog</TabsTrigger>
+        <TabsTrigger value="employee-skills">Employee Skills</TabsTrigger>
         <TabsTrigger value="certifications">Certifications</TabsTrigger>
       </TabsList>
       <TabsContent value="skills">
         <SkillsCatalogTab skills={skills} />
+      </TabsContent>
+      <TabsContent value="employee-skills">
+        <EmployeeSkillsDirectoryTab employeeSkills={employeeSkills} />
       </TabsContent>
       <TabsContent value="certifications">
         <CertificationsComplianceTab certifications={certifications} />
@@ -331,6 +338,79 @@ function SkillFormDialog({
         </Form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// Read-only company-wide roster -- lets HR answer "who has React at
+// Advanced?" for promotions/recruitment/project-staffing decisions
+// (the exact use cases the module spec calls out), filtered client-side
+// since the expected row count is well within what a single fetch handles.
+function EmployeeSkillsDirectoryTab({ employeeSkills }: { employeeSkills: EmployeeSkillDirectoryRow[] }) {
+  const [search, setSearch] = useState("");
+
+  const filtered = employeeSkills.filter((es) => {
+    if (!search.trim()) return true;
+    const needle = search.trim().toLowerCase();
+    return (
+      es.skills?.name.toLowerCase().includes(needle) ||
+      (es.employee?.full_name ?? es.employee?.email ?? "").toLowerCase().includes(needle)
+    );
+  });
+
+  return (
+    <div className="space-y-4 pt-4">
+      <Input
+        placeholder="Search by skill or employee name..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="max-w-sm"
+      />
+
+      <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Employee</TableHead>
+              <TableHead>Skill</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Proficiency</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4}>
+                  <EmptyState
+                    icon={GraduationCap}
+                    title={employeeSkills.length === 0 ? "No employee skills yet" : "No matches"}
+                    description={
+                      employeeSkills.length === 0
+                        ? "Skills employees add at Skills & Certifications will show up here."
+                        : "Try a different search."
+                    }
+                  />
+                </TableCell>
+              </TableRow>
+            ) : (
+              filtered.map((es) => (
+                <TableRow key={es.id}>
+                  <TableCell className="font-medium">
+                    {es.employee?.full_name ?? es.employee?.email ?? "—"}
+                  </TableCell>
+                  <TableCell>{es.skills?.name ?? "—"}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {es.skills ? SKILL_CATEGORY_LABELS[es.skills.category as SkillCategory] : "—"}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="secondary">{PROFICIENCY_LEVEL_LABELS[es.proficiency_level]}</Badge>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
   );
 }
 

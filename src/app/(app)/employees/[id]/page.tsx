@@ -10,6 +10,7 @@ import type { Employee } from "@/lib/types/employee";
 import type { LeaveBalance, LeaveRequest, LeaveType } from "@/lib/types/leave";
 import type { EmployeeLoan, LoanInstallment } from "@/lib/types/loan";
 import { pickCurrentStructurePerEmployee } from "@/lib/payroll/run-payroll";
+import type { EmployeeSkill } from "@/lib/types/skill";
 import type { Shift } from "@/lib/types/shift";
 
 import { AppraisalsManager, type AppraisalRow } from "./appraisals-manager";
@@ -20,6 +21,11 @@ import { LeaveBalancesManager } from "./leave-balances-manager";
 import { LoansManager } from "./loans-manager";
 import { OnboardingManager, type OnboardingRow } from "./onboarding-manager";
 import { PromotionsManager, type PromotionRow } from "./promotions-manager";
+import { SkillsManager } from "./skills-manager";
+
+export type EmployeeSkillRow = EmployeeSkill & {
+  skills: { name: string; category: string } | null;
+};
 
 export default async function EmployeeDetailPage({
   params,
@@ -52,6 +58,7 @@ export default async function EmployeeDetailPage({
     { data: salaryStructures },
     { data: onboarding },
     { data: loans },
+    { data: employeeSkills },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -140,6 +147,11 @@ export default async function EmployeeDetailPage({
       .eq("employee_id", id)
       .order("created_at", { ascending: false })
       .returns<EmployeeLoan[]>(),
+    supabase
+      .from("employee_skills")
+      .select("*, skills(name, category)")
+      .eq("employee_id", id)
+      .returns<EmployeeSkillRow[]>(),
   ]);
 
   if (!employee) notFound();
@@ -187,6 +199,7 @@ export default async function EmployeeDetailPage({
               <TabsTrigger value="promotions">Promotions</TabsTrigger>
               <TabsTrigger value="loans">Loans</TabsTrigger>
               <TabsTrigger value="assets">Assets</TabsTrigger>
+              <TabsTrigger value="skills">Skills</TabsTrigger>
               <TabsTrigger value="onboarding">Onboarding</TabsTrigger>
             </TabsList>
             <TabsContent value="profile">
@@ -232,6 +245,9 @@ export default async function EmployeeDetailPage({
             </TabsContent>
             <TabsContent value="assets">
               <AssetsManager assignments={assetAssignments ?? []} />
+            </TabsContent>
+            <TabsContent value="skills">
+              <SkillsManager employeeSkills={employeeSkills ?? []} />
             </TabsContent>
             <TabsContent value="onboarding">
               <OnboardingManager onboarding={onboarding?.[0] ?? null} />
