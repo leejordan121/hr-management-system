@@ -290,7 +290,7 @@ function AnnouncementFormDialog({
           <DialogTitle>{announcement ? "Edit announcement" : "New announcement"}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
             <FormField
               control={form.control}
               name="title"

@@ -405,9 +405,12 @@ export async function getExpiringDocumentStats(companyId: string) {
   today.setHours(0, 0, 0, 0);
   const warningDate = new Date(today);
   warningDate.setDate(warningDate.getDate() + EXPIRY_WARNING_DAYS);
-  const todayStr = today.toISOString().slice(0, 10);
   const warningDateStr = warningDate.toISOString().slice(0, 10);
 
+  // Deliberately no lower bound on expiry_date -- an already-expired
+  // document needs MORE urgent attention than one that's merely upcoming,
+  // so it stays counted here rather than falling out of both this stat
+  // and the "expiring soon" filter once its date has passed.
   const [{ count: documentsExpiringSoon }, { count: contractsExpiringSoon }] =
     await Promise.all([
       supabase
@@ -415,7 +418,6 @@ export async function getExpiringDocumentStats(companyId: string) {
         .select("*", { count: "exact", head: true })
         .eq("company_id", companyId)
         .not("expiry_date", "is", null)
-        .gte("expiry_date", todayStr)
         .lte("expiry_date", warningDateStr),
       supabase
         .from("employee_documents")
@@ -423,7 +425,6 @@ export async function getExpiringDocumentStats(companyId: string) {
         .eq("company_id", companyId)
         .eq("document_type", "employment_contract")
         .not("expiry_date", "is", null)
-        .gte("expiry_date", todayStr)
         .lte("expiry_date", warningDateStr),
     ]);
 

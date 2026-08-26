@@ -108,12 +108,12 @@ export function TeamLeaveManager({ requests }: { requests: TeamLeaveRequestRow[]
                     {request.leave_types?.name ?? "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {new Date(request.start_date).toLocaleDateString(undefined, {
+                    {new Date(`${request.start_date}T00:00:00`).toLocaleDateString(undefined, {
                       month: "short",
                       day: "numeric",
                     })}
                     {" – "}
-                    {new Date(request.end_date).toLocaleDateString(undefined, {
+                    {new Date(`${request.end_date}T00:00:00`).toLocaleDateString(undefined, {
                       month: "short",
                       day: "numeric",
                       year: "numeric",

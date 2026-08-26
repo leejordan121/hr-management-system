@@ -68,6 +68,47 @@ export async function submitLeaveRequest(formData: FormData): Promise<ActionResu
     return { error: "Selected range has no working days." };
   }
 
+  const year = data.start_date.slice(0, 4);
+  const [{ data: overlapping }, { data: balance }, { data: yearRequests }] = await Promise.all([
+    supabase
+      .from("leave_requests")
+      .select("id")
+      .eq("employee_id", profile.id)
+      .in("status", ["pending", "approved"])
+      .lte("start_date", data.end_date)
+      .gte("end_date", data.start_date)
+      .limit(1),
+    supabase
+      .from("leave_balances")
+      .select("allocated_days")
+      .eq("employee_id", profile.id)
+      .eq("leave_type_id", data.leave_type_id)
+      .eq("year", Number(year))
+      .maybeSingle(),
+    supabase
+      .from("leave_requests")
+      .select("status, days_count")
+      .eq("employee_id", profile.id)
+      .eq("leave_type_id", data.leave_type_id)
+      .in("status", ["pending", "approved"])
+      .gte("start_date", `${year}-01-01`)
+      .lte("start_date", `${year}-12-31`),
+  ]);
+
+  if (overlapping && overlapping.length > 0) {
+    return { error: "This overlaps with a leave request you've already submitted." };
+  }
+
+  if (balance) {
+    const alreadyCommitted = (yearRequests ?? []).reduce((sum, r) => sum + r.days_count, 0);
+    const remaining = balance.allocated_days - alreadyCommitted;
+    if (daysCount > remaining) {
+      return {
+        error: `This would exceed your remaining balance (${remaining} day${remaining === 1 ? "" : "s"} left).`,
+      };
+    }
+  }
+
   const file = formData.get("attachment");
   const hasFile = file instanceof File && file.size > 0;
 

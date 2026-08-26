@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +17,7 @@ export async function markNotificationRead(id: string): Promise<ActionResult> {
   if (error) return { error: error.message };
 
   revalidatePath("/notifications");
+  refresh();
   return { success: true };
 }
 
@@ -33,6 +34,7 @@ export async function markAllNotificationsRead(): Promise<ActionResult> {
   if (error) return { error: error.message };
 
   revalidatePath("/notifications");
+  refresh();
   return { success: true };
 }
 
@@ -52,5 +54,6 @@ export async function updateMutedNotificationTypes(mutedTypes: NotificationType[
   if (error) return { error: error.message };
 
   revalidatePath("/notifications");
+  refresh();
   return { success: true };
 }

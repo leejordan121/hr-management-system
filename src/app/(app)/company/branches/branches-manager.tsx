@@ -169,7 +169,8 @@ export function BranchesManager({
           <p className="text-sm text-muted-foreground">
             Delete <strong>{deletingBranch?.name}</strong>? Departments
             linked to this branch keep the department, they just lose the
-            branch link.
+            branch link. Employees assigned directly to this branch will
+            be unassigned, not deleted.
           </p>
           <DialogFooter>
             <Button

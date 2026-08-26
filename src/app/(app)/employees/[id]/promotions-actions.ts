@@ -27,11 +27,15 @@ export async function createPromotion(employeeId: string, input: unknown): Promi
 
   const { data: employee } = await supabase
     .from("profiles")
-    .select("job_title")
+    .select("job_title, joining_date")
     .eq("id", employeeId)
     .eq("company_id", companyId)
     .maybeSingle();
   if (!employee) return { error: "Employee not found." };
+
+  if (employee.joining_date && data.effective_date < employee.joining_date) {
+    return { error: "Effective date can't be before the employee's joining date." };
+  }
 
   const { data: structures } = await supabase
     .from("salary_structures")

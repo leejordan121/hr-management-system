@@ -233,7 +233,7 @@ function LoanFormDialog({
                   <FormItem>
                     <FormLabel>Principal amount</FormLabel>
                     <FormControl>
-                      <Input {...field} type="number" min={0} step="0.01" value={field.value as number} />
+                      <Input {...field} type="number" step="0.01" value={field.value as number} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -246,7 +246,7 @@ function LoanFormDialog({
                   <FormItem>
                     <FormLabel>Installments</FormLabel>
                     <FormControl>
-                      <Input {...field} type="number" min={1} max={60} value={field.value as number} />
+                      <Input {...field} type="number" value={field.value as number} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

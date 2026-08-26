@@ -37,6 +37,20 @@ export async function createLoan(input: unknown): Promise<ActionResult> {
     data.start_date,
   );
 
+  const { data: currentStructure } = await supabase
+    .from("salary_structures")
+    .select("basic_salary")
+    .eq("employee_id", data.employee_id)
+    .lte("effective_from", data.start_date)
+    .order("effective_from", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (currentStructure && installmentAmount > currentStructure.basic_salary) {
+    return {
+      error: "The installment amount exceeds this employee's basic salary -- reduce the loan amount or spread it over more installments.",
+    };
+  }
+
   const actingProfile = await getCurrentProfile();
   const { data: loan, error: loanError } = await supabase
     .from("employee_loans")

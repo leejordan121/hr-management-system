@@ -38,7 +38,7 @@ export function LeaveBalancesManager({
   const usageByType = useMemo(() => {
     const map = new Map<string, { used: number; pending: number }>();
     for (const request of requests) {
-      if (new Date(request.start_date).getFullYear() !== year) continue;
+      if (new Date(`${request.start_date}T00:00:00`).getFullYear() !== year) continue;
       if (request.status !== "approved" && request.status !== "pending") continue;
       const entry = map.get(request.leave_type_id) ?? { used: 0, pending: 0 };
       if (request.status === "approved") entry.used += request.days_count;

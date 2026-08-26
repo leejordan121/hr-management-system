@@ -239,7 +239,8 @@ export function DepartmentsManager({
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
             Delete <strong>{deletingDept?.name}</strong>? Any sub-departments
-            keep their place, they just lose this parent link.
+            keep their place, they just lose this parent link. Employees
+            assigned to this department will be unassigned, not deleted.
           </p>
           <DialogFooter>
             <Button

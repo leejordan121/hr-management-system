@@ -44,7 +44,7 @@ function expiryBadge(expiryDate: string | null) {
   if (!expiryDate) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const expiry = new Date(expiryDate);
+  const expiry = new Date(`${expiryDate}T00:00:00`);
   const diffDays = Math.ceil(
     (expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
   );
@@ -57,14 +57,16 @@ function expiryBadge(expiryDate: string | null) {
   return null;
 }
 
+// Deliberately no lower bound on diffDays -- an already-expired document
+// should still show up under "expiring soon," not disappear from it.
 function isExpiringSoon(expiryDate: string | null) {
   if (!expiryDate) return false;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const diffDays = Math.ceil(
-    (new Date(expiryDate).getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+    (new Date(`${expiryDate}T00:00:00`).getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
   );
-  return diffDays >= 0 && diffDays <= EXPIRY_WARNING_DAYS;
+  return diffDays <= EXPIRY_WARNING_DAYS;
 }
 
 export function CompanyDocumentsManager({

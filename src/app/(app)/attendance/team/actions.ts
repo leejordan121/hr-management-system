@@ -25,6 +25,13 @@ export async function upsertAttendanceEntry(
   }
   const data = parsed.data;
 
+  if (data.check_in && data.check_out && data.check_out <= data.check_in) {
+    return { error: "Check-out must be after check-in." };
+  }
+  if (data.break_start && data.break_end && data.break_end <= data.break_start) {
+    return { error: "Break end must be after break start." };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.from("attendance").upsert(
     {

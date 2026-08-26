@@ -55,11 +55,17 @@ export async function markTrainingComplete(
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from("employee_training")
-    .select("id, certificate_file_path")
+    .select("id, certificate_file_path, training_courses(start_date)")
     .eq("id", trainingId)
     .eq("employee_id", profile.id)
     .maybeSingle();
   if (!existing) return { error: "Enrollment not found." };
+
+  const courseStartDate = (existing.training_courses as unknown as { start_date: string | null } | null)
+    ?.start_date;
+  if (courseStartDate && data.completion_date < courseStartDate) {
+    return { error: "Completion date can't be before the course's start date." };
+  }
 
   let filePath = existing.certificate_file_path;
   if (hasFile && file instanceof File) {

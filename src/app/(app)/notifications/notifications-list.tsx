@@ -48,7 +48,20 @@ export function NotificationsList({
   const [isPending, startTransition] = useTransition();
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [muted, setMuted] = useState<Set<NotificationType>>(new Set(mutedTypes));
+  const [syncedMutedTypes, setSyncedMutedTypes] = useState(mutedTypes);
   const router = useRouter();
+
+  // router.refresh() after saving preferences re-fetches this page's server
+  // data with the newly (un)muted list already applied -- sync it in here,
+  // during render (the React-supported way to reset state when a prop
+  // changes), rather than a useEffect, and rather than relying only on the
+  // page-level `key` remount, which wasn't reliably picking up the reverse
+  // (unmute) direction.
+  if (mutedTypes !== syncedMutedTypes) {
+    setSyncedMutedTypes(mutedTypes);
+    setNotifications(initial);
+    setMuted(new Set(mutedTypes));
+  }
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 

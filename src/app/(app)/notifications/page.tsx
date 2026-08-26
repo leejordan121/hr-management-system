@@ -34,11 +34,7 @@ export default async function NotificationsPage() {
     <>
       <SiteHeader title="Notifications" />
       <div className="flex-1 p-6">
-        <NotificationsList
-          key={mutedTypes.join(",")}
-          notifications={notifications ?? []}
-          mutedTypes={mutedTypes}
-        />
+        <NotificationsList notifications={notifications ?? []} mutedTypes={mutedTypes} />
       </div>
     </>
   );

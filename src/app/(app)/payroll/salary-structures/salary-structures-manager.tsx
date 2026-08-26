@@ -195,7 +195,6 @@ function SalaryStructureFormDialog({
                     <Input
                       {...field}
                       type="number"
-                      min={0}
                       step={0.01}
                       value={field.value as number}
                     />
@@ -231,7 +230,6 @@ function SalaryStructureFormDialog({
                           <Input
                             {...field}
                             type="number"
-                            min={0}
                             step={0.01}
                             value={field.value as number}
                           />

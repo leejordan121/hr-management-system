@@ -43,6 +43,21 @@ export async function createHoliday(
   const data = parsed.data;
 
   const supabase = await createClient();
+
+  let duplicateQuery = supabase
+    .from("holidays")
+    .select("id")
+    .eq("company_id", companyId)
+    .eq("date", data.date);
+  duplicateQuery = data.branch_id
+    ? duplicateQuery.eq("branch_id", data.branch_id)
+    : duplicateQuery.is("branch_id", null);
+  duplicateQuery = data.department_id
+    ? duplicateQuery.eq("department_id", data.department_id)
+    : duplicateQuery.is("department_id", null);
+  const { data: duplicate } = await duplicateQuery.maybeSingle();
+  if (duplicate) return { error: "A holiday already exists for this date and scope." };
+
   const { error } = await supabase.from("holidays").insert({
     company_id: companyId,
     name: data.name,

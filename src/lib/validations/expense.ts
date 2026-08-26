@@ -12,7 +12,10 @@ const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date");
 export const expenseSchema = z.object({
   category_id: z.uuid("Choose a category"),
   amount: z.coerce.number().positive("Enter an amount greater than 0"),
-  expense_date: dateString,
+  expense_date: dateString.refine(
+    (value) => value <= new Date().toISOString().slice(0, 10),
+    "Expense date can't be in the future",
+  ),
   description: z.union([z.literal(""), z.string().trim().max(1000)]).optional(),
 });
 

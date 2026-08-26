@@ -9,6 +9,14 @@ export const trainingCourseSchema = z.object({
   start_date: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date")]).optional(),
   end_date: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date")]).optional(),
   description: z.union([z.literal(""), z.string().trim().max(2000)]).optional(),
+}).superRefine((data, ctx) => {
+  if (data.start_date && data.end_date && data.end_date < data.start_date) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["end_date"],
+      message: "End date can't be before the start date.",
+    });
+  }
 });
 
 export type TrainingCourseInput = z.infer<typeof trainingCourseSchema>;

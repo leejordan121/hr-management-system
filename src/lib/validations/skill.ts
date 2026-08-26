@@ -22,6 +22,14 @@ export const certificationSchema = z.object({
   issue_date: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date")]).optional(),
   expiry_date: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date")]).optional(),
   notes: z.union([z.literal(""), z.string().trim().max(1000)]).optional(),
+}).superRefine((data, ctx) => {
+  if (data.issue_date && data.expiry_date && data.expiry_date < data.issue_date) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["expiry_date"],
+      message: "Expiry date can't be before the issue date.",
+    });
+  }
 });
 
 export type CertificationInput = z.infer<typeof certificationSchema>;

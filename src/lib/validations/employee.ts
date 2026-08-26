@@ -66,6 +66,25 @@ export const employeeProfileSchema = z.object({
   contract_end_date: optionalDate,
   work_location: optionalText(150),
   role: z.enum(ASSIGNABLE_ROLE_VALUES),
+}).superRefine((data, ctx) => {
+  if (data.joining_date && data.probation_end_date && data.probation_end_date < data.joining_date) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["probation_end_date"],
+      message: "Probation end date can't be before the joining date.",
+    });
+  }
+  if (
+    data.contract_start_date &&
+    data.contract_end_date &&
+    data.contract_end_date < data.contract_start_date
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["contract_end_date"],
+      message: "Contract end date can't be before the contract start date.",
+    });
+  }
 });
 
 export type EmployeeProfileInput = z.infer<typeof employeeProfileSchema>;

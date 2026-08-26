@@ -30,6 +30,8 @@ const SUBJECT_TYPE_ORDER: ApprovalSubjectType[] = [
   "offboarding",
   "time_entry",
   "profile_change",
+  "employee_request",
+  "benefit_claim",
 ];
 
 const PRESET_ITEMS: Record<ApprovalChainPreset, string> = {

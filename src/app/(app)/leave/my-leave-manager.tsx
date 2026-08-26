@@ -91,7 +91,7 @@ export function MyLeaveManager({
   const usageByType = useMemo(() => {
     const map = new Map<string, { used: number; pending: number }>();
     for (const request of requests) {
-      if (new Date(request.start_date).getFullYear() !== currentYear) continue;
+      if (new Date(`${request.start_date}T00:00:00`).getFullYear() !== currentYear) continue;
       if (request.status !== "approved" && request.status !== "pending") continue;
       const entry = map.get(request.leave_type_id) ?? { used: 0, pending: 0 };
       if (request.status === "approved") entry.used += request.days_count;
@@ -204,12 +204,12 @@ export function MyLeaveManager({
                       {request.leave_types?.name ?? "—"}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {new Date(request.start_date).toLocaleDateString(undefined, {
+                      {new Date(`${request.start_date}T00:00:00`).toLocaleDateString(undefined, {
                         month: "short",
                         day: "numeric",
                       })}
                       {" – "}
-                      {new Date(request.end_date).toLocaleDateString(undefined, {
+                      {new Date(`${request.end_date}T00:00:00`).toLocaleDateString(undefined, {
                         month: "short",
                         day: "numeric",
                         year: "numeric",

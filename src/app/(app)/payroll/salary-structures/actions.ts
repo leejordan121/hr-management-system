@@ -38,6 +38,22 @@ export async function upsertSalaryStructure(
   // date -- e.g. a near-future date HR is entering ahead of time.
   const asOf = effectiveFrom ?? new Date().toISOString().slice(0, 10);
 
+  // Validate items before writing anything -- otherwise a rejected
+  // percent-of-basic value would leave the basic_salary half of this
+  // save already committed.
+  if (data.items.length > 0) {
+    const componentIds = data.items.map((item) => item.component_id);
+    const { data: components } = await supabase
+      .from("salary_components")
+      .select("id, calculation_type")
+      .in("id", componentIds);
+    const calculationTypeById = new Map((components ?? []).map((c) => [c.id, c.calculation_type]));
+    const overLimit = data.items.find(
+      (item) => calculationTypeById.get(item.component_id) === "percent_of_basic" && item.value > 100,
+    );
+    if (overLimit) return { error: "A percentage-of-basic component can't exceed 100%." };
+  }
+
   const { data: existing } = await supabase
     .from("salary_structures")
     .select("id")
@@ -77,6 +93,7 @@ export async function upsertSalaryStructure(
   // dropping it just because an unrelated field on this structure changed.
   if (data.items.length > 0) {
     const componentIds = data.items.map((item) => item.component_id);
+
     const { error: deleteError } = await supabase
       .from("salary_structure_items")
       .delete()
