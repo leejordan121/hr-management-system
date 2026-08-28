@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, ScrollText } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -45,12 +46,14 @@ export function MyPoliciesManager({
   acknowledgmentsByPolicyId: Record<string, PolicyAcknowledgment[]>;
 }) {
   const [viewingPolicy, setViewingPolicy] = useState<CompanyPolicy | null>(null);
+  const t = useTranslations("modules.policies");
+  const tc = useTranslations("common");
 
   function statusFor(policy: CompanyPolicy): { label: string; variant: BadgeVariant } {
     const ack = latestAcknowledgment(acknowledgmentsByPolicyId[policy.id] ?? []);
-    if (ack && ack.version === policy.version) return { label: "Acknowledged", variant: "success" };
-    if (ack) return { label: "Needs re-acknowledgment", variant: "warning" };
-    return { label: "Needs acknowledgment", variant: "outline" };
+    if (ack && ack.version === policy.version) return { label: t("acknowledged"), variant: "success" };
+    if (ack) return { label: t("needsReAcknowledgment"), variant: "warning" };
+    return { label: t("needsAcknowledgment"), variant: "outline" };
   }
 
   return (
@@ -59,9 +62,9 @@ export function MyPoliciesManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Title</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("title")}</TableHead>
+              <TableHead>{tc("category")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -70,8 +73,8 @@ export function MyPoliciesManager({
                 <TableCell colSpan={3}>
                   <EmptyState
                     icon={ScrollText}
-                    title="No policies published yet"
-                    description="Company policies will show up here once HR publishes them."
+                    title={t("noPoliciesPublished")}
+                    description={t("noPoliciesPublishedDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -115,6 +118,8 @@ function PolicyReadDialog({
 }) {
   const [isPending, startTransition] = useTransition();
   const [isDownloading, setIsDownloading] = useState(false);
+  const t = useTranslations("modules.policies");
+  const tc = useTranslations("common");
 
   const needsAcknowledgment = !acknowledgment || acknowledgment.version < policy.version;
 
@@ -136,7 +141,7 @@ function PolicyReadDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Policy acknowledged");
+      toast.success(t("policyAcknowledged"));
       onOpenChange(false);
     });
   }
@@ -151,22 +156,22 @@ function PolicyReadDialog({
         {policy.attachment_path && (
           <Button type="button" variant="outline" size="sm" disabled={isDownloading} onClick={handleViewAttachment}>
             <Download />
-            View attachment
+            {t("viewAttachment")}
           </Button>
         )}
         {acknowledgment && !needsAcknowledgment && (
           <p className="text-sm text-muted-foreground">
-            You acknowledged this on {formatDateTime(acknowledgment.acknowledged_at)}.
+            {t("acknowledgedOn", { date: formatDateTime(acknowledgment.acknowledged_at) })}
           </p>
         )}
         <DialogFooter>
           {needsAcknowledgment ? (
             <Button disabled={isPending} onClick={handleAcknowledge}>
-              {isPending ? "Saving..." : "I have read and understood this policy"}
+              {isPending ? tc("saving") : t("iHaveReadThis")}
             </Button>
           ) : (
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Close
+              {tc("close")}
             </Button>
           )}
         </DialogFooter>

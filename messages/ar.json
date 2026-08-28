@@ -619,6 +619,26 @@
       "ticketClosedMessage": "هذه التذكرة مغلقة. أعد فتحها لإرسال رسالة أخرى.",
       "writeReply": "اكتب ردًا...",
       "assignedTo": "مُسندة إلى"
+    },
+    "assets": {
+      "asset": "الأصل",
+      "tag": "الرقم التعريفي",
+      "assigned": "تاريخ الإسناد",
+      "returned": "تاريخ الإرجاع",
+      "noAssetsAssigned": "لا توجد أصول مُسندة",
+      "noAssetsAssignedDescription": "ستظهر هنا ممتلكات الشركة المُسندة لهذا الموظف.",
+      "currentlyAssigned": "مُسندة حاليًا"
+    },
+    "policies": {
+      "noPoliciesPublished": "لا توجد سياسات منشورة بعد",
+      "noPoliciesPublishedDescription": "ستظهر هنا سياسات الشركة بمجرد نشرها من قِبل الموارد البشرية.",
+      "acknowledged": "تم الإقرار",
+      "needsReAcknowledgment": "يتطلب إقرارًا جديدًا",
+      "needsAcknowledgment": "يتطلب الإقرار",
+      "viewAttachment": "عرض المرفق",
+      "acknowledgedOn": "لقد أقررت بهذا في {date}.",
+      "iHaveReadThis": "لقد قرأت هذه السياسة وفهمتها",
+      "policyAcknowledged": "تم الإقرار بالسياسة"
     }
   }
 }

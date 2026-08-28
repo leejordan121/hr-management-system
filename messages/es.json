@@ -619,6 +619,26 @@
       "ticketClosedMessage": "Este ticket está cerrado. Reábrelo para enviar otro mensaje.",
       "writeReply": "Escribe una respuesta...",
       "assignedTo": "Asignado a"
+    },
+    "assets": {
+      "asset": "Activo",
+      "tag": "Etiqueta",
+      "assigned": "Asignado",
+      "returned": "Devuelto",
+      "noAssetsAssigned": "No hay activos asignados",
+      "noAssetsAssignedDescription": "Los bienes de la empresa asignados a este empleado aparecerán aquí.",
+      "currentlyAssigned": "Actualmente asignado"
+    },
+    "policies": {
+      "noPoliciesPublished": "Aún no hay políticas publicadas",
+      "noPoliciesPublishedDescription": "Las políticas de la empresa aparecerán aquí una vez que RR. HH. las publique.",
+      "acknowledged": "Reconocida",
+      "needsReAcknowledgment": "Requiere nuevo reconocimiento",
+      "needsAcknowledgment": "Requiere reconocimiento",
+      "viewAttachment": "Ver archivo adjunto",
+      "acknowledgedOn": "Reconociste esto el {date}.",
+      "iHaveReadThis": "He leído y entendido esta política",
+      "policyAcknowledged": "Política reconocida"
     }
   }
 }

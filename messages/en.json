@@ -619,6 +619,26 @@
       "ticketClosedMessage": "This ticket is closed. Reopen it to send another message.",
       "writeReply": "Write a reply...",
       "assignedTo": "Assigned to"
+    },
+    "assets": {
+      "asset": "Asset",
+      "tag": "Tag",
+      "assigned": "Assigned",
+      "returned": "Returned",
+      "noAssetsAssigned": "No assets assigned",
+      "noAssetsAssignedDescription": "Company property assigned to this employee will show up here.",
+      "currentlyAssigned": "Currently assigned"
+    },
+    "policies": {
+      "noPoliciesPublished": "No policies published yet",
+      "noPoliciesPublishedDescription": "Company policies will show up here once HR publishes them.",
+      "acknowledged": "Acknowledged",
+      "needsReAcknowledgment": "Needs re-acknowledgment",
+      "needsAcknowledgment": "Needs acknowledgment",
+      "viewAttachment": "View attachment",
+      "acknowledgedOn": "You acknowledged this on {date}.",
+      "iHaveReadThis": "I have read and understood this policy",
+      "policyAcknowledged": "Policy acknowledged"
     }
   }
 }

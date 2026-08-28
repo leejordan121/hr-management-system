@@ -1,6 +1,7 @@
 "use client";
 
 import { Laptop } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -25,16 +26,19 @@ function formatDate(d: string): string {
 }
 
 export function AssetsManager({ assignments }: { assignments: EmployeeAssetRow[] }) {
+  const t = useTranslations("modules.assets");
+  const tc = useTranslations("common");
+
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Asset</TableHead>
-            <TableHead>Tag</TableHead>
-            <TableHead>Assigned</TableHead>
-            <TableHead>Returned</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>{t("asset")}</TableHead>
+            <TableHead>{t("tag")}</TableHead>
+            <TableHead>{t("assigned")}</TableHead>
+            <TableHead>{t("returned")}</TableHead>
+            <TableHead>{tc("status")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -43,8 +47,8 @@ export function AssetsManager({ assignments }: { assignments: EmployeeAssetRow[]
               <TableCell colSpan={5}>
                 <EmptyState
                   icon={Laptop}
-                  title="No assets assigned"
-                  description="Company property assigned to this employee will show up here."
+                  title={t("noAssetsAssigned")}
+                  description={t("noAssetsAssignedDescription")}
                 />
               </TableCell>
             </TableRow>
@@ -59,7 +63,7 @@ export function AssetsManager({ assignments }: { assignments: EmployeeAssetRow[]
                 </TableCell>
                 <TableCell>
                   <Badge variant={a.returned_date ? "outline" : "warning"}>
-                    {a.returned_date ? "Returned" : "Currently assigned"}
+                    {a.returned_date ? t("returned") : t("currentlyAssigned")}
                   </Badge>
                 </TableCell>
               </TableRow>
