@@ -33,7 +33,8 @@
     "category": "الفئة",
     "amount": "المبلغ",
     "upTo10mb": "حتى 10 ميجابايت",
-    "notesOptional": "ملاحظات (اختياري)"
+    "notesOptional": "ملاحظات (اختياري)",
+    "notes": "ملاحظات"
   },
   "navGroups": {
     "employees": "الموظفون",
@@ -284,6 +285,28 @@
       "draft": "مسودة",
       "finalized": "نهائي",
       "paid": "مدفوع"
+    },
+    "skillCategory": {
+      "technical": "تقنية",
+      "soft": "مهارة شخصية",
+      "language": "لغة",
+      "other": "أخرى"
+    },
+    "proficiencyLevel": {
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "advanced": "متقدم",
+      "expert": "خبير"
+    },
+    "certificationStatus": {
+      "active": "سارية",
+      "expiring_soon": "قريبة الانتهاء",
+      "expired": "منتهية"
+    },
+    "employeeTraining": {
+      "enrolled": "مسجَّل",
+      "completed": "مكتمل",
+      "dropped": "منسحب"
     }
   },
   "modules": {
@@ -389,6 +412,59 @@
       "deductionLabel": "{name} (خصم)",
       "paidWorkingDays": "أيام العمل المدفوعة / الإجمالية",
       "unpaidDays": "({count} غير مدفوعة)"
+    },
+    "skillsCertifications": {
+      "skillsTab": "المهارات",
+      "certificationsTab": "الشهادات",
+      "addSkill": "إضافة مهارة",
+      "skill": "المهارة",
+      "proficiency": "المستوى",
+      "noSkillsAdded": "لم تتم إضافة مهارات بعد",
+      "noSkillsAddedDescription": "أضف مهارة لبدء بناء ملفك الشخصي.",
+      "skillRemoved": "تمت إزالة المهارة",
+      "editSkill": "تعديل المهارة",
+      "chooseSkill": "اختر مهارة",
+      "skillUpdated": "تم تحديث المهارة",
+      "skillAdded": "تمت إضافة المهارة",
+      "newCertification": "شهادة جديدة",
+      "issuingOrganization": "الجهة المانحة",
+      "expiry": "تاريخ الانتهاء",
+      "noCertifications": "لا توجد شهادات بعد",
+      "noCertificationsDescription": "أضف شهادة أو رخصة لتتبع تاريخ تجديدها.",
+      "file": "الملف",
+      "deleteCertificationTitle": "حذف الشهادة",
+      "deleteCertificationConfirm": "هل تريد حذف {name}؟ لا يمكن التراجع عن هذا الإجراء.",
+      "certificationDeleted": "تم حذف الشهادة",
+      "editCertification": "تعديل الشهادة",
+      "credentialIdOptional": "معرّف الشهادة (اختياري)",
+      "issueDateOptional": "تاريخ الإصدار (اختياري)",
+      "expiryDateOptional": "تاريخ الانتهاء (اختياري)",
+      "certificateFileOptional": "ملف الشهادة (اختياري)",
+      "fileAlreadyAttached": "يوجد ملف مرفق بالفعل.",
+      "addCertification": "إضافة شهادة",
+      "certificationUpdated": "تم تحديث الشهادة",
+      "certificationAdded": "تمت إضافة الشهادة"
+    },
+    "training": {
+      "course": "الدورة",
+      "provider": "الجهة المقدمة",
+      "duration": "المدة",
+      "dates": "التواريخ",
+      "noCourses": "لا توجد دورات تدريبية متاحة",
+      "noCoursesDescription": "لم تنشر شركتك أي دورات تدريبية بعد.",
+      "notEnrolled": "غير مسجَّل",
+      "enroll": "التسجيل",
+      "markComplete": "تحديد كمكتمل",
+      "drop": "الانسحاب",
+      "withdraw": "سحب التسجيل",
+      "certificate": "الشهادة",
+      "resume": "استئناف",
+      "enrollmentResumed": "تم استئناف التسجيل",
+      "enrollmentWithdrawn": "تم سحب التسجيل",
+      "completeDialogTitle": "إكمال {name}",
+      "completionDate": "تاريخ الإكمال",
+      "certificateOptional": "الشهادة (اختياري)",
+      "markedComplete": "تم تحديده كمكتمل"
     }
   }
 }

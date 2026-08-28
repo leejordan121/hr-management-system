@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Award, GraduationCap, Pencil, Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -43,10 +44,8 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  CERTIFICATION_STATUS_LABELS,
   getCertificationStatus,
   PROFICIENCY_LEVEL_LABELS,
-  SKILL_CATEGORY_LABELS,
   type Certification,
   type CertificationStatus,
   type Skill,
@@ -95,11 +94,12 @@ export function SkillsCertificationsManager({
   skills: Skill[];
   certifications: Certification[];
 }) {
+  const t = useTranslations("modules.skillsCertifications");
   return (
     <Tabs defaultValue="skills">
       <TabsList>
-        <TabsTrigger value="skills">Skills</TabsTrigger>
-        <TabsTrigger value="certifications">Certifications</TabsTrigger>
+        <TabsTrigger value="skills">{t("skillsTab")}</TabsTrigger>
+        <TabsTrigger value="certifications">{t("certificationsTab")}</TabsTrigger>
       </TabsList>
       <TabsContent value="skills">
         <SkillsTab employeeSkills={employeeSkills} skills={skills} />
@@ -121,6 +121,10 @@ function SkillsTab({
   const [formOpen, setFormOpen] = useState(false);
   const [editingSkill, setEditingSkill] = useState<EmployeeSkillRow | null>(null);
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.skillsCertifications");
+  const tc = useTranslations("common");
+  const tsCat = useTranslations("statusLabels.skillCategory");
+  const tsProf = useTranslations("statusLabels.proficiencyLevel");
 
   const addedSkillIds = new Set(employeeSkills.map((s) => s.skill_id));
   const availableSkills = skills.filter((s) => !addedSkillIds.has(s.id));
@@ -140,7 +144,7 @@ function SkillsTab({
       <div className="flex justify-end">
         <Button onClick={openAdd} disabled={availableSkills.length === 0}>
           <Plus />
-          Add skill
+          {t("addSkill")}
         </Button>
       </div>
 
@@ -148,10 +152,10 @@ function SkillsTab({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Skill</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Proficiency</TableHead>
-              <TableHead>Notes</TableHead>
+              <TableHead>{t("skill")}</TableHead>
+              <TableHead>{tc("category")}</TableHead>
+              <TableHead>{t("proficiency")}</TableHead>
+              <TableHead>{tc("notes")}</TableHead>
               <TableHead className="w-20" />
             </TableRow>
           </TableHeader>
@@ -161,8 +165,8 @@ function SkillsTab({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={GraduationCap}
-                    title="No skills added yet"
-                    description="Add a skill to start building your profile."
+                    title={t("noSkillsAdded")}
+                    description={t("noSkillsAddedDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -171,10 +175,10 @@ function SkillsTab({
                 <TableRow key={es.id}>
                   <TableCell className="font-medium">{es.skills?.name ?? "—"}</TableCell>
                   <TableCell className="text-muted-foreground">
-                    {es.skills ? SKILL_CATEGORY_LABELS[es.skills.category as keyof typeof SKILL_CATEGORY_LABELS] : "—"}
+                    {es.skills ? tsCat(es.skills.category) : "—"}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{PROFICIENCY_LEVEL_LABELS[es.proficiency_level]}</Badge>
+                    <Badge variant="secondary">{tsProf(es.proficiency_level)}</Badge>
                   </TableCell>
                   <TableCell className="max-w-64 truncate text-muted-foreground">
                     {es.notes ?? "—"}
@@ -192,7 +196,7 @@ function SkillsTab({
                           startTransition(async () => {
                             const result = await removeSkill(es.id);
                             if ("error" in result) toast.error(result.error);
-                            else toast.success("Skill removed");
+                            else toast.success(t("skillRemoved"));
                           })
                         }
                       >
@@ -230,6 +234,9 @@ function SkillFormDialog({
   availableSkills: Skill[];
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.skillsCertifications");
+  const tc = useTranslations("common");
+  const tsProf = useTranslations("statusLabels.proficiencyLevel");
 
   const skillItems = Object.fromEntries(availableSkills.map((s) => [s.id, s.name]));
 
@@ -251,7 +258,7 @@ function SkillFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(employeeSkill ? "Skill updated" : "Skill added");
+      toast.success(employeeSkill ? t("skillUpdated") : t("skillAdded"));
       onOpenChange(false);
     });
   }
@@ -260,7 +267,7 @@ function SkillFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{employeeSkill ? "Edit skill" : "Add skill"}</DialogTitle>
+          <DialogTitle>{employeeSkill ? t("editSkill") : t("addSkill")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -269,7 +276,7 @@ function SkillFormDialog({
               name="skill_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Skill</FormLabel>
+                  <FormLabel>{t("skill")}</FormLabel>
                   <Select
                     items={skillItems}
                     value={field.value}
@@ -278,7 +285,7 @@ function SkillFormDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose a skill" />
+                        <SelectValue placeholder={t("chooseSkill")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -298,7 +305,7 @@ function SkillFormDialog({
               name="proficiency_level"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Proficiency</FormLabel>
+                  <FormLabel>{t("proficiency")}</FormLabel>
                   <Select
                     items={PROFICIENCY_LEVEL_LABELS}
                     value={field.value}
@@ -310,10 +317,10 @@ function SkillFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="beginner">Beginner</SelectItem>
-                      <SelectItem value="intermediate">Intermediate</SelectItem>
-                      <SelectItem value="advanced">Advanced</SelectItem>
-                      <SelectItem value="expert">Expert</SelectItem>
+                      <SelectItem value="beginner">{tsProf("beginner")}</SelectItem>
+                      <SelectItem value="intermediate">{tsProf("intermediate")}</SelectItem>
+                      <SelectItem value="advanced">{tsProf("advanced")}</SelectItem>
+                      <SelectItem value="expert">{tsProf("expert")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -325,7 +332,7 @@ function SkillFormDialog({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{tc("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -335,7 +342,7 @@ function SkillFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : employeeSkill ? "Save changes" : "Add skill"}
+                {isPending ? tc("saving") : employeeSkill ? tc("saveChanges") : t("addSkill")}
               </Button>
             </DialogFooter>
           </form>
@@ -351,6 +358,9 @@ function CertificationsTab({ certifications }: { certifications: Certification[]
   const [deletingCert, setDeletingCert] = useState<Certification | null>(null);
   const [newFormNonce, setNewFormNonce] = useState(0);
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.skillsCertifications");
+  const tc = useTranslations("common");
+  const tsCertStatus = useTranslations("statusLabels.certificationStatus");
 
   function openCreate() {
     setEditingCert(null);
@@ -376,7 +386,7 @@ function CertificationsTab({ certifications }: { certifications: Certification[]
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New certification
+          {t("newCertification")}
         </Button>
       </div>
 
@@ -384,10 +394,10 @@ function CertificationsTab({ certifications }: { certifications: Certification[]
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Issuing Organization</TableHead>
-              <TableHead>Expiry</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{t("issuingOrganization")}</TableHead>
+              <TableHead>{t("expiry")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-32" />
             </TableRow>
           </TableHeader>
@@ -397,8 +407,8 @@ function CertificationsTab({ certifications }: { certifications: Certification[]
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={Award}
-                    title="No certifications yet"
-                    description="Add a certification or license to track its renewal date."
+                    title={t("noCertifications")}
+                    description={t("noCertificationsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -416,7 +426,7 @@ function CertificationsTab({ certifications }: { certifications: Certification[]
                     </TableCell>
                     <TableCell>
                       <Badge variant={CERT_STATUS_BADGE_VARIANT[status]}>
-                        {CERTIFICATION_STATUS_LABELS[status]}
+                        {tsCertStatus(status)}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -428,7 +438,7 @@ function CertificationsTab({ certifications }: { certifications: Certification[]
                             disabled={isPending}
                             onClick={() => handleViewFile(cert.id)}
                           >
-                            File
+                            {t("file")}
                           </Button>
                         )}
                         <Button variant="ghost" size="icon-sm" onClick={() => openEdit(cert)}>
@@ -461,14 +471,14 @@ function CertificationsTab({ certifications }: { certifications: Certification[]
       <Dialog open={!!deletingCert} onOpenChange={(open) => !open && setDeletingCert(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete certification</DialogTitle>
+            <DialogTitle>{t("deleteCertificationTitle")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingCert?.name}</strong>? This can&apos;t be undone.
+            {t("deleteCertificationConfirm", { name: deletingCert?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingCert(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -480,13 +490,13 @@ function CertificationsTab({ certifications }: { certifications: Certification[]
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Certification deleted");
+                    toast.success(t("certificationDeleted"));
                     setDeletingCert(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -506,6 +516,8 @@ function CertificationFormDialog({
 }) {
   const [isPending, startTransition] = useTransition();
   const [file, setFile] = useState<File | null>(null);
+  const t = useTranslations("modules.skillsCertifications");
+  const tc = useTranslations("common");
 
   const form = useForm({
     resolver: zodResolver(certificationSchema),
@@ -535,7 +547,7 @@ function CertificationFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(certification ? "Certification updated" : "Certification added");
+      toast.success(certification ? t("certificationUpdated") : t("certificationAdded"));
       onOpenChange(false);
     });
   }
@@ -544,7 +556,7 @@ function CertificationFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{certification ? "Edit certification" : "New certification"}</DialogTitle>
+          <DialogTitle>{certification ? t("editCertification") : t("newCertification")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form
@@ -556,7 +568,7 @@ function CertificationFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{tc("name")}</FormLabel>
                   <FormControl>
                     <Input placeholder="AWS Certified Solutions Architect" {...field} />
                   </FormControl>
@@ -570,7 +582,7 @@ function CertificationFormDialog({
                 name="issuing_organization"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Issuing organization</FormLabel>
+                    <FormLabel>{t("issuingOrganization")}</FormLabel>
                     <FormControl>
                       <Input placeholder="Amazon Web Services" {...field} />
                     </FormControl>
@@ -583,7 +595,7 @@ function CertificationFormDialog({
                 name="credential_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Credential ID (optional)</FormLabel>
+                    <FormLabel>{t("credentialIdOptional")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -598,7 +610,7 @@ function CertificationFormDialog({
                 name="issue_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Issue date (optional)</FormLabel>
+                    <FormLabel>{t("issueDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -611,7 +623,7 @@ function CertificationFormDialog({
                 name="expiry_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Expiry date (optional)</FormLabel>
+                    <FormLabel>{t("expiryDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -625,7 +637,7 @@ function CertificationFormDialog({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{tc("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -634,19 +646,19 @@ function CertificationFormDialog({
               )}
             />
             <div className="space-y-2">
-              <label className="text-sm font-medium">Certificate file (optional)</label>
+              <label className="text-sm font-medium">{t("certificateFileOptional")}</label>
               <Input
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
               {certification?.certificate_file_path && !file && (
-                <p className="text-xs text-muted-foreground">A file is already attached.</p>
+                <p className="text-xs text-muted-foreground">{t("fileAlreadyAttached")}</p>
               )}
             </div>
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : certification ? "Save changes" : "Add certification"}
+                {isPending ? tc("saving") : certification ? tc("saveChanges") : t("addCertification")}
               </Button>
             </DialogFooter>
           </form>

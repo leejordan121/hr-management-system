@@ -33,7 +33,8 @@
     "category": "Categoría",
     "amount": "Importe",
     "upTo10mb": "Hasta 10 MB",
-    "notesOptional": "Notas (opcional)"
+    "notesOptional": "Notas (opcional)",
+    "notes": "Notas"
   },
   "navGroups": {
     "employees": "Empleados",
@@ -284,6 +285,28 @@
       "draft": "Borrador",
       "finalized": "Finalizado",
       "paid": "Pagado"
+    },
+    "skillCategory": {
+      "technical": "Técnica",
+      "soft": "Habilidad blanda",
+      "language": "Idioma",
+      "other": "Otra"
+    },
+    "proficiencyLevel": {
+      "beginner": "Principiante",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado",
+      "expert": "Experto"
+    },
+    "certificationStatus": {
+      "active": "Activa",
+      "expiring_soon": "Por vencer",
+      "expired": "Vencida"
+    },
+    "employeeTraining": {
+      "enrolled": "Inscrito",
+      "completed": "Completado",
+      "dropped": "Abandonado"
     }
   },
   "modules": {
@@ -389,6 +412,59 @@
       "deductionLabel": "{name} (deducción)",
       "paidWorkingDays": "Días pagados / laborables",
       "unpaidDays": "({count} sin pagar)"
+    },
+    "skillsCertifications": {
+      "skillsTab": "Habilidades",
+      "certificationsTab": "Certificaciones",
+      "addSkill": "Añadir habilidad",
+      "skill": "Habilidad",
+      "proficiency": "Nivel",
+      "noSkillsAdded": "Aún no hay habilidades añadidas",
+      "noSkillsAddedDescription": "Añade una habilidad para empezar a construir tu perfil.",
+      "skillRemoved": "Habilidad eliminada",
+      "editSkill": "Editar habilidad",
+      "chooseSkill": "Elige una habilidad",
+      "skillUpdated": "Habilidad actualizada",
+      "skillAdded": "Habilidad añadida",
+      "newCertification": "Nueva certificación",
+      "issuingOrganization": "Organización emisora",
+      "expiry": "Vencimiento",
+      "noCertifications": "Aún no hay certificaciones",
+      "noCertificationsDescription": "Añade una certificación o licencia para hacer seguimiento de su renovación.",
+      "file": "Archivo",
+      "deleteCertificationTitle": "Eliminar certificación",
+      "deleteCertificationConfirm": "¿Eliminar {name}? Esto no se puede deshacer.",
+      "certificationDeleted": "Certificación eliminada",
+      "editCertification": "Editar certificación",
+      "credentialIdOptional": "ID de credencial (opcional)",
+      "issueDateOptional": "Fecha de emisión (opcional)",
+      "expiryDateOptional": "Fecha de vencimiento (opcional)",
+      "certificateFileOptional": "Archivo del certificado (opcional)",
+      "fileAlreadyAttached": "Ya hay un archivo adjunto.",
+      "addCertification": "Añadir certificación",
+      "certificationUpdated": "Certificación actualizada",
+      "certificationAdded": "Certificación añadida"
+    },
+    "training": {
+      "course": "Curso",
+      "provider": "Proveedor",
+      "duration": "Duración",
+      "dates": "Fechas",
+      "noCourses": "No hay cursos de capacitación disponibles",
+      "noCoursesDescription": "Tu empresa aún no ha publicado cursos de capacitación.",
+      "notEnrolled": "No inscrito",
+      "enroll": "Inscribirse",
+      "markComplete": "Marcar como completado",
+      "drop": "Abandonar",
+      "withdraw": "Retirar",
+      "certificate": "Certificado",
+      "resume": "Reanudar",
+      "enrollmentResumed": "Inscripción reanudada",
+      "enrollmentWithdrawn": "Inscripción retirada",
+      "completeDialogTitle": "Completar {name}",
+      "completionDate": "Fecha de finalización",
+      "certificateOptional": "Certificado (opcional)",
+      "markedComplete": "Marcado como completado"
     }
   }
 }

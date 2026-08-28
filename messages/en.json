@@ -33,7 +33,8 @@
     "category": "Category",
     "amount": "Amount",
     "upTo10mb": "Up to 10MB",
-    "notesOptional": "Notes (optional)"
+    "notesOptional": "Notes (optional)",
+    "notes": "Notes"
   },
   "navGroups": {
     "employees": "Employees",
@@ -284,6 +285,28 @@
       "draft": "Draft",
       "finalized": "Finalized",
       "paid": "Paid"
+    },
+    "skillCategory": {
+      "technical": "Technical",
+      "soft": "Soft Skill",
+      "language": "Language",
+      "other": "Other"
+    },
+    "proficiencyLevel": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "expert": "Expert"
+    },
+    "certificationStatus": {
+      "active": "Active",
+      "expiring_soon": "Expiring Soon",
+      "expired": "Expired"
+    },
+    "employeeTraining": {
+      "enrolled": "Enrolled",
+      "completed": "Completed",
+      "dropped": "Dropped"
     }
   },
   "modules": {
@@ -389,6 +412,59 @@
       "deductionLabel": "{name} (deduction)",
       "paidWorkingDays": "Paid / working days",
       "unpaidDays": "({count} unpaid)"
+    },
+    "skillsCertifications": {
+      "skillsTab": "Skills",
+      "certificationsTab": "Certifications",
+      "addSkill": "Add skill",
+      "skill": "Skill",
+      "proficiency": "Proficiency",
+      "noSkillsAdded": "No skills added yet",
+      "noSkillsAddedDescription": "Add a skill to start building your profile.",
+      "skillRemoved": "Skill removed",
+      "editSkill": "Edit skill",
+      "chooseSkill": "Choose a skill",
+      "skillUpdated": "Skill updated",
+      "skillAdded": "Skill added",
+      "newCertification": "New certification",
+      "issuingOrganization": "Issuing Organization",
+      "expiry": "Expiry",
+      "noCertifications": "No certifications yet",
+      "noCertificationsDescription": "Add a certification or license to track its renewal date.",
+      "file": "File",
+      "deleteCertificationTitle": "Delete certification",
+      "deleteCertificationConfirm": "Delete {name}? This can't be undone.",
+      "certificationDeleted": "Certification deleted",
+      "editCertification": "Edit certification",
+      "credentialIdOptional": "Credential ID (optional)",
+      "issueDateOptional": "Issue date (optional)",
+      "expiryDateOptional": "Expiry date (optional)",
+      "certificateFileOptional": "Certificate file (optional)",
+      "fileAlreadyAttached": "A file is already attached.",
+      "addCertification": "Add certification",
+      "certificationUpdated": "Certification updated",
+      "certificationAdded": "Certification added"
+    },
+    "training": {
+      "course": "Course",
+      "provider": "Provider",
+      "duration": "Duration",
+      "dates": "Dates",
+      "noCourses": "No training courses available",
+      "noCoursesDescription": "Your company hasn't published any training courses yet.",
+      "notEnrolled": "Not enrolled",
+      "enroll": "Enroll",
+      "markComplete": "Mark complete",
+      "drop": "Drop",
+      "withdraw": "Withdraw",
+      "certificate": "Certificate",
+      "resume": "Resume",
+      "enrollmentResumed": "Enrollment resumed",
+      "enrollmentWithdrawn": "Enrollment withdrawn",
+      "completeDialogTitle": "Complete {name}",
+      "completionDate": "Completion date",
+      "certificateOptional": "Certificate (optional)",
+      "markedComplete": "Marked complete"
     }
   }
 }

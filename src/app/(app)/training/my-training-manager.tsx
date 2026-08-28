@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { GraduationCap } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -35,7 +36,6 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  EMPLOYEE_TRAINING_STATUS_LABELS,
   type EmployeeTraining,
   type EmployeeTrainingStatus,
   type TrainingCourse,
@@ -81,6 +81,9 @@ export function MyTrainingManager({
     enrollment: EmployeeTraining;
   } | null>(null);
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.training");
+  const tc = useTranslations("common");
+  const ts = useTranslations("statusLabels.employeeTraining");
 
   const enrollmentByCourse = new Map(enrollments.map((e) => [e.course_id, e]));
 
@@ -88,7 +91,7 @@ export function MyTrainingManager({
     startTransition(async () => {
       const result = await enrollInCourse(courseId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Enrolled");
+      else toast.success(ts("enrolled"));
     });
   }
 
@@ -96,7 +99,7 @@ export function MyTrainingManager({
     startTransition(async () => {
       const result = await dropTraining(trainingId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Dropped");
+      else toast.success(ts("dropped"));
     });
   }
 
@@ -104,7 +107,7 @@ export function MyTrainingManager({
     startTransition(async () => {
       const result = await resumeTraining(trainingId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Enrollment resumed");
+      else toast.success(t("enrollmentResumed"));
     });
   }
 
@@ -112,7 +115,7 @@ export function MyTrainingManager({
     startTransition(async () => {
       const result = await withdrawEnrollment(trainingId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Enrollment withdrawn");
+      else toast.success(t("enrollmentWithdrawn"));
     });
   }
 
@@ -130,11 +133,11 @@ export function MyTrainingManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Course</TableHead>
-              <TableHead>Provider</TableHead>
-              <TableHead>Duration</TableHead>
-              <TableHead>Dates</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("course")}</TableHead>
+              <TableHead>{t("provider")}</TableHead>
+              <TableHead>{t("duration")}</TableHead>
+              <TableHead>{t("dates")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-64" />
             </TableRow>
           </TableHeader>
@@ -144,8 +147,8 @@ export function MyTrainingManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={GraduationCap}
-                    title="No training courses available"
-                    description="Your company hasn't published any training courses yet."
+                    title={t("noCourses")}
+                    description={t("noCoursesDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -167,16 +170,16 @@ export function MyTrainingManager({
                     <TableCell>
                       {enrollment ? (
                         <Badge variant={STATUS_BADGE_VARIANT[enrollment.status]}>
-                          {EMPLOYEE_TRAINING_STATUS_LABELS[enrollment.status]}
+                          {ts(enrollment.status)}
                         </Badge>
                       ) : (
-                        <span className="text-sm text-muted-foreground">Not enrolled</span>
+                        <span className="text-sm text-muted-foreground">{t("notEnrolled")}</span>
                       )}
                     </TableCell>
                     <TableCell className="space-x-2">
                       {!enrollment && (
                         <Button size="sm" disabled={isPending} onClick={() => handleEnroll(course.id)}>
-                          Enroll
+                          {t("enroll")}
                         </Button>
                       )}
                       {enrollment?.status === "enrolled" && (
@@ -186,7 +189,7 @@ export function MyTrainingManager({
                             disabled={isPending}
                             onClick={() => setCompleteDialog({ course, enrollment })}
                           >
-                            Mark complete
+                            {t("markComplete")}
                           </Button>
                           <Button
                             variant="outline"
@@ -194,7 +197,7 @@ export function MyTrainingManager({
                             disabled={isPending}
                             onClick={() => handleDrop(enrollment.id)}
                           >
-                            Drop
+                            {t("drop")}
                           </Button>
                           <Button
                             variant="ghost"
@@ -202,7 +205,7 @@ export function MyTrainingManager({
                             disabled={isPending}
                             onClick={() => handleWithdraw(enrollment.id)}
                           >
-                            Withdraw
+                            {t("withdraw")}
                           </Button>
                         </>
                       )}
@@ -215,7 +218,7 @@ export function MyTrainingManager({
                               disabled={isPending}
                               onClick={() => handleViewCertificate(enrollment.id)}
                             >
-                              Certificate
+                              {t("certificate")}
                             </Button>
                           )}
                         </>
@@ -226,7 +229,7 @@ export function MyTrainingManager({
                           disabled={isPending}
                           onClick={() => handleResume(enrollment.id)}
                         >
-                          Resume
+                          {t("resume")}
                         </Button>
                       )}
                     </TableCell>
@@ -260,6 +263,8 @@ function CompleteDialog({
 }) {
   const [isPending, startTransition] = useTransition();
   const [file, setFile] = useState<File | null>(null);
+  const t = useTranslations("modules.training");
+  const tc = useTranslations("common");
 
   const form = useForm({
     resolver: zodResolver(completeTrainingSchema),
@@ -281,7 +286,7 @@ function CompleteDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Marked complete");
+      toast.success(t("markedComplete"));
       onOpenChange(false);
     });
   }
@@ -290,7 +295,7 @@ function CompleteDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Complete {course.name}</DialogTitle>
+          <DialogTitle>{t("completeDialogTitle", { name: course.name })}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -299,7 +304,7 @@ function CompleteDialog({
               name="completion_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Completion date</FormLabel>
+                  <FormLabel>{t("completionDate")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -312,7 +317,7 @@ function CompleteDialog({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{tc("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -321,7 +326,7 @@ function CompleteDialog({
               )}
             />
             <div className="space-y-2">
-              <label className="text-sm font-medium">Certificate (optional)</label>
+              <label className="text-sm font-medium">{t("certificateOptional")}</label>
               <Input
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png"
@@ -330,7 +335,7 @@ function CompleteDialog({
             </div>
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Mark complete"}
+                {isPending ? tc("saving") : t("markComplete")}
               </Button>
             </DialogFooter>
           </form>
