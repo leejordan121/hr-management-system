@@ -35,7 +35,8 @@
     "upTo10mb": "Hasta 10 MB",
     "notesOptional": "Notas (opcional)",
     "notes": "Notas",
-    "view": "Ver"
+    "view": "Ver",
+    "title": "Título"
   },
   "navGroups": {
     "employees": "Empleados",
@@ -324,6 +325,19 @@
       "in_progress": "En curso",
       "completed": "Completado"
     },
+    "employeeRequestType": {
+      "id_card_reissue": "Reemisión de tarjeta de identificación",
+      "letter_request": "Solicitud de carta",
+      "equipment_request": "Solicitud de equipo",
+      "access_request": "Solicitud de acceso",
+      "other": "Otro"
+    },
+    "employeeRequestStatus": {
+      "draft": "Borrador",
+      "submitted": "Enviada",
+      "approved": "Aprobada",
+      "rejected": "Rechazada"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "RR. HH.",
@@ -548,6 +562,27 @@
       "overdue": "(atrasado)",
       "you": "Tú",
       "chooseEmployee": "Elige un empleado"
+    },
+    "employeeRequests": {
+      "newRequest": "Nueva solicitud",
+      "submittedDate": "Enviada",
+      "noRequests": "Aún no hay solicitudes",
+      "noRequestsDescription": "Reemisiones de tarjetas de identificación, cartas, solicitudes de equipo y más — envía una para empezar.",
+      "reviewNoRequestsDescription": "Las solicitudes de empleados enviadas en la empresa aparecerán aquí.",
+      "requestSubmitted": "Solicitud enviada",
+      "requestWithdrawn": "Solicitud retirada a borrador",
+      "deleteRequestTitle": "Eliminar solicitud",
+      "deleteRequestConfirm": "¿Eliminar esta solicitud en borrador? Esto no se puede deshacer.",
+      "requestDeleted": "Solicitud eliminada",
+      "editRequest": "Editar solicitud",
+      "descriptionOptional": "Descripción (opcional)",
+      "saveDraft": "Guardar como borrador",
+      "saveAndSubmit": "Guardar y enviar",
+      "draftSaved": "Borrador guardado",
+      "requestApproved": "Solicitud aprobada",
+      "requestRejected": "Solicitud rechazada",
+      "approveRequestTitle": "Aprobar solicitud",
+      "rejectRequestTitle": "Rechazar solicitud"
     }
   }
 }

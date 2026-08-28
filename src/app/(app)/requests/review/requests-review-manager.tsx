@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Inbox, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -34,8 +35,6 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  EMPLOYEE_REQUEST_STATUS_LABELS,
-  EMPLOYEE_REQUEST_TYPE_LABELS,
   type EmployeeRequestStatus,
 } from "@/lib/types/employee-request";
 import {
@@ -65,6 +64,10 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
     request: ReviewRequestRow;
     action: "approved" | "rejected";
   } | null>(null);
+  const t = useTranslations("modules.employeeRequests");
+  const tc = useTranslations("common");
+  const tsType = useTranslations("statusLabels.employeeRequestType");
+  const tsStatus = useTranslations("statusLabels.employeeRequestStatus");
 
   const reviewable = requests.filter((r) => r.status === "submitted");
   const rest = requests.filter((r) => r.status !== "submitted");
@@ -75,11 +78,11 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Title</TableHead>
-              <TableHead>Submitted</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{tc("type")}</TableHead>
+              <TableHead>{tc("title")}</TableHead>
+              <TableHead>{t("submittedDate")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-24" />
             </TableRow>
           </TableHeader>
@@ -89,8 +92,8 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={Inbox}
-                    title="No requests yet"
-                    description="Submitted employee requests from the company will show up here."
+                    title={t("noRequests")}
+                    description={t("reviewNoRequestsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -101,13 +104,13 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
                     {request.employee?.full_name ?? request.employee?.email ?? "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {EMPLOYEE_REQUEST_TYPE_LABELS[request.request_type]}
+                    {tsType(request.request_type)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">{request.title}</TableCell>
                   <TableCell className="text-muted-foreground">{formatDateTime(request.created_at)}</TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[request.status]}>
-                      {EMPLOYEE_REQUEST_STATUS_LABELS[request.status]}
+                      {tsStatus(request.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -159,6 +162,9 @@ function ReviewDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.employeeRequests");
+  const tc = useTranslations("common");
+  const tsType = useTranslations("statusLabels.employeeRequestType");
 
   const form = useForm({
     resolver: zodResolver(employeeRequestReviewSchema),
@@ -172,7 +178,7 @@ function ReviewDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(action === "approved" ? "Request approved" : "Request rejected");
+      toast.success(action === "approved" ? t("requestApproved") : t("requestRejected"));
       onOpenChange(false);
     });
   }
@@ -183,10 +189,10 @@ function ReviewDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{action === "approved" ? "Approve" : "Reject"} request</DialogTitle>
+          <DialogTitle>{action === "approved" ? t("approveRequestTitle") : t("rejectRequestTitle")}</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          {employeeName} · {EMPLOYEE_REQUEST_TYPE_LABELS[request.request_type]} · {request.title}
+          {employeeName} · {tsType(request.request_type)} · {request.title}
         </p>
         {request.description && <p className="rounded-md bg-muted p-3 text-sm">{request.description}</p>}
         <Form {...form}>
@@ -196,7 +202,7 @@ function ReviewDialog({
               name="review_notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{tc("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -210,7 +216,7 @@ function ReviewDialog({
                 variant={action === "rejected" ? "destructive" : "default"}
                 disabled={isPending}
               >
-                {isPending ? "Saving..." : action === "approved" ? "Approve" : "Reject"}
+                {isPending ? tc("saving") : action === "approved" ? tc("approve") : tc("reject")}
               </Button>
             </DialogFooter>
           </form>

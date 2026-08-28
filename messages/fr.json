@@ -35,7 +35,8 @@
     "upTo10mb": "Jusqu'à 10 Mo",
     "notesOptional": "Notes (facultatif)",
     "notes": "Notes",
-    "view": "Voir"
+    "view": "Voir",
+    "title": "Titre"
   },
   "navGroups": {
     "employees": "Employés",
@@ -324,6 +325,19 @@
       "in_progress": "En cours",
       "completed": "Terminé"
     },
+    "employeeRequestType": {
+      "id_card_reissue": "Réémission de carte d'identité",
+      "letter_request": "Demande de lettre",
+      "equipment_request": "Demande d'équipement",
+      "access_request": "Demande d'accès",
+      "other": "Autre"
+    },
+    "employeeRequestStatus": {
+      "draft": "Brouillon",
+      "submitted": "Soumise",
+      "approved": "Approuvée",
+      "rejected": "Rejetée"
+    },
     "companyDocumentCategory": {
       "legal": "Juridique",
       "hr": "RH",
@@ -548,6 +562,27 @@
       "overdue": "(en retard)",
       "you": "Vous",
       "chooseEmployee": "Choisissez un employé"
+    },
+    "employeeRequests": {
+      "newRequest": "Nouvelle demande",
+      "submittedDate": "Soumise",
+      "noRequests": "Aucune demande pour le moment",
+      "noRequestsDescription": "Réémissions de carte d'identité, lettres, demandes d'équipement et plus encore — soumettez-en une pour commencer.",
+      "reviewNoRequestsDescription": "Les demandes d'employés soumises dans l'entreprise apparaîtront ici.",
+      "requestSubmitted": "Demande soumise",
+      "requestWithdrawn": "Demande retirée vers le brouillon",
+      "deleteRequestTitle": "Supprimer la demande",
+      "deleteRequestConfirm": "Supprimer ce brouillon de demande ? Cette action est irréversible.",
+      "requestDeleted": "Demande supprimée",
+      "editRequest": "Modifier la demande",
+      "descriptionOptional": "Description (facultatif)",
+      "saveDraft": "Enregistrer comme brouillon",
+      "saveAndSubmit": "Enregistrer et soumettre",
+      "draftSaved": "Brouillon enregistré",
+      "requestApproved": "Demande approuvée",
+      "requestRejected": "Demande rejetée",
+      "approveRequestTitle": "Approuver la demande",
+      "rejectRequestTitle": "Rejeter la demande"
     }
   }
 }

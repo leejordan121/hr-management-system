@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Inbox, Pencil, Plus, Send, Trash2, Undo2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -42,7 +43,6 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  EMPLOYEE_REQUEST_STATUS_LABELS,
   EMPLOYEE_REQUEST_TYPE_LABELS,
   type EmployeeRequest,
   type EmployeeRequestStatus,
@@ -71,6 +71,10 @@ export function MyRequestsManager({ requests }: { requests: EmployeeRequest[] })
   const [deletingRequest, setDeletingRequest] = useState<EmployeeRequest | null>(null);
   const [isPending, startTransition] = useTransition();
   const [newFormNonce, setNewFormNonce] = useState(0);
+  const t = useTranslations("modules.employeeRequests");
+  const tc = useTranslations("common");
+  const tsType = useTranslations("statusLabels.employeeRequestType");
+  const tsStatus = useTranslations("statusLabels.employeeRequestStatus");
 
   function openCreate() {
     setEditingRequest(null);
@@ -88,7 +92,7 @@ export function MyRequestsManager({ requests }: { requests: EmployeeRequest[] })
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New request
+          {t("newRequest")}
         </Button>
       </div>
 
@@ -96,10 +100,10 @@ export function MyRequestsManager({ requests }: { requests: EmployeeRequest[] })
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Type</TableHead>
-              <TableHead>Title</TableHead>
-              <TableHead>Submitted</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("type")}</TableHead>
+              <TableHead>{tc("title")}</TableHead>
+              <TableHead>{t("submittedDate")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-32" />
             </TableRow>
           </TableHeader>
@@ -109,8 +113,8 @@ export function MyRequestsManager({ requests }: { requests: EmployeeRequest[] })
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={Inbox}
-                    title="No requests yet"
-                    description="ID card reissues, letters, equipment requests, and more — submit one to get started."
+                    title={t("noRequests")}
+                    description={t("noRequestsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -118,13 +122,13 @@ export function MyRequestsManager({ requests }: { requests: EmployeeRequest[] })
               requests.map((request) => (
                 <TableRow key={request.id}>
                   <TableCell className="text-muted-foreground">
-                    {EMPLOYEE_REQUEST_TYPE_LABELS[request.request_type]}
+                    {tsType(request.request_type)}
                   </TableCell>
                   <TableCell className="font-medium">{request.title}</TableCell>
                   <TableCell className="text-muted-foreground">{formatDateTime(request.created_at)}</TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[request.status]}>
-                      {EMPLOYEE_REQUEST_STATUS_LABELS[request.status]}
+                      {tsStatus(request.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -142,7 +146,7 @@ export function MyRequestsManager({ requests }: { requests: EmployeeRequest[] })
                               startTransition(async () => {
                                 const result = await submitEmployeeRequest(request.id);
                                 if ("error" in result) toast.error(result.error);
-                                else toast.success("Request submitted");
+                                else toast.success(t("requestSubmitted"));
                               })
                             }
                           >
@@ -162,7 +166,7 @@ export function MyRequestsManager({ requests }: { requests: EmployeeRequest[] })
                             startTransition(async () => {
                               const result = await withdrawEmployeeRequest(request.id);
                               if ("error" in result) toast.error(result.error);
-                              else toast.success("Request withdrawn to draft");
+                              else toast.success(t("requestWithdrawn"));
                             })
                           }
                         >
@@ -188,12 +192,12 @@ export function MyRequestsManager({ requests }: { requests: EmployeeRequest[] })
       <Dialog open={!!deletingRequest} onOpenChange={(open) => !open && setDeletingRequest(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete request</DialogTitle>
+            <DialogTitle>{t("deleteRequestTitle")}</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">Delete this draft request? This can&apos;t be undone.</p>
+          <p className="text-sm text-muted-foreground">{t("deleteRequestConfirm")}</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingRequest(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -205,13 +209,13 @@ export function MyRequestsManager({ requests }: { requests: EmployeeRequest[] })
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Request deleted");
+                    toast.success(t("requestDeleted"));
                     setDeletingRequest(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -230,6 +234,9 @@ function RequestFormDialog({
   request: EmployeeRequest | null;
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.employeeRequests");
+  const tc = useTranslations("common");
+  const tsType = useTranslations("statusLabels.employeeRequestType");
 
   const form = useForm({
     resolver: zodResolver(employeeRequestSchema),
@@ -248,7 +255,7 @@ function RequestFormDialog({
         return;
       }
 
-      toast.success(submit ? "Request submitted" : "Draft saved");
+      toast.success(submit ? t("requestSubmitted") : t("draftSaved"));
       form.reset();
       onOpenChange(false);
     });
@@ -258,7 +265,7 @@ function RequestFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{request ? "Edit request" : "New request"}</DialogTitle>
+          <DialogTitle>{request ? t("editRequest") : t("newRequest")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form className="space-y-4">
@@ -267,7 +274,7 @@ function RequestFormDialog({
               name="request_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Type</FormLabel>
+                  <FormLabel>{tc("type")}</FormLabel>
                   <Select items={EMPLOYEE_REQUEST_TYPE_LABELS} value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger className="w-full">
@@ -275,9 +282,9 @@ function RequestFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {Object.entries(EMPLOYEE_REQUEST_TYPE_LABELS).map(([value, label]) => (
+                      {Object.keys(EMPLOYEE_REQUEST_TYPE_LABELS).map((value) => (
                         <SelectItem key={value} value={value}>
-                          {label}
+                          {tsType(value)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -291,7 +298,7 @@ function RequestFormDialog({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Title</FormLabel>
+                  <FormLabel>{tc("title")}</FormLabel>
                   <FormControl>
                     <Input placeholder="Reissue my ID card" {...field} />
                   </FormControl>
@@ -304,7 +311,7 @@ function RequestFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <FormLabel>{t("descriptionOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={4} {...field} />
                   </FormControl>
@@ -319,14 +326,14 @@ function RequestFormDialog({
                 disabled={isPending}
                 onClick={form.handleSubmit((values) => submitForm(values, false))}
               >
-                Save as draft
+                {t("saveDraft")}
               </Button>
               <Button
                 type="button"
                 disabled={isPending}
                 onClick={form.handleSubmit((values) => submitForm(values, true))}
               >
-                {isPending ? "Saving..." : "Save & submit"}
+                {isPending ? tc("saving") : t("saveAndSubmit")}
               </Button>
             </DialogFooter>
           </form>

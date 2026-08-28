@@ -35,7 +35,8 @@
     "upTo10mb": "حتى 10 ميجابايت",
     "notesOptional": "ملاحظات (اختياري)",
     "notes": "ملاحظات",
-    "view": "عرض"
+    "view": "عرض",
+    "title": "العنوان"
   },
   "navGroups": {
     "employees": "الموظفون",
@@ -324,6 +325,19 @@
       "in_progress": "قيد التنفيذ",
       "completed": "مكتمل"
     },
+    "employeeRequestType": {
+      "id_card_reissue": "إعادة إصدار بطاقة الهوية",
+      "letter_request": "طلب خطاب",
+      "equipment_request": "طلب معدات",
+      "access_request": "طلب صلاحية وصول",
+      "other": "أخرى"
+    },
+    "employeeRequestStatus": {
+      "draft": "مسودة",
+      "submitted": "تم الإرسال",
+      "approved": "موافق عليه",
+      "rejected": "مرفوض"
+    },
     "companyDocumentCategory": {
       "legal": "قانوني",
       "hr": "الموارد البشرية",
@@ -548,6 +562,27 @@
       "overdue": "(متأخر)",
       "you": "أنت",
       "chooseEmployee": "اختر موظفًا"
+    },
+    "employeeRequests": {
+      "newRequest": "طلب جديد",
+      "submittedDate": "تاريخ الإرسال",
+      "noRequests": "لا توجد طلبات بعد",
+      "noRequestsDescription": "إعادة إصدار بطاقات الهوية، الخطابات، طلبات المعدات، والمزيد — أرسل طلبًا للبدء.",
+      "reviewNoRequestsDescription": "ستظهر هنا طلبات الموظفين المرسلة في الشركة.",
+      "requestSubmitted": "تم إرسال الطلب",
+      "requestWithdrawn": "تم سحب الطلب إلى المسودة",
+      "deleteRequestTitle": "حذف الطلب",
+      "deleteRequestConfirm": "هل تريد حذف مسودة هذا الطلب؟ لا يمكن التراجع عن هذا الإجراء.",
+      "requestDeleted": "تم حذف الطلب",
+      "editRequest": "تعديل الطلب",
+      "descriptionOptional": "الوصف (اختياري)",
+      "saveDraft": "حفظ كمسودة",
+      "saveAndSubmit": "حفظ وإرسال",
+      "draftSaved": "تم حفظ المسودة",
+      "requestApproved": "تمت الموافقة على الطلب",
+      "requestRejected": "تم رفض الطلب",
+      "approveRequestTitle": "الموافقة على الطلب",
+      "rejectRequestTitle": "رفض الطلب"
     }
   }
 }

@@ -35,7 +35,8 @@
     "upTo10mb": "Up to 10MB",
     "notesOptional": "Notes (optional)",
     "notes": "Notes",
-    "view": "View"
+    "view": "View",
+    "title": "Title"
   },
   "navGroups": {
     "employees": "Employees",
@@ -324,6 +325,19 @@
       "in_progress": "In Progress",
       "completed": "Completed"
     },
+    "employeeRequestType": {
+      "id_card_reissue": "ID Card Reissue",
+      "letter_request": "Letter Request",
+      "equipment_request": "Equipment Request",
+      "access_request": "Access Request",
+      "other": "Other"
+    },
+    "employeeRequestStatus": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "HR",
@@ -548,6 +562,27 @@
       "overdue": "(overdue)",
       "you": "You",
       "chooseEmployee": "Choose an employee"
+    },
+    "employeeRequests": {
+      "newRequest": "New request",
+      "submittedDate": "Submitted",
+      "noRequests": "No requests yet",
+      "noRequestsDescription": "ID card reissues, letters, equipment requests, and more — submit one to get started.",
+      "reviewNoRequestsDescription": "Submitted employee requests from the company will show up here.",
+      "requestSubmitted": "Request submitted",
+      "requestWithdrawn": "Request withdrawn to draft",
+      "deleteRequestTitle": "Delete request",
+      "deleteRequestConfirm": "Delete this draft request? This can't be undone.",
+      "requestDeleted": "Request deleted",
+      "editRequest": "Edit request",
+      "descriptionOptional": "Description (optional)",
+      "saveDraft": "Save as draft",
+      "saveAndSubmit": "Save & submit",
+      "draftSaved": "Draft saved",
+      "requestApproved": "Request approved",
+      "requestRejected": "Request rejected",
+      "approveRequestTitle": "Approve request",
+      "rejectRequestTitle": "Reject request"
     }
   }
 }
