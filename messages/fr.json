@@ -34,7 +34,8 @@
     "amount": "Montant",
     "upTo10mb": "Jusqu'à 10 Mo",
     "notesOptional": "Notes (facultatif)",
-    "notes": "Notes"
+    "notes": "Notes",
+    "view": "Voir"
   },
   "navGroups": {
     "employees": "Employés",
@@ -307,6 +308,27 @@
       "enrolled": "Inscrit",
       "completed": "Terminé",
       "dropped": "Abandonné"
+    },
+    "taskStatus": {
+      "todo": "À faire",
+      "in_progress": "En cours",
+      "done": "Terminé"
+    },
+    "taskPriority": {
+      "low": "Basse",
+      "medium": "Moyenne",
+      "high": "Haute"
+    },
+    "companyDocumentCategory": {
+      "legal": "Juridique",
+      "hr": "RH",
+      "finance": "Finance",
+      "policies": "Politiques",
+      "contracts": "Contrats",
+      "insurance": "Assurance",
+      "licenses": "Licences",
+      "certificates": "Certificats",
+      "other": "Autre"
     }
   },
   "modules": {
@@ -465,6 +487,37 @@
       "completionDate": "Date d'achèvement",
       "certificateOptional": "Certificat (facultatif)",
       "markedComplete": "Marqué comme terminé"
+    },
+    "documentLibrary": {
+      "expiry": "Expiration",
+      "noDocuments": "Aucun document disponible",
+      "noDocumentsDescription": "Les documents de l'entreprise partagés avec vous apparaîtront ici."
+    },
+    "tasks": {
+      "newTask": "Nouvelle tâche",
+      "title": "Titre",
+      "project": "Projet",
+      "priority": "Priorité",
+      "dueDate": "Date d'échéance",
+      "assignedBy": "Assignée par",
+      "assignee": "Assigné",
+      "you": "Vous",
+      "noTasks": "Aucune tâche pour le moment",
+      "noTasksDescription": "Créez une tâche pour vous-même, ou attendez que votre manager vous en attribue une.",
+      "noTeamTasks": "Aucune tâche d'équipe pour le moment",
+      "noTeamTasksDescription": "Attribuez une tâche à un subordonné pour commencer à suivre son travail ici.",
+      "deleteTaskTitle": "Supprimer la tâche",
+      "deleteTaskConfirm": "Supprimer {title} ? Cette action est irréversible.",
+      "taskDeleted": "Tâche supprimée",
+      "editTask": "Modifier la tâche",
+      "createTask": "Créer la tâche",
+      "dueDateOptional": "Date d'échéance (facultatif)",
+      "projectOptional": "Projet (facultatif)",
+      "noProject": "Aucun projet",
+      "statusUpdated": "Statut mis à jour",
+      "taskUpdated": "Tâche mise à jour",
+      "taskCreated": "Tâche créée",
+      "chooseEmployee": "Choisissez un employé"
     }
   }
 }

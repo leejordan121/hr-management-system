@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ListTodo, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -92,6 +93,10 @@ export function MyTasksManager({
   // Bumped on every "new" open so the form dialog fully remounts instead of
   // reusing the same "new" key from a previous creation this session.
   const [newFormNonce, setNewFormNonce] = useState(0);
+  const t = useTranslations("modules.tasks");
+  const tc = useTranslations("common");
+  const tsStatus = useTranslations("statusLabels.taskStatus");
+  const tsPriority = useTranslations("statusLabels.taskPriority");
 
   function openCreate() {
     setEditingTask(null);
@@ -108,7 +113,7 @@ export function MyTasksManager({
     startTransition(async () => {
       const result = await updateTaskStatus(task.id, { status });
       if ("error" in result) toast.error(result.error);
-      else toast.success("Status updated");
+      else toast.success(t("statusUpdated"));
     });
   }
 
@@ -117,7 +122,7 @@ export function MyTasksManager({
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New task
+          {t("newTask")}
         </Button>
       </div>
 
@@ -125,12 +130,12 @@ export function MyTasksManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Title</TableHead>
-              <TableHead>Project</TableHead>
-              <TableHead>Priority</TableHead>
-              <TableHead>Due date</TableHead>
-              <TableHead>Assigned by</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("title")}</TableHead>
+              <TableHead>{t("project")}</TableHead>
+              <TableHead>{t("priority")}</TableHead>
+              <TableHead>{t("dueDate")}</TableHead>
+              <TableHead>{t("assignedBy")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -140,8 +145,8 @@ export function MyTasksManager({
                 <TableCell colSpan={7}>
                   <EmptyState
                     icon={ListTodo}
-                    title="No tasks yet"
-                    description="Create a task for yourself, or wait for your manager to assign one."
+                    title={t("noTasks")}
+                    description={t("noTasksDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -154,7 +159,7 @@ export function MyTasksManager({
                     <TableCell className="text-muted-foreground">{task.project?.name ?? "—"}</TableCell>
                     <TableCell>
                       <Badge variant={PRIORITY_BADGE_VARIANT[task.priority]}>
-                        {TASK_PRIORITY_LABELS[task.priority]}
+                        {tsPriority(task.priority)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
@@ -162,7 +167,7 @@ export function MyTasksManager({
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {isOwn
-                        ? "You"
+                        ? t("you")
                         : (task.assigner?.full_name ?? task.assigner?.email ?? "—")}
                     </TableCell>
                     <TableCell>
@@ -175,9 +180,9 @@ export function MyTasksManager({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="todo">To Do</SelectItem>
-                          <SelectItem value="in_progress">In Progress</SelectItem>
-                          <SelectItem value="done">Done</SelectItem>
+                          <SelectItem value="todo">{tsStatus("todo")}</SelectItem>
+                          <SelectItem value="in_progress">{tsStatus("in_progress")}</SelectItem>
+                          <SelectItem value="done">{tsStatus("done")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </TableCell>
@@ -188,12 +193,12 @@ export function MyTasksManager({
                             <MoreHorizontal />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => openEdit(task)}>Edit</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openEdit(task)}>{tc("edit")}</DropdownMenuItem>
                             <DropdownMenuItem
                               variant="destructive"
                               onClick={() => setDeletingTask(task)}
                             >
-                              Delete
+                              {tc("delete")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -218,14 +223,14 @@ export function MyTasksManager({
       <Dialog open={!!deletingTask} onOpenChange={(open) => !open && setDeletingTask(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete task</DialogTitle>
+            <DialogTitle>{t("deleteTaskTitle")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingTask?.title}</strong>? This can&apos;t be undone.
+            {t("deleteTaskConfirm", { title: deletingTask?.title ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingTask(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -237,13 +242,13 @@ export function MyTasksManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Task deleted");
+                    toast.success(t("taskDeleted"));
                     setDeletingTask(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -264,6 +269,9 @@ function TaskFormDialog({
   projects: SelectableProject[];
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.tasks");
+  const tc = useTranslations("common");
+  const tsPriority = useTranslations("statusLabels.taskPriority");
 
   const projectItems = Object.fromEntries(projects.map((p) => [p.id, p.name]));
 
@@ -285,7 +293,7 @@ function TaskFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(task ? "Task updated" : "Task created");
+      toast.success(task ? t("taskUpdated") : t("taskCreated"));
       onOpenChange(false);
     });
   }
@@ -294,7 +302,7 @@ function TaskFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{task ? "Edit task" : "New task"}</DialogTitle>
+          <DialogTitle>{task ? t("editTask") : t("newTask")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -303,7 +311,7 @@ function TaskFormDialog({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Title</FormLabel>
+                  <FormLabel>{t("title")}</FormLabel>
                   <FormControl>
                     <Input placeholder="Finish onboarding checklist" {...field} />
                   </FormControl>
@@ -316,7 +324,7 @@ function TaskFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{tc("description")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -330,7 +338,7 @@ function TaskFormDialog({
                 name="priority"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Priority</FormLabel>
+                    <FormLabel>{t("priority")}</FormLabel>
                     <Select
                       items={TASK_PRIORITY_LABELS}
                       value={field.value}
@@ -342,9 +350,9 @@ function TaskFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="low">Low</SelectItem>
-                        <SelectItem value="medium">Medium</SelectItem>
-                        <SelectItem value="high">High</SelectItem>
+                        <SelectItem value="low">{tsPriority("low")}</SelectItem>
+                        <SelectItem value="medium">{tsPriority("medium")}</SelectItem>
+                        <SelectItem value="high">{tsPriority("high")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -356,7 +364,7 @@ function TaskFormDialog({
                 name="due_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Due date (optional)</FormLabel>
+                    <FormLabel>{t("dueDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -370,7 +378,7 @@ function TaskFormDialog({
               name="project_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Project (optional)</FormLabel>
+                  <FormLabel>{t("projectOptional")}</FormLabel>
                   <Select
                     items={projectItems}
                     value={field.value}
@@ -378,7 +386,7 @@ function TaskFormDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="No project" />
+                        <SelectValue placeholder={t("noProject")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -395,7 +403,7 @@ function TaskFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : task ? "Save changes" : "Create task"}
+                {isPending ? tc("saving") : task ? tc("saveChanges") : t("createTask")}
               </Button>
             </DialogFooter>
           </form>

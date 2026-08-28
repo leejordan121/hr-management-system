@@ -34,7 +34,8 @@
     "amount": "المبلغ",
     "upTo10mb": "حتى 10 ميجابايت",
     "notesOptional": "ملاحظات (اختياري)",
-    "notes": "ملاحظات"
+    "notes": "ملاحظات",
+    "view": "عرض"
   },
   "navGroups": {
     "employees": "الموظفون",
@@ -307,6 +308,27 @@
       "enrolled": "مسجَّل",
       "completed": "مكتمل",
       "dropped": "منسحب"
+    },
+    "taskStatus": {
+      "todo": "للقيام به",
+      "in_progress": "قيد التنفيذ",
+      "done": "منجز"
+    },
+    "taskPriority": {
+      "low": "منخفضة",
+      "medium": "متوسطة",
+      "high": "عالية"
+    },
+    "companyDocumentCategory": {
+      "legal": "قانوني",
+      "hr": "الموارد البشرية",
+      "finance": "المالية",
+      "policies": "السياسات",
+      "contracts": "العقود",
+      "insurance": "التأمين",
+      "licenses": "التراخيص",
+      "certificates": "الشهادات",
+      "other": "أخرى"
     }
   },
   "modules": {
@@ -465,6 +487,37 @@
       "completionDate": "تاريخ الإكمال",
       "certificateOptional": "الشهادة (اختياري)",
       "markedComplete": "تم تحديده كمكتمل"
+    },
+    "documentLibrary": {
+      "expiry": "تاريخ الانتهاء",
+      "noDocuments": "لا توجد مستندات متاحة",
+      "noDocumentsDescription": "ستظهر هنا مستندات الشركة المشتركة معك."
+    },
+    "tasks": {
+      "newTask": "مهمة جديدة",
+      "title": "العنوان",
+      "project": "المشروع",
+      "priority": "الأولوية",
+      "dueDate": "تاريخ الاستحقاق",
+      "assignedBy": "أُسندت بواسطة",
+      "assignee": "المكلَّف",
+      "you": "أنت",
+      "noTasks": "لا توجد مهام بعد",
+      "noTasksDescription": "أنشئ مهمة لنفسك، أو انتظر حتى يسندها إليك مديرك.",
+      "noTeamTasks": "لا توجد مهام للفريق بعد",
+      "noTeamTasksDescription": "أسند مهمة لأحد مرؤوسيك لبدء تتبع عمله هنا.",
+      "deleteTaskTitle": "حذف المهمة",
+      "deleteTaskConfirm": "هل تريد حذف {title}؟ لا يمكن التراجع عن هذا الإجراء.",
+      "taskDeleted": "تم حذف المهمة",
+      "editTask": "تعديل المهمة",
+      "createTask": "إنشاء المهمة",
+      "dueDateOptional": "تاريخ الاستحقاق (اختياري)",
+      "projectOptional": "المشروع (اختياري)",
+      "noProject": "بدون مشروع",
+      "statusUpdated": "تم تحديث الحالة",
+      "taskUpdated": "تم تحديث المهمة",
+      "taskCreated": "تم إنشاء المهمة",
+      "chooseEmployee": "اختر موظفًا"
     }
   }
 }

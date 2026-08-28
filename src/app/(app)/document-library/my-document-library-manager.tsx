@@ -1,6 +1,7 @@
 "use client";
 
 import { FileText } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -14,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { COMPANY_DOCUMENT_CATEGORY_LABELS, type CompanyDocument } from "@/lib/types/company-document";
+import type { CompanyDocument } from "@/lib/types/company-document";
 
 import { getCompanyDocumentUrl } from "../company/document-library/actions";
 
@@ -29,6 +30,9 @@ function formatDate(d: string | null): string {
 
 export function MyDocumentLibraryManager({ documents }: { documents: CompanyDocument[] }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.documentLibrary");
+  const tc = useTranslations("common");
+  const td = useTranslations("statusLabels.companyDocumentCategory");
 
   function handleView(documentId: string) {
     startTransition(async () => {
@@ -43,9 +47,9 @@ export function MyDocumentLibraryManager({ documents }: { documents: CompanyDocu
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Expiry</TableHead>
+            <TableHead>{tc("name")}</TableHead>
+            <TableHead>{tc("category")}</TableHead>
+            <TableHead>{t("expiry")}</TableHead>
             <TableHead className="w-16" />
           </TableRow>
         </TableHeader>
@@ -55,8 +59,8 @@ export function MyDocumentLibraryManager({ documents }: { documents: CompanyDocu
               <TableCell colSpan={4}>
                 <EmptyState
                   icon={FileText}
-                  title="No documents available"
-                  description="Company documents shared with you will show up here."
+                  title={t("noDocuments")}
+                  description={t("noDocumentsDescription")}
                 />
               </TableCell>
             </TableRow>
@@ -65,13 +69,13 @@ export function MyDocumentLibraryManager({ documents }: { documents: CompanyDocu
               <TableRow key={doc.id}>
                 <TableCell className="font-medium">{doc.name}</TableCell>
                 <TableCell className="text-muted-foreground">
-                  {COMPANY_DOCUMENT_CATEGORY_LABELS[doc.category]}
+                  {td(doc.category)}
                 </TableCell>
                 <TableCell className="text-muted-foreground">{formatDate(doc.expiry_date)}</TableCell>
                 <TableCell>
                   {doc.file_path && (
                     <Button variant="ghost" size="sm" disabled={isPending} onClick={() => handleView(doc.id)}>
-                      View
+                      {tc("view")}
                     </Button>
                   )}
                 </TableCell>

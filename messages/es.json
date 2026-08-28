@@ -34,7 +34,8 @@
     "amount": "Importe",
     "upTo10mb": "Hasta 10 MB",
     "notesOptional": "Notas (opcional)",
-    "notes": "Notas"
+    "notes": "Notas",
+    "view": "Ver"
   },
   "navGroups": {
     "employees": "Empleados",
@@ -307,6 +308,27 @@
       "enrolled": "Inscrito",
       "completed": "Completado",
       "dropped": "Abandonado"
+    },
+    "taskStatus": {
+      "todo": "Por hacer",
+      "in_progress": "En curso",
+      "done": "Hecho"
+    },
+    "taskPriority": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta"
+    },
+    "companyDocumentCategory": {
+      "legal": "Legal",
+      "hr": "RR. HH.",
+      "finance": "Finanzas",
+      "policies": "Políticas",
+      "contracts": "Contratos",
+      "insurance": "Seguros",
+      "licenses": "Licencias",
+      "certificates": "Certificados",
+      "other": "Otro"
     }
   },
   "modules": {
@@ -465,6 +487,37 @@
       "completionDate": "Fecha de finalización",
       "certificateOptional": "Certificado (opcional)",
       "markedComplete": "Marcado como completado"
+    },
+    "documentLibrary": {
+      "expiry": "Vencimiento",
+      "noDocuments": "No hay documentos disponibles",
+      "noDocumentsDescription": "Los documentos de la empresa compartidos contigo aparecerán aquí."
+    },
+    "tasks": {
+      "newTask": "Nueva tarea",
+      "title": "Título",
+      "project": "Proyecto",
+      "priority": "Prioridad",
+      "dueDate": "Fecha límite",
+      "assignedBy": "Asignada por",
+      "assignee": "Responsable",
+      "you": "Tú",
+      "noTasks": "Aún no hay tareas",
+      "noTasksDescription": "Crea una tarea para ti, o espera a que tu gerente te asigne una.",
+      "noTeamTasks": "Aún no hay tareas de equipo",
+      "noTeamTasksDescription": "Asigna una tarea a un subordinado para empezar a seguir su trabajo aquí.",
+      "deleteTaskTitle": "Eliminar tarea",
+      "deleteTaskConfirm": "¿Eliminar {title}? Esto no se puede deshacer.",
+      "taskDeleted": "Tarea eliminada",
+      "editTask": "Editar tarea",
+      "createTask": "Crear tarea",
+      "dueDateOptional": "Fecha límite (opcional)",
+      "projectOptional": "Proyecto (opcional)",
+      "noProject": "Sin proyecto",
+      "statusUpdated": "Estado actualizado",
+      "taskUpdated": "Tarea actualizada",
+      "taskCreated": "Tarea creada",
+      "chooseEmployee": "Elige un empleado"
     }
   }
 }

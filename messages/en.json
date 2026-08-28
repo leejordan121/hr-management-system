@@ -34,7 +34,8 @@
     "amount": "Amount",
     "upTo10mb": "Up to 10MB",
     "notesOptional": "Notes (optional)",
-    "notes": "Notes"
+    "notes": "Notes",
+    "view": "View"
   },
   "navGroups": {
     "employees": "Employees",
@@ -307,6 +308,27 @@
       "enrolled": "Enrolled",
       "completed": "Completed",
       "dropped": "Dropped"
+    },
+    "taskStatus": {
+      "todo": "To Do",
+      "in_progress": "In Progress",
+      "done": "Done"
+    },
+    "taskPriority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "companyDocumentCategory": {
+      "legal": "Legal",
+      "hr": "HR",
+      "finance": "Finance",
+      "policies": "Policies",
+      "contracts": "Contracts",
+      "insurance": "Insurance",
+      "licenses": "Licenses",
+      "certificates": "Certificates",
+      "other": "Other"
     }
   },
   "modules": {
@@ -465,6 +487,37 @@
       "completionDate": "Completion date",
       "certificateOptional": "Certificate (optional)",
       "markedComplete": "Marked complete"
+    },
+    "documentLibrary": {
+      "expiry": "Expiry",
+      "noDocuments": "No documents available",
+      "noDocumentsDescription": "Company documents shared with you will show up here."
+    },
+    "tasks": {
+      "newTask": "New task",
+      "title": "Title",
+      "project": "Project",
+      "priority": "Priority",
+      "dueDate": "Due date",
+      "assignedBy": "Assigned by",
+      "assignee": "Assignee",
+      "you": "You",
+      "noTasks": "No tasks yet",
+      "noTasksDescription": "Create a task for yourself, or wait for your manager to assign one.",
+      "noTeamTasks": "No team tasks yet",
+      "noTeamTasksDescription": "Assign a task to a report to start tracking their work here.",
+      "deleteTaskTitle": "Delete task",
+      "deleteTaskConfirm": "Delete {title}? This can't be undone.",
+      "taskDeleted": "Task deleted",
+      "editTask": "Edit task",
+      "createTask": "Create task",
+      "dueDateOptional": "Due date (optional)",
+      "projectOptional": "Project (optional)",
+      "noProject": "No project",
+      "statusUpdated": "Status updated",
+      "taskUpdated": "Task updated",
+      "taskCreated": "Task created",
+      "chooseEmployee": "Choose an employee"
     }
   }
 }
