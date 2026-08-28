@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, MoreHorizontal, Plus, Target } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -92,6 +93,9 @@ export function TeamGoalsManager({
   const [deletingGoal, setDeletingGoal] = useState<TeamGoalRow | null>(null);
   const [isPending, startTransition] = useTransition();
   const [newFormNonce, setNewFormNonce] = useState(0);
+  const t = useTranslations("modules.goals");
+  const tc = useTranslations("common");
+  const ts = useTranslations("statusLabels.goalStatus");
 
   function openCreate() {
     setEditingGoal(null);
@@ -109,7 +113,7 @@ export function TeamGoalsManager({
       <div className="flex justify-end">
         <Button onClick={openCreate} disabled={assignableEmployees.length === 0}>
           <Plus />
-          New goal
+          {t("newGoal")}
         </Button>
       </div>
 
@@ -117,12 +121,12 @@ export function TeamGoalsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Goal</TableHead>
-              <TableHead>Target</TableHead>
-              <TableHead>Deadline</TableHead>
-              <TableHead>Progress</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("goal")}</TableHead>
+              <TableHead>{t("target")}</TableHead>
+              <TableHead>{t("deadline")}</TableHead>
+              <TableHead>{t("progress")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -132,8 +136,8 @@ export function TeamGoalsManager({
                 <TableCell colSpan={7}>
                   <EmptyState
                     icon={Target}
-                    title="No team goals yet"
-                    description="Assign a goal to a report to start tracking their progress here."
+                    title={t("noTeamGoals")}
+                    description={t("noTeamGoalsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -150,7 +154,7 @@ export function TeamGoalsManager({
                     <TableCell className="text-muted-foreground">{goal.target ?? "—"}</TableCell>
                     <TableCell className={overdue ? "text-destructive" : "text-muted-foreground"}>
                       {formatDeadline(goal.deadline)}
-                      {overdue && <span className="ml-1 text-xs">(overdue)</span>}
+                      {overdue && <span className="ml-1 text-xs">{t("overdue")}</span>}
                     </TableCell>
                     <TableCell className="w-48">
                       {canManage ? (
@@ -161,7 +165,7 @@ export function TeamGoalsManager({
                     </TableCell>
                     <TableCell>
                       <Badge variant={STATUS_BADGE_VARIANT[goal.status]}>
-                        {GOAL_STATUS_LABELS[goal.status]}
+                        {ts(goal.status)}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -171,12 +175,12 @@ export function TeamGoalsManager({
                             <MoreHorizontal />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => openEdit(goal)}>Edit</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openEdit(goal)}>{tc("edit")}</DropdownMenuItem>
                             <DropdownMenuItem
                               variant="destructive"
                               onClick={() => setDeletingGoal(goal)}
                             >
-                              Delete
+                              {tc("delete")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -201,14 +205,14 @@ export function TeamGoalsManager({
       <Dialog open={!!deletingGoal} onOpenChange={(open) => !open && setDeletingGoal(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete goal</DialogTitle>
+            <DialogTitle>{t("deleteGoalTitle")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingGoal?.title}</strong>? This can&apos;t be undone.
+            {t("deleteGoalConfirm", { title: deletingGoal?.title ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingGoal(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -220,13 +224,13 @@ export function TeamGoalsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Goal deleted");
+                    toast.success(t("goalDeleted"));
                     setDeletingGoal(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -240,12 +244,14 @@ function ProgressEditor({ goal }: { goal: TeamGoalRow }) {
   const [status, setStatus] = useState(goal.status);
   const [isPending, startTransition] = useTransition();
   const dirty = progress !== goal.progress || status !== goal.status;
+  const t = useTranslations("modules.goals");
+  const ts = useTranslations("statusLabels.goalStatus");
 
   function save() {
     startTransition(async () => {
       const result = await updateTeamGoalProgress(goal.id, { progress, status });
       if ("error" in result) toast.error(result.error);
-      else toast.success("Progress updated");
+      else toast.success(t("progressUpdated"));
     });
   }
 
@@ -269,9 +275,9 @@ function ProgressEditor({ goal }: { goal: TeamGoalRow }) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="not_started">Not Started</SelectItem>
-          <SelectItem value="in_progress">In Progress</SelectItem>
-          <SelectItem value="completed">Completed</SelectItem>
+          <SelectItem value="not_started">{ts("not_started")}</SelectItem>
+          <SelectItem value="in_progress">{ts("in_progress")}</SelectItem>
+          <SelectItem value="completed">{ts("completed")}</SelectItem>
         </SelectContent>
       </Select>
       {dirty && (
@@ -295,6 +301,8 @@ function GoalFormDialog({
   assignableEmployees: AssignableEmployee[];
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.goals");
+  const tc = useTranslations("common");
 
   const employeeItems = Object.fromEntries(
     assignableEmployees.map((e) => [e.id, e.full_name ?? e.email]),
@@ -320,7 +328,7 @@ function GoalFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(goal ? "Goal updated" : "Goal created");
+      toast.success(goal ? t("goalUpdated") : t("goalCreated"));
       onOpenChange(false);
     });
   }
@@ -329,7 +337,7 @@ function GoalFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{goal ? "Edit goal" : "New goal"}</DialogTitle>
+          <DialogTitle>{goal ? t("editGoal") : t("newGoal")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -338,7 +346,7 @@ function GoalFormDialog({
               name="employee_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Employee</FormLabel>
+                  <FormLabel>{tc("employee")}</FormLabel>
                   <Select
                     items={employeeItems}
                     value={field.value}
@@ -347,7 +355,7 @@ function GoalFormDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose an employee" />
+                        <SelectValue placeholder={t("chooseEmployee")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -367,7 +375,7 @@ function GoalFormDialog({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Goal</FormLabel>
+                  <FormLabel>{t("goal")}</FormLabel>
                   <FormControl>
                     <Input placeholder="Increase sales by 20%" {...field} />
                   </FormControl>
@@ -380,7 +388,7 @@ function GoalFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{tc("description")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -394,7 +402,7 @@ function GoalFormDialog({
                 name="target"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Target (optional)</FormLabel>
+                    <FormLabel>{t("targetOptional")}</FormLabel>
                     <FormControl>
                       <Input placeholder="20% increase" {...field} />
                     </FormControl>
@@ -407,7 +415,7 @@ function GoalFormDialog({
                 name="deadline"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Deadline (optional)</FormLabel>
+                    <FormLabel>{t("deadlineOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -418,7 +426,7 @@ function GoalFormDialog({
             </div>
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : goal ? "Save changes" : "Create goal"}
+                {isPending ? tc("saving") : goal ? tc("saveChanges") : t("createGoal")}
               </Button>
             </DialogFooter>
           </form>

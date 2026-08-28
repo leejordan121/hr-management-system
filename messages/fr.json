@@ -319,6 +319,11 @@
       "medium": "Moyenne",
       "high": "Haute"
     },
+    "goalStatus": {
+      "not_started": "Non commencé",
+      "in_progress": "En cours",
+      "completed": "Terminé"
+    },
     "companyDocumentCategory": {
       "legal": "Juridique",
       "hr": "RH",
@@ -517,6 +522,31 @@
       "statusUpdated": "Statut mis à jour",
       "taskUpdated": "Tâche mise à jour",
       "taskCreated": "Tâche créée",
+      "chooseEmployee": "Choisissez un employé"
+    },
+    "goals": {
+      "newGoal": "Nouvel objectif",
+      "goal": "Objectif",
+      "target": "Cible",
+      "deadline": "Échéance",
+      "assignedBy": "Assigné par",
+      "progress": "Progression",
+      "noGoals": "Aucun objectif pour le moment",
+      "noGoalsDescription": "Définissez un objectif pour vous-même, ou attendez que votre manager vous en attribue un.",
+      "noTeamGoals": "Aucun objectif d'équipe pour le moment",
+      "noTeamGoalsDescription": "Attribuez un objectif à un subordonné pour commencer à suivre sa progression ici.",
+      "deleteGoalTitle": "Supprimer l'objectif",
+      "deleteGoalConfirm": "Supprimer {title} ? Cette action est irréversible.",
+      "goalDeleted": "Objectif supprimé",
+      "progressUpdated": "Progression mise à jour",
+      "editGoal": "Modifier l'objectif",
+      "targetOptional": "Cible (facultatif)",
+      "deadlineOptional": "Échéance (facultatif)",
+      "createGoal": "Créer l'objectif",
+      "goalUpdated": "Objectif mis à jour",
+      "goalCreated": "Objectif créé",
+      "overdue": "(en retard)",
+      "you": "Vous",
       "chooseEmployee": "Choisissez un employé"
     }
   }

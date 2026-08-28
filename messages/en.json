@@ -319,6 +319,11 @@
       "medium": "Medium",
       "high": "High"
     },
+    "goalStatus": {
+      "not_started": "Not Started",
+      "in_progress": "In Progress",
+      "completed": "Completed"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "HR",
@@ -517,6 +522,31 @@
       "statusUpdated": "Status updated",
       "taskUpdated": "Task updated",
       "taskCreated": "Task created",
+      "chooseEmployee": "Choose an employee"
+    },
+    "goals": {
+      "newGoal": "New goal",
+      "goal": "Goal",
+      "target": "Target",
+      "deadline": "Deadline",
+      "assignedBy": "Assigned by",
+      "progress": "Progress",
+      "noGoals": "No goals yet",
+      "noGoalsDescription": "Set a goal for yourself, or wait for your manager to assign one.",
+      "noTeamGoals": "No team goals yet",
+      "noTeamGoalsDescription": "Assign a goal to a report to start tracking their progress here.",
+      "deleteGoalTitle": "Delete goal",
+      "deleteGoalConfirm": "Delete {title}? This can't be undone.",
+      "goalDeleted": "Goal deleted",
+      "progressUpdated": "Progress updated",
+      "editGoal": "Edit goal",
+      "targetOptional": "Target (optional)",
+      "deadlineOptional": "Deadline (optional)",
+      "createGoal": "Create goal",
+      "goalUpdated": "Goal updated",
+      "goalCreated": "Goal created",
+      "overdue": "(overdue)",
+      "you": "You",
       "chooseEmployee": "Choose an employee"
     }
   }

@@ -319,6 +319,11 @@
       "medium": "متوسطة",
       "high": "عالية"
     },
+    "goalStatus": {
+      "not_started": "لم يبدأ",
+      "in_progress": "قيد التنفيذ",
+      "completed": "مكتمل"
+    },
     "companyDocumentCategory": {
       "legal": "قانوني",
       "hr": "الموارد البشرية",
@@ -517,6 +522,31 @@
       "statusUpdated": "تم تحديث الحالة",
       "taskUpdated": "تم تحديث المهمة",
       "taskCreated": "تم إنشاء المهمة",
+      "chooseEmployee": "اختر موظفًا"
+    },
+    "goals": {
+      "newGoal": "هدف جديد",
+      "goal": "الهدف",
+      "target": "الغاية",
+      "deadline": "الموعد النهائي",
+      "assignedBy": "أُسند بواسطة",
+      "progress": "التقدم",
+      "noGoals": "لا توجد أهداف بعد",
+      "noGoalsDescription": "حدد هدفًا لنفسك، أو انتظر حتى يسند إليك مديرك هدفًا.",
+      "noTeamGoals": "لا توجد أهداف للفريق بعد",
+      "noTeamGoalsDescription": "أسند هدفًا لأحد مرؤوسيك لبدء تتبع تقدمه هنا.",
+      "deleteGoalTitle": "حذف الهدف",
+      "deleteGoalConfirm": "هل تريد حذف {title}؟ لا يمكن التراجع عن هذا الإجراء.",
+      "goalDeleted": "تم حذف الهدف",
+      "progressUpdated": "تم تحديث التقدم",
+      "editGoal": "تعديل الهدف",
+      "targetOptional": "الغاية (اختياري)",
+      "deadlineOptional": "الموعد النهائي (اختياري)",
+      "createGoal": "إنشاء الهدف",
+      "goalUpdated": "تم تحديث الهدف",
+      "goalCreated": "تم إنشاء الهدف",
+      "overdue": "(متأخر)",
+      "you": "أنت",
       "chooseEmployee": "اختر موظفًا"
     }
   }

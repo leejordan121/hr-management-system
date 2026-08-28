@@ -319,6 +319,11 @@
       "medium": "Media",
       "high": "Alta"
     },
+    "goalStatus": {
+      "not_started": "Sin empezar",
+      "in_progress": "En curso",
+      "completed": "Completado"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "RR. HH.",
@@ -517,6 +522,31 @@
       "statusUpdated": "Estado actualizado",
       "taskUpdated": "Tarea actualizada",
       "taskCreated": "Tarea creada",
+      "chooseEmployee": "Elige un empleado"
+    },
+    "goals": {
+      "newGoal": "Nuevo objetivo",
+      "goal": "Objetivo",
+      "target": "Meta",
+      "deadline": "Fecha límite",
+      "assignedBy": "Asignado por",
+      "progress": "Progreso",
+      "noGoals": "Aún no hay objetivos",
+      "noGoalsDescription": "Establece un objetivo para ti, o espera a que tu gerente te asigne uno.",
+      "noTeamGoals": "Aún no hay objetivos de equipo",
+      "noTeamGoalsDescription": "Asigna un objetivo a un subordinado para empezar a seguir su progreso aquí.",
+      "deleteGoalTitle": "Eliminar objetivo",
+      "deleteGoalConfirm": "¿Eliminar {title}? Esto no se puede deshacer.",
+      "goalDeleted": "Objetivo eliminado",
+      "progressUpdated": "Progreso actualizado",
+      "editGoal": "Editar objetivo",
+      "targetOptional": "Meta (opcional)",
+      "deadlineOptional": "Fecha límite (opcional)",
+      "createGoal": "Crear objetivo",
+      "goalUpdated": "Objetivo actualizado",
+      "goalCreated": "Objetivo creado",
+      "overdue": "(atrasado)",
+      "you": "Tú",
       "chooseEmployee": "Elige un empleado"
     }
   }
