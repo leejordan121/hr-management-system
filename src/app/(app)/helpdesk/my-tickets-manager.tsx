@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LifeBuoy, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -45,7 +46,6 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import {
   TICKET_CATEGORY_LABELS,
-  TICKET_STATUS_LABELS,
   type HelpdeskTicket,
   type TicketStatus,
 } from "@/lib/types/helpdesk";
@@ -69,13 +69,17 @@ function formatDateTime(d: string): string {
 
 export function MyTicketsManager({ tickets }: { tickets: HelpdeskTicket[] }) {
   const [formOpen, setFormOpen] = useState(false);
+  const t = useTranslations("modules.helpdesk");
+  const tc = useTranslations("common");
+  const tsCat = useTranslations("statusLabels.ticketCategory");
+  const tsStatus = useTranslations("statusLabels.ticketStatus");
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
         <Button onClick={() => setFormOpen(true)}>
           <Plus />
-          New ticket
+          {t("newTicket")}
         </Button>
       </div>
 
@@ -83,10 +87,10 @@ export function MyTicketsManager({ tickets }: { tickets: HelpdeskTicket[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Category</TableHead>
-              <TableHead>Title</TableHead>
-              <TableHead>Updated</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("category")}</TableHead>
+              <TableHead>{tc("title")}</TableHead>
+              <TableHead>{t("updated")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -95,8 +99,8 @@ export function MyTicketsManager({ tickets }: { tickets: HelpdeskTicket[] }) {
                 <TableCell colSpan={4}>
                   <EmptyState
                     icon={LifeBuoy}
-                    title="No tickets yet"
-                    description="Have a question or issue for HR? Open a ticket and they'll get back to you."
+                    title={t("noTickets")}
+                    description={t("noTicketsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -104,7 +108,7 @@ export function MyTicketsManager({ tickets }: { tickets: HelpdeskTicket[] }) {
               tickets.map((ticket) => (
                 <TableRow key={ticket.id}>
                   <TableCell className="text-muted-foreground">
-                    {TICKET_CATEGORY_LABELS[ticket.category]}
+                    {tsCat(ticket.category)}
                   </TableCell>
                   <TableCell className="font-medium">
                     <Link href={`/helpdesk/${ticket.id}`} className="hover:underline">
@@ -114,7 +118,7 @@ export function MyTicketsManager({ tickets }: { tickets: HelpdeskTicket[] }) {
                   <TableCell className="text-muted-foreground">{formatDateTime(ticket.updated_at)}</TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[ticket.status]}>
-                      {TICKET_STATUS_LABELS[ticket.status]}
+                      {tsStatus(ticket.status)}
                     </Badge>
                   </TableCell>
                 </TableRow>
@@ -138,6 +142,9 @@ function NewTicketDialog({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.helpdesk");
+  const tc = useTranslations("common");
+  const tsCat = useTranslations("statusLabels.ticketCategory");
 
   const form = useForm({
     resolver: zodResolver(createTicketSchema),
@@ -151,7 +158,7 @@ function NewTicketDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Ticket opened");
+      toast.success(t("ticketOpened"));
       onOpenChange(false);
       router.push(`/helpdesk/${result.ticketId}`);
     });
@@ -161,7 +168,7 @@ function NewTicketDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>New ticket</DialogTitle>
+          <DialogTitle>{t("newTicket")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -170,7 +177,7 @@ function NewTicketDialog({
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Category</FormLabel>
+                  <FormLabel>{tc("category")}</FormLabel>
                   <Select items={TICKET_CATEGORY_LABELS} value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger className="w-full">
@@ -178,9 +185,9 @@ function NewTicketDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {Object.entries(TICKET_CATEGORY_LABELS).map(([value, label]) => (
+                      {Object.keys(TICKET_CATEGORY_LABELS).map((value) => (
                         <SelectItem key={value} value={value}>
-                          {label}
+                          {tsCat(value)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -194,7 +201,7 @@ function NewTicketDialog({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Title</FormLabel>
+                  <FormLabel>{tc("title")}</FormLabel>
                   <FormControl>
                     <Input placeholder="Question about my payslip" {...field} />
                   </FormControl>
@@ -207,7 +214,7 @@ function NewTicketDialog({
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Describe your question or issue</FormLabel>
+                  <FormLabel>{t("describeQuestion")}</FormLabel>
                   <FormControl>
                     <Textarea rows={5} {...field} />
                   </FormControl>
@@ -217,7 +224,7 @@ function NewTicketDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Opening..." : "Open ticket"}
+                {isPending ? t("opening") : t("openTicket")}
               </Button>
             </DialogFooter>
           </form>

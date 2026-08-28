@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Send } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -18,7 +19,6 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  TICKET_CATEGORY_LABELS,
   TICKET_STATUS_LABELS,
   type TicketStatus,
 } from "@/lib/types/helpdesk";
@@ -62,6 +62,9 @@ export function TicketThread({
   adminHrOptions: AdminHrOption[];
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.helpdesk");
+  const tsCat = useTranslations("statusLabels.ticketCategory");
+  const tsStatus = useTranslations("statusLabels.ticketStatus");
 
   const canReply = isAdminOrHr || ticket.status !== "closed";
 
@@ -69,7 +72,7 @@ export function TicketThread({
     startTransition(async () => {
       const result = await updateTicketStatus(ticket.id, { status });
       if ("error" in result) toast.error(result.error);
-      else toast.success("Status updated");
+      else toast.success(t("statusUpdated"));
     });
   }
 
@@ -77,7 +80,7 @@ export function TicketThread({
     startTransition(async () => {
       const result = await assignTicket(ticket.id, !assigneeId || assigneeId === UNASSIGNED ? null : assigneeId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Ticket assigned");
+      else toast.success(t("ticketAssigned"));
     });
   }
 
@@ -89,7 +92,7 @@ export function TicketThread({
         toast.error(result.error);
         return;
       }
-      toast.success(nextStatus === "closed" ? "Ticket closed" : "Ticket reopened");
+      toast.success(nextStatus === "closed" ? t("ticketClosed") : t("ticketReopened"));
     });
   }
 
@@ -97,7 +100,7 @@ export function TicketThread({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4 shadow-sm">
         <div className="flex items-center gap-2">
-          <Badge variant="secondary">{TICKET_CATEGORY_LABELS[ticket.category]}</Badge>
+          <Badge variant="secondary">{tsCat(ticket.category)}</Badge>
           {isAdminOrHr ? (
             <Select
               items={TICKET_STATUS_LABELS}
@@ -106,25 +109,25 @@ export function TicketThread({
             >
               <SelectTrigger className="h-8 w-36">
                 <Badge variant={STATUS_BADGE_VARIANT[ticket.status]} className="mr-1">
-                  {TICKET_STATUS_LABELS[ticket.status]}
+                  {tsStatus(ticket.status)}
                 </Badge>
               </SelectTrigger>
               <SelectContent>
-                {Object.entries(TICKET_STATUS_LABELS).map(([value, label]) => (
+                {Object.keys(TICKET_STATUS_LABELS).map((value) => (
                   <SelectItem key={value} value={value}>
-                    {label}
+                    {tsStatus(value)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           ) : (
-            <Badge variant={STATUS_BADGE_VARIANT[ticket.status]}>{TICKET_STATUS_LABELS[ticket.status]}</Badge>
+            <Badge variant={STATUS_BADGE_VARIANT[ticket.status]}>{tsStatus(ticket.status)}</Badge>
           )}
         </div>
 
         {isAdminOrHr ? (
           <Select
-            items={{ [UNASSIGNED]: "Unassigned", ...Object.fromEntries(adminHrOptions.map((a) => [a.id, a.full_name ?? a.email])) }}
+            items={{ [UNASSIGNED]: t("unassigned"), ...Object.fromEntries(adminHrOptions.map((a) => [a.id, a.full_name ?? a.email])) }}
             value={ticket.assigned_to ?? UNASSIGNED}
             onValueChange={handleAssign}
           >
@@ -132,7 +135,7 @@ export function TicketThread({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={UNASSIGNED}>Unassigned</SelectItem>
+              <SelectItem value={UNASSIGNED}>{t("unassigned")}</SelectItem>
               {adminHrOptions.map((a) => (
                 <SelectItem key={a.id} value={a.id}>
                   {a.full_name ?? a.email}
@@ -142,7 +145,7 @@ export function TicketThread({
           </Select>
         ) : (
           <Button variant="outline" size="sm" disabled={isPending} onClick={handleCloseOrReopen}>
-            {ticket.status === "closed" ? "Reopen" : "Close ticket"}
+            {ticket.status === "closed" ? t("reopen") : t("closeTicket")}
           </Button>
         )}
       </div>
@@ -150,7 +153,7 @@ export function TicketThread({
       <div className="space-y-3 rounded-lg border bg-card p-4 shadow-sm">
         {messages.map((message) => {
           const isMine = message.sender_id === currentUserId;
-          const senderName = message.sender?.full_name ?? message.sender?.email ?? "Unknown";
+          const senderName = message.sender?.full_name ?? message.sender?.email ?? t("unknown");
           return (
             <div key={message.id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[80%] rounded-lg px-3 py-2 ${isMine ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
@@ -167,7 +170,7 @@ export function TicketThread({
         <ReplyForm ticketId={ticket.id} />
       ) : (
         <p className="rounded-lg border bg-muted/50 p-3 text-center text-sm text-muted-foreground">
-          This ticket is closed. Reopen it to send another message.
+          {t("ticketClosedMessage")}
         </p>
       )}
     </div>
@@ -176,6 +179,7 @@ export function TicketThread({
 
 function ReplyForm({ ticketId }: { ticketId: string }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.helpdesk");
 
   const form = useForm({
     resolver: zodResolver(messageSchema),
@@ -202,7 +206,7 @@ function ReplyForm({ ticketId }: { ticketId: string }) {
           render={({ field }) => (
             <FormItem className="flex-1">
               <FormControl>
-                <Textarea rows={2} placeholder="Write a reply..." {...field} />
+                <Textarea rows={2} placeholder={t("writeReply")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

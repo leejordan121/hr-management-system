@@ -338,6 +338,20 @@
       "approved": "Aprobada",
       "rejected": "Rechazada"
     },
+    "ticketCategory": {
+      "payroll": "Nómina",
+      "benefits": "Beneficios",
+      "it": "TI",
+      "leave": "Permisos",
+      "general": "General",
+      "other": "Otro"
+    },
+    "ticketStatus": {
+      "open": "Abierto",
+      "in_progress": "En curso",
+      "resolved": "Resuelto",
+      "closed": "Cerrado"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "RR. HH.",
@@ -583,6 +597,28 @@
       "requestRejected": "Solicitud rechazada",
       "approveRequestTitle": "Aprobar solicitud",
       "rejectRequestTitle": "Rechazar solicitud"
+    },
+    "helpdesk": {
+      "newTicket": "Nuevo ticket",
+      "updated": "Actualizado",
+      "noTickets": "Aún no hay tickets",
+      "noTicketsDescription": "¿Tienes una pregunta o problema para RR. HH.? Abre un ticket y te responderán.",
+      "noTicketsReviewDescription": "Los tickets que abran los empleados aparecerán aquí.",
+      "ticketOpened": "Ticket abierto",
+      "describeQuestion": "Describe tu pregunta o problema",
+      "opening": "Abriendo...",
+      "openTicket": "Abrir ticket",
+      "statusUpdated": "Estado actualizado",
+      "ticketAssigned": "Ticket asignado",
+      "ticketClosed": "Ticket cerrado",
+      "ticketReopened": "Ticket reabierto",
+      "unassigned": "Sin asignar",
+      "reopen": "Reabrir",
+      "closeTicket": "Cerrar ticket",
+      "unknown": "Desconocido",
+      "ticketClosedMessage": "Este ticket está cerrado. Reábrelo para enviar otro mensaje.",
+      "writeReply": "Escribe una respuesta...",
+      "assignedTo": "Asignado a"
     }
   }
 }

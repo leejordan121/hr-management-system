@@ -1,6 +1,7 @@
 "use client";
 
 import { LifeBuoy } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/empty-state";
@@ -13,11 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  TICKET_CATEGORY_LABELS,
-  TICKET_STATUS_LABELS,
-  type TicketStatus,
-} from "@/lib/types/helpdesk";
+import { type TicketStatus } from "@/lib/types/helpdesk";
 import type { VariantProps } from "class-variance-authority";
 
 import type { ReviewTicketRow } from "./page";
@@ -36,17 +33,22 @@ function formatDateTime(d: string): string {
 }
 
 export function TicketsReviewManager({ tickets }: { tickets: ReviewTicketRow[] }) {
+  const t = useTranslations("modules.helpdesk");
+  const tc = useTranslations("common");
+  const tsCat = useTranslations("statusLabels.ticketCategory");
+  const tsStatus = useTranslations("statusLabels.ticketStatus");
+
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Employee</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Title</TableHead>
-            <TableHead>Assigned to</TableHead>
-            <TableHead>Updated</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>{tc("employee")}</TableHead>
+            <TableHead>{tc("category")}</TableHead>
+            <TableHead>{tc("title")}</TableHead>
+            <TableHead>{t("assignedTo")}</TableHead>
+            <TableHead>{t("updated")}</TableHead>
+            <TableHead>{tc("status")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -55,8 +57,8 @@ export function TicketsReviewManager({ tickets }: { tickets: ReviewTicketRow[] }
               <TableCell colSpan={6}>
                 <EmptyState
                   icon={LifeBuoy}
-                  title="No tickets yet"
-                  description="Tickets employees open will show up here."
+                  title={t("noTickets")}
+                  description={t("noTicketsReviewDescription")}
                 />
               </TableCell>
             </TableRow>
@@ -70,7 +72,7 @@ export function TicketsReviewManager({ tickets }: { tickets: ReviewTicketRow[] }
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   <Link href={`/helpdesk/${ticket.id}`} className="block">
-                    {TICKET_CATEGORY_LABELS[ticket.category]}
+                    {tsCat(ticket.category)}
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground">
@@ -80,7 +82,7 @@ export function TicketsReviewManager({ tickets }: { tickets: ReviewTicketRow[] }
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   <Link href={`/helpdesk/${ticket.id}`} className="block">
-                    {ticket.assignee?.full_name ?? ticket.assignee?.email ?? "Unassigned"}
+                    {ticket.assignee?.full_name ?? ticket.assignee?.email ?? t("unassigned")}
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground">
@@ -91,7 +93,7 @@ export function TicketsReviewManager({ tickets }: { tickets: ReviewTicketRow[] }
                 <TableCell>
                   <Link href={`/helpdesk/${ticket.id}`} className="block">
                     <Badge variant={STATUS_BADGE_VARIANT[ticket.status]}>
-                      {TICKET_STATUS_LABELS[ticket.status]}
+                      {tsStatus(ticket.status)}
                     </Badge>
                   </Link>
                 </TableCell>

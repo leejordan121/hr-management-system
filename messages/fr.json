@@ -338,6 +338,20 @@
       "approved": "Approuvée",
       "rejected": "Rejetée"
     },
+    "ticketCategory": {
+      "payroll": "Paie",
+      "benefits": "Avantages",
+      "it": "Informatique",
+      "leave": "Congés",
+      "general": "Général",
+      "other": "Autre"
+    },
+    "ticketStatus": {
+      "open": "Ouvert",
+      "in_progress": "En cours",
+      "resolved": "Résolu",
+      "closed": "Fermé"
+    },
     "companyDocumentCategory": {
       "legal": "Juridique",
       "hr": "RH",
@@ -583,6 +597,28 @@
       "requestRejected": "Demande rejetée",
       "approveRequestTitle": "Approuver la demande",
       "rejectRequestTitle": "Rejeter la demande"
+    },
+    "helpdesk": {
+      "newTicket": "Nouveau ticket",
+      "updated": "Mis à jour",
+      "noTickets": "Aucun ticket pour le moment",
+      "noTicketsDescription": "Une question ou un problème pour les RH ? Ouvrez un ticket et ils vous répondront.",
+      "noTicketsReviewDescription": "Les tickets ouverts par les employés apparaîtront ici.",
+      "ticketOpened": "Ticket ouvert",
+      "describeQuestion": "Décrivez votre question ou problème",
+      "opening": "Ouverture...",
+      "openTicket": "Ouvrir le ticket",
+      "statusUpdated": "Statut mis à jour",
+      "ticketAssigned": "Ticket assigné",
+      "ticketClosed": "Ticket fermé",
+      "ticketReopened": "Ticket rouvert",
+      "unassigned": "Non assigné",
+      "reopen": "Rouvrir",
+      "closeTicket": "Fermer le ticket",
+      "unknown": "Inconnu",
+      "ticketClosedMessage": "Ce ticket est fermé. Rouvrez-le pour envoyer un autre message.",
+      "writeReply": "Écrivez une réponse...",
+      "assignedTo": "Assigné à"
     }
   }
 }

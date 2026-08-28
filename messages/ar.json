@@ -338,6 +338,20 @@
       "approved": "موافق عليه",
       "rejected": "مرفوض"
     },
+    "ticketCategory": {
+      "payroll": "الرواتب",
+      "benefits": "المزايا",
+      "it": "تقنية المعلومات",
+      "leave": "الإجازات",
+      "general": "عام",
+      "other": "أخرى"
+    },
+    "ticketStatus": {
+      "open": "مفتوحة",
+      "in_progress": "قيد المعالجة",
+      "resolved": "تم الحل",
+      "closed": "مغلقة"
+    },
     "companyDocumentCategory": {
       "legal": "قانوني",
       "hr": "الموارد البشرية",
@@ -583,6 +597,28 @@
       "requestRejected": "تم رفض الطلب",
       "approveRequestTitle": "الموافقة على الطلب",
       "rejectRequestTitle": "رفض الطلب"
+    },
+    "helpdesk": {
+      "newTicket": "تذكرة جديدة",
+      "updated": "آخر تحديث",
+      "noTickets": "لا توجد تذاكر بعد",
+      "noTicketsDescription": "هل لديك سؤال أو مشكلة تخص الموارد البشرية؟ افتح تذكرة وسيتواصلون معك.",
+      "noTicketsReviewDescription": "ستظهر هنا التذاكر التي يفتحها الموظفون.",
+      "ticketOpened": "تم فتح التذكرة",
+      "describeQuestion": "صف سؤالك أو مشكلتك",
+      "opening": "جارٍ الفتح...",
+      "openTicket": "فتح التذكرة",
+      "statusUpdated": "تم تحديث الحالة",
+      "ticketAssigned": "تم إسناد التذكرة",
+      "ticketClosed": "تم إغلاق التذكرة",
+      "ticketReopened": "تم إعادة فتح التذكرة",
+      "unassigned": "غير مسندة",
+      "reopen": "إعادة الفتح",
+      "closeTicket": "إغلاق التذكرة",
+      "unknown": "غير معروف",
+      "ticketClosedMessage": "هذه التذكرة مغلقة. أعد فتحها لإرسال رسالة أخرى.",
+      "writeReply": "اكتب ردًا...",
+      "assignedTo": "مُسندة إلى"
     }
   }
 }

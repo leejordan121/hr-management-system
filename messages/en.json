@@ -338,6 +338,20 @@
       "approved": "Approved",
       "rejected": "Rejected"
     },
+    "ticketCategory": {
+      "payroll": "Payroll",
+      "benefits": "Benefits",
+      "it": "IT",
+      "leave": "Leave",
+      "general": "General",
+      "other": "Other"
+    },
+    "ticketStatus": {
+      "open": "Open",
+      "in_progress": "In Progress",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "HR",
@@ -583,6 +597,28 @@
       "requestRejected": "Request rejected",
       "approveRequestTitle": "Approve request",
       "rejectRequestTitle": "Reject request"
+    },
+    "helpdesk": {
+      "newTicket": "New ticket",
+      "updated": "Updated",
+      "noTickets": "No tickets yet",
+      "noTicketsDescription": "Have a question or issue for HR? Open a ticket and they'll get back to you.",
+      "noTicketsReviewDescription": "Tickets employees open will show up here.",
+      "ticketOpened": "Ticket opened",
+      "describeQuestion": "Describe your question or issue",
+      "opening": "Opening...",
+      "openTicket": "Open ticket",
+      "statusUpdated": "Status updated",
+      "ticketAssigned": "Ticket assigned",
+      "ticketClosed": "Ticket closed",
+      "ticketReopened": "Ticket reopened",
+      "unassigned": "Unassigned",
+      "reopen": "Reopen",
+      "closeTicket": "Close ticket",
+      "unknown": "Unknown",
+      "ticketClosedMessage": "This ticket is closed. Reopen it to send another message.",
+      "writeReply": "Write a reply...",
+      "assignedTo": "Assigned to"
     }
   }
 }
