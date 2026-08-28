@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -9,6 +10,7 @@ import type { Expense } from "@/lib/types/expense";
 import { MyExpensesManager } from "./my-expenses-manager";
 
 export default async function ExpensesPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (!profile.company_id) redirect("/");
@@ -39,7 +41,7 @@ export default async function ExpensesPage() {
 
   return (
     <>
-      <SiteHeader title="My Expenses" />
+      <SiteHeader title={t("/expenses")} />
       <div className="flex-1 p-6">
         <MyExpensesManager
           categories={categories ?? []}

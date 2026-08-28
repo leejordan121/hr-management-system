@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarCheck, Check, Download, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -34,7 +35,6 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  LEAVE_REQUEST_STATUS_LABELS,
   type LeaveRequest,
   type LeaveRequestStatus,
 } from "@/lib/types/leave";
@@ -63,6 +63,9 @@ export function TeamLeaveManager({ requests }: { requests: TeamLeaveRequestRow[]
     request: TeamLeaveRequestRow;
     action: "approved" | "rejected";
   } | null>(null);
+  const t = useTranslations("modules.leave");
+  const tc = useTranslations("common");
+  const ts = useTranslations("statusLabels.leave");
 
   async function handleViewAttachment(requestId: string) {
     const result = await getLeaveAttachmentUrl(requestId);
@@ -79,11 +82,11 @@ export function TeamLeaveManager({ requests }: { requests: TeamLeaveRequestRow[]
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Leave type</TableHead>
-              <TableHead>Dates</TableHead>
-              <TableHead>Days</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("leaveType")}</TableHead>
+              <TableHead>{t("dates")}</TableHead>
+              <TableHead>{t("days")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-32" />
             </TableRow>
           </TableHeader>
@@ -93,8 +96,8 @@ export function TeamLeaveManager({ requests }: { requests: TeamLeaveRequestRow[]
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={CalendarCheck}
-                    title="No leave requests"
-                    description="Requests from your team will show up here for review."
+                    title={t("noLeaveRequests")}
+                    description={t("noLeaveRequestsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -124,7 +127,7 @@ export function TeamLeaveManager({ requests }: { requests: TeamLeaveRequestRow[]
                   </TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[request.status]}>
-                      {LEAVE_REQUEST_STATUS_LABELS[request.status]}
+                      {ts(request.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -191,6 +194,8 @@ function ReviewDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.leave");
+  const tc = useTranslations("common");
 
   const form = useForm({
     resolver: zodResolver(leaveReviewSchema),
@@ -205,7 +210,7 @@ function ReviewDialog({
         return;
       }
       toast.success(
-        action === "approved" ? "Leave request approved" : "Leave request rejected",
+        action === "approved" ? t("leaveRequestApproved") : t("leaveRequestRejected"),
       );
       onOpenChange(false);
     });
@@ -218,12 +223,12 @@ function ReviewDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {action === "approved" ? "Approve" : "Reject"} leave request
+            {action === "approved" ? t("approveLeaveRequestTitle") : t("rejectLeaveRequestTitle")}
           </DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
           {employeeName} · {request.leave_types?.name} ·{" "}
-          {request.days_count} day{request.days_count === 1 ? "" : "s"}
+          {t("dayCount", { count: request.days_count })}
         </p>
         {request.reason && (
           <p className="rounded-md bg-muted p-3 text-sm">{request.reason}</p>
@@ -235,7 +240,7 @@ function ReviewDialog({
               name="review_notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{t("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -250,10 +255,10 @@ function ReviewDialog({
                 disabled={isPending}
               >
                 {isPending
-                  ? "Saving..."
+                  ? tc("saving")
                   : action === "approved"
-                    ? "Approve"
-                    : "Reject"}
+                    ? tc("approve")
+                    : tc("reject")}
               </Button>
             </DialogFooter>
           </form>

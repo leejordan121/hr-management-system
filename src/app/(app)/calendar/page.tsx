@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { buildMonthCalendar } from "@/lib/calendar/build-month-calendar";
@@ -23,6 +24,7 @@ export default async function CalendarPage({
 }: {
   searchParams: Promise<{ year?: string; month?: string }>;
 }) {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -101,7 +103,7 @@ export default async function CalendarPage({
 
   return (
     <>
-      <SiteHeader title="Calendar" />
+      <SiteHeader title={t("/calendar")} />
       <div className="flex-1 p-6">
         <CalendarManager
           year={year}

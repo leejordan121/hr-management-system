@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -31,6 +32,7 @@ export function NotificationBell() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const router = useRouter();
+  const t = useTranslations("header");
 
   useEffect(() => {
     const supabase = createClient();
@@ -112,11 +114,11 @@ export function NotificationBell() {
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
-        <span className="sr-only">Notifications</span>
+        <span className="sr-only">{t("notifications")}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
         {notifications.length === 0 ? (
-          <div className="px-2 py-4 text-center text-sm text-muted-foreground">No notifications yet</div>
+          <div className="px-2 py-4 text-center text-sm text-muted-foreground">{t("noNotifications")}</div>
         ) : (
           notifications.map((notification) => (
             <DropdownMenuItem key={notification.id} onClick={() => handleSelect(notification)} className="flex-col items-start gap-0.5">
@@ -132,10 +134,10 @@ export function NotificationBell() {
         )}
         <div className="flex items-center justify-between border-t px-2 py-1.5">
           <Button variant="ghost" size="sm" disabled={unreadCount === 0} onClick={handleMarkAllRead}>
-            Mark all read
+            {t("markAllRead")}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => router.push("/notifications")}>
-            View all
+            {t("viewAll")}
           </Button>
         </div>
       </DropdownMenuContent>

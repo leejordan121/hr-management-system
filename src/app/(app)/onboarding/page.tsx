@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -12,6 +13,7 @@ export type OnboardingListRow = Onboarding & {
 };
 
 export default async function OnboardingPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "company_admin" && profile.role !== "hr") {
@@ -32,7 +34,7 @@ export default async function OnboardingPage() {
 
   return (
     <>
-      <SiteHeader title="Onboarding" />
+      <SiteHeader title={t("/onboarding")} />
       <div className="flex-1 p-6">
         <OnboardingTrackingManager rows={onboardings ?? []} />
       </div>

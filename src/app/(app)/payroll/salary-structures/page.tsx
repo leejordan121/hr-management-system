@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { pickCurrentStructurePerEmployee } from "@/lib/payroll/run-payroll";
@@ -21,6 +22,7 @@ export type PayrollEmployee = {
 };
 
 export default async function SalaryStructuresPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "company_admin" && profile.role !== "hr") redirect("/");
@@ -73,7 +75,7 @@ export default async function SalaryStructuresPage() {
 
   return (
     <>
-      <SiteHeader title="Salary Structures" />
+      <SiteHeader title={t("/payroll/salary-structures")} />
       <div className="flex-1 p-6">
         <SalaryStructuresManager
           employees={employees ?? []}

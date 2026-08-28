@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -11,6 +12,7 @@ import { LoansManager } from "./loans-manager";
 export type LoanEmployee = { id: string; full_name: string | null; email: string };
 
 export default async function LoansPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "company_admin" && profile.role !== "hr") redirect("/");
@@ -53,7 +55,7 @@ export default async function LoansPage() {
 
   return (
     <>
-      <SiteHeader title="Loans & Advances" />
+      <SiteHeader title={t("/payroll/loans")} />
       <div className="flex-1 p-6">
         <LoansManager
           employees={employees ?? []}

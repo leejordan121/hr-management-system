@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -10,6 +11,7 @@ import { ApprovalChainsManager } from "./approval-chains-manager";
 export type ChainWithSteps = ApprovalChain & { steps: ApprovalChainStep[] };
 
 export default async function ApprovalChainsPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "company_admin" && profile.role !== "hr") redirect("/");
@@ -37,7 +39,7 @@ export default async function ApprovalChainsPage() {
 
   return (
     <>
-      <SiteHeader title="Approval Chains" />
+      <SiteHeader title={t("/company/approval-chains")} />
       <div className="flex-1 p-6">
         <ApprovalChainsManager chains={chainsWithSteps} />
       </div>

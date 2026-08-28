@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { summarizeAuditLog } from "@/lib/audit/summarize";
@@ -15,6 +16,7 @@ export default async function AuditLogsPage({
 }: {
   searchParams: Promise<{ days?: string }>;
 }) {
+  const t = await getTranslations("pageTitles");
   const { days: daysParam } = await searchParams;
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
@@ -57,7 +59,7 @@ export default async function AuditLogsPage({
 
   return (
     <>
-      <SiteHeader title="Audit Logs" />
+      <SiteHeader title={t("/company/audit-logs")} />
       <div className="flex-1 p-6">
         <AuditLogsManager key={windowDays} rows={rows} windowDays={windowDays} />
       </div>

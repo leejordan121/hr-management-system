@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -8,6 +9,7 @@ import type { LeaveType } from "@/lib/types/leave";
 import { LeaveTypesManager } from "./leave-types-manager";
 
 export default async function LeaveTypesPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -24,7 +26,7 @@ export default async function LeaveTypesPage() {
 
   return (
     <>
-      <SiteHeader title="Leave Types" />
+      <SiteHeader title={t("/company/leave-types")} />
       <div className="flex-1 p-6">
         <LeaveTypesManager
           companyId={profile.company_id}

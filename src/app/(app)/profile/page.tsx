@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -24,6 +25,7 @@ export type MyProfileData = {
 };
 
 export default async function MyProfilePage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -50,7 +52,7 @@ export default async function MyProfilePage() {
 
   return (
     <>
-      <SiteHeader title="My Profile" />
+      <SiteHeader title={t("/profile")} />
       <div className="flex-1 p-6">
         <MyProfileManager profile={data!} pendingDateOfBirthChange={pendingDateOfBirthChange} />
       </div>

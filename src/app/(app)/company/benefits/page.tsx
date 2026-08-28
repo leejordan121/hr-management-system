@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
@@ -15,6 +16,7 @@ export type EnrollmentRow = BenefitEnrollment & {
 export type SelectableEmployee = { id: string; full_name: string | null; email: string };
 
 export default async function CompanyBenefitsPage() {
+  const t = await getTranslations("pageTitles");
   const check = await requireCompanyAdminOrHr();
   if (!check.ok) redirect("/");
 
@@ -53,7 +55,7 @@ export default async function CompanyBenefitsPage() {
 
   return (
     <>
-      <SiteHeader title="Company Benefits" />
+      <SiteHeader title={t("/company/benefits")} />
       <div className="flex-1 p-6">
         <BenefitsManager
           plans={plans ?? []}

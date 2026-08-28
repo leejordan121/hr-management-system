@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -8,6 +9,7 @@ import type { Shift } from "@/lib/types/shift";
 import { ShiftsManager } from "./shifts-manager";
 
 export default async function ShiftsPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -24,7 +26,7 @@ export default async function ShiftsPage() {
 
   return (
     <>
-      <SiteHeader title="Shifts" />
+      <SiteHeader title={t("/company/shifts")} />
       <div className="flex-1 p-6">
         <ShiftsManager
           companyId={profile.company_id}

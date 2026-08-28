@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -15,6 +16,7 @@ export type MyReferralRow = EmployeeReferral & {
 export type SelectablePosition = { id: string; title: string };
 
 export default async function ReferralsPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -39,7 +41,7 @@ export default async function ReferralsPage() {
 
   return (
     <>
-      <SiteHeader title="My Referrals" />
+      <SiteHeader title={t("/referrals")} />
       <div className="flex-1 p-6">
         <MyReferralsManager referrals={referrals ?? []} positions={positions ?? []} />
       </div>

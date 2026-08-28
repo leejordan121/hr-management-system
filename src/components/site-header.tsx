@@ -1,3 +1,4 @@
+import { LanguageSwitcher } from "@/components/language-switcher"
 import { NotificationBell } from "@/components/notification-bell"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
@@ -12,6 +13,7 @@ export function SiteHeader({ title }: { title: string }) {
       <div className="ml-auto flex items-center gap-2">
         <NotificationBell />
         <ThemeToggle />
+        <LanguageSwitcher />
       </div>
     </header>
   )

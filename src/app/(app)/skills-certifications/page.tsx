@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -12,6 +13,7 @@ export type EmployeeSkillRow = EmployeeSkill & {
 };
 
 export default async function SkillsCertificationsPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -40,7 +42,7 @@ export default async function SkillsCertificationsPage() {
 
   return (
     <>
-      <SiteHeader title="Skills & Certifications" />
+      <SiteHeader title={t("/skills-certifications")} />
       <div className="flex-1 p-6">
         <SkillsCertificationsManager
           employeeSkills={employeeSkills ?? []}

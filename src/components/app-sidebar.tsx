@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useTranslations } from "next-intl"
 import {
   Activity,
   Banknote,
@@ -340,6 +341,8 @@ const SUPER_ADMIN_NAV = [
 
 export function AppSidebar({ profile }: { profile: Profile }) {
   const pathname = usePathname()
+  const t = useTranslations("nav")
+  const tGroup = useTranslations("navGroups")
 
   const showCompanyNav =
     profile.role === "company_admin" || profile.role === "hr"
@@ -377,11 +380,11 @@ export function AppSidebar({ profile }: { profile: Profile }) {
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     isActive={pathname === item.url}
-                    tooltip={item.title}
+                    tooltip={t(item.url)}
                     render={<Link href={item.url} />}
                   >
                     <item.icon className={item.color} />
-                    <span>{item.title}</span>
+                    <span>{t(item.url)}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -390,11 +393,11 @@ export function AppSidebar({ profile }: { profile: Profile }) {
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname === item.url}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -404,18 +407,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showCompanyNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Employees</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("employees")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {EMPLOYEES_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -426,18 +429,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showTeamNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Team</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("team")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {TEAM_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -448,18 +451,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showCompanyNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Payroll</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("payroll")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {PAYROLL_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -470,18 +473,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showCompanyNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Time Tracking</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("timeTracking")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {TIME_TRACKING_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -492,18 +495,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showCompanyNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Employee Requests</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("employeeRequests")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {EMPLOYEE_REQUESTS_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -514,18 +517,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showCompanyNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Helpdesk</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("helpdesk")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {HELPDESK_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -536,18 +539,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showCompanyNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Benefits</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("benefits")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {BENEFIT_CLAIMS_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -558,18 +561,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showCompanyNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Recruitment</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("recruitment")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {RECRUITMENT_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -580,18 +583,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showCompanyNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Reports</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("reports")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {REPORTS_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -608,11 +611,11 @@ export function AppSidebar({ profile }: { profile: Profile }) {
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname === item.url}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -623,18 +626,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showCompanyNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Company</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("company")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {COMPANY_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname === item.url}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -645,18 +648,18 @@ export function AppSidebar({ profile }: { profile: Profile }) {
 
         {showSuperAdminNav && (
           <SidebarGroup>
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
+            <SidebarGroupLabel>{tGroup("platform")}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {SUPER_ADMIN_NAV.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={pathname.startsWith(item.url)}
-                      tooltip={item.title}
+                      tooltip={t(item.url)}
                       render={<Link href={item.url} />}
                     >
                       <item.icon className={item.color} />
-                      <span>{item.title}</span>
+                      <span>{t(item.url)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}

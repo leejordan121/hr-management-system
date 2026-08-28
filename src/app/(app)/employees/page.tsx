@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -18,6 +19,7 @@ export default async function EmployeesPage({
 }: {
   searchParams: Promise<{ status?: string; department?: string }>;
 }) {
+  const t = await getTranslations("pageTitles");
   const { status, department } = await searchParams;
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
@@ -56,7 +58,7 @@ export default async function EmployeesPage({
 
   return (
     <>
-      <SiteHeader title="Employees" />
+      <SiteHeader title={t("/employees")} />
       <div className="flex-1 p-6">
         <EmployeeDirectory
           // Force a fresh mount whenever the URL filters change — a plain

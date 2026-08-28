@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -14,6 +15,7 @@ export default async function PayRunDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations("pageTitles");
   const { id } = await params;
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
@@ -59,7 +61,7 @@ export default async function PayRunDetailPage({
 
   return (
     <>
-      <SiteHeader title="Pay Run" />
+      <SiteHeader title={t("/payroll/runs/[id]")} />
       <div className="flex-1 p-6">
         <PayRunDetail
           payRun={payRun}

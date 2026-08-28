@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import {
   Activity,
   Bell,
@@ -90,12 +91,13 @@ function SettingsSection({ title, links }: { title: string; links: SettingsLink[
 }
 
 export default async function CompanySettingsPage() {
+  const t = await getTranslations("pageTitles");
   const check = await requireCompanyAdminOrHr();
   if (!check.ok) redirect("/");
 
   return (
     <>
-      <SiteHeader title="Settings" />
+      <SiteHeader title={t("/company/settings")} />
       <div className="flex-1 space-y-8 p-6">
         <SettingsSection title="Company" links={COMPANY_SETTINGS} />
         <SettingsSection title="HR" links={HR_SETTINGS} />

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -17,6 +18,7 @@ export type AssignableEmployee = { id: string; full_name: string | null; email: 
 export type SelectableProject = { id: string; name: string };
 
 export default async function TeamTasksPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (
@@ -68,7 +70,7 @@ export default async function TeamTasksPage() {
 
   return (
     <>
-      <SiteHeader title="Team Tasks" />
+      <SiteHeader title={t("/tasks/team")} />
       <div className="flex-1 p-6">
         <TeamTasksManager
           tasks={tasks ?? []}

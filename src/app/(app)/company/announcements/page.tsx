@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { appliesToEmployee } from "@/lib/holidays/resolve-holidays";
@@ -10,6 +11,7 @@ import type { Branch, Department } from "@/lib/types/company";
 import { AnnouncementsManager } from "./announcements-manager";
 
 export default async function AnnouncementsPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -57,7 +59,7 @@ export default async function AnnouncementsPage() {
 
   return (
     <>
-      <SiteHeader title="Announcements" />
+      <SiteHeader title={t("/company/announcements")} />
       <div className="flex-1 p-6">
         <AnnouncementsManager
           announcements={visibleAnnouncements}

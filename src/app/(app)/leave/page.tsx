@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import type { Holiday } from "@/lib/types/holiday";
@@ -12,6 +13,7 @@ type LeaveRequestRow = LeaveRequest & { leave_types: { name: string } | null };
 type LeaveBalanceRow = LeaveBalance & { leave_types: { name: string } | null };
 
 export default async function LeavePage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (!profile.company_id) redirect("/");
@@ -50,7 +52,7 @@ export default async function LeavePage() {
 
   return (
     <>
-      <SiteHeader title="My Leave" />
+      <SiteHeader title={t("/leave")} />
       <div className="flex-1 p-6">
         <MyLeaveManager
           leaveTypes={leaveTypes ?? []}

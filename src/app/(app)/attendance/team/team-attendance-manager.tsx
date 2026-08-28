@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft, ChevronRight, Pencil, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -100,6 +101,8 @@ export function TeamAttendanceManager({
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Employee | null>(null);
+  const t = useTranslations("modules.attendance");
+  const ts = useTranslations("statusLabels.attendance");
 
   const recordByEmployee = new Map(records.map((r) => [r.employee_id, r]));
 
@@ -140,11 +143,11 @@ export function TeamAttendanceManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Check-in</TableHead>
-              <TableHead>Check-out</TableHead>
-              <TableHead>Worked</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("employee")}</TableHead>
+              <TableHead>{t("checkIn")}</TableHead>
+              <TableHead>{t("checkOut")}</TableHead>
+              <TableHead>{t("worked")}</TableHead>
+              <TableHead>{t("status")}</TableHead>
               {canEdit && <TableHead className="w-10" />}
             </TableRow>
           </TableHeader>
@@ -154,8 +157,8 @@ export function TeamAttendanceManager({
                 <TableCell colSpan={canEdit ? 6 : 5}>
                   <EmptyState
                     icon={Users}
-                    title="No one to show"
-                    description="Employees who report to you will show up here."
+                    title={t("noOneToShow")}
+                    description={t("noOneToShowDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -179,11 +182,11 @@ export function TeamAttendanceManager({
                   <TableCell>
                     {record ? (
                       <Badge variant={STATUS_BADGE_VARIANT[record.status]}>
-                        {ATTENDANCE_STATUS_LABELS[record.status]}
+                        {ts(record.status)}
                       </Badge>
                     ) : (
                       <span className="text-sm text-muted-foreground">
-                        No record
+                        {t("noRecord")}
                       </span>
                     )}
                   </TableCell>
@@ -231,6 +234,9 @@ function EntryDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.attendance");
+  const tc = useTranslations("common");
+  const ts = useTranslations("statusLabels.attendance");
 
   const form = useForm({
     resolver: zodResolver(attendanceEntrySchema),
@@ -253,7 +259,7 @@ function EntryDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Attendance updated");
+      toast.success(t("attendanceUpdated"));
       onOpenChange(false);
     });
   }
@@ -273,7 +279,7 @@ function EntryDialog({
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Status</FormLabel>
+                  <FormLabel>{t("status")}</FormLabel>
                   <Select
                     items={ATTENDANCE_STATUS_LABELS}
                     value={field.value}
@@ -287,7 +293,7 @@ function EntryDialog({
                     <SelectContent>
                       {ATTENDANCE_STATUS_VALUES.map((status) => (
                         <SelectItem key={status} value={status}>
-                          {ATTENDANCE_STATUS_LABELS[status]}
+                          {ts(status)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -302,7 +308,7 @@ function EntryDialog({
                 name="check_in"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Check-in</FormLabel>
+                    <FormLabel>{t("checkIn")}</FormLabel>
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>
@@ -315,7 +321,7 @@ function EntryDialog({
                 name="check_out"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Check-out</FormLabel>
+                    <FormLabel>{t("checkOut")}</FormLabel>
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>
@@ -328,7 +334,7 @@ function EntryDialog({
                 name="break_start"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Break start</FormLabel>
+                    <FormLabel>{t("breakStart")}</FormLabel>
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>
@@ -341,7 +347,7 @@ function EntryDialog({
                 name="break_end"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Break end</FormLabel>
+                    <FormLabel>{t("breakEnd")}</FormLabel>
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>
@@ -355,7 +361,7 @@ function EntryDialog({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes</FormLabel>
+                  <FormLabel>{t("notes")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -365,7 +371,7 @@ function EntryDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save"}
+                {isPending ? tc("saving") : tc("save")}
               </Button>
             </DialogFooter>
           </form>

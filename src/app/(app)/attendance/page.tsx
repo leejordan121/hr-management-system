@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { CalendarOff, Clock } from "lucide-react";
 
@@ -17,7 +18,6 @@ import { getEffectiveShift } from "@/lib/shifts/effective-shift";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import {
-  ATTENDANCE_STATUS_LABELS,
   computeWorkedMinutes,
   formatMinutes,
   type AttendanceRecord,
@@ -47,6 +47,9 @@ function todayStr() {
 }
 
 export default async function AttendancePage() {
+  const t = await getTranslations("pageTitles");
+  const tm = await getTranslations("modules.attendance");
+  const ts = await getTranslations("statusLabels.attendance");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (!profile.company_id) redirect("/");
@@ -78,13 +81,13 @@ export default async function AttendancePage() {
 
   return (
     <>
-      <SiteHeader title="My Attendance" />
+      <SiteHeader title={t("/attendance")} />
       <div className="flex-1 space-y-6 p-6">
         {todaysHoliday && (
           <div className="flex items-center gap-2 rounded-xl border bg-card p-4 text-sm">
             <CalendarOff className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
             <span>
-              Today is a holiday: <span className="font-medium">{todaysHoliday.name}</span>
+              {tm("todayIsHoliday")} <span className="font-medium">{todaysHoliday.name}</span>
             </span>
           </div>
         )}
@@ -108,17 +111,17 @@ export default async function AttendancePage() {
 
         <div>
           <h2 className="mb-3 text-sm font-medium text-muted-foreground">
-            Recent history
+            {tm("recentHistory")}
           </h2>
           <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Check-in</TableHead>
-                  <TableHead>Check-out</TableHead>
-                  <TableHead>Worked</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{tm("date")}</TableHead>
+                  <TableHead>{tm("checkIn")}</TableHead>
+                  <TableHead>{tm("checkOut")}</TableHead>
+                  <TableHead>{tm("worked")}</TableHead>
+                  <TableHead>{tm("status")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -128,7 +131,7 @@ export default async function AttendancePage() {
                       colSpan={5}
                       className="h-24 text-center text-muted-foreground"
                     >
-                      No attendance history yet.
+                      {tm("noHistory")}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -162,7 +165,7 @@ export default async function AttendancePage() {
                       </TableCell>
                       <TableCell>
                         <Badge variant={STATUS_BADGE_VARIANT[record.status]}>
-                          {ATTENDANCE_STATUS_LABELS[record.status]}
+                          {ts(record.status)}
                         </Badge>
                       </TableCell>
                     </TableRow>

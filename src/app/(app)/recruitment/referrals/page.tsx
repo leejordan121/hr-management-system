@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
@@ -13,6 +14,7 @@ export type ReviewReferralRow = EmployeeReferral & {
 };
 
 export default async function ReferralsReviewPage() {
+  const t = await getTranslations("pageTitles");
   const check = await requireCompanyAdminOrHr();
   if (!check.ok) redirect("/");
 
@@ -29,7 +31,7 @@ export default async function ReferralsReviewPage() {
 
   return (
     <>
-      <SiteHeader title="Employee Referrals" />
+      <SiteHeader title={t("/recruitment/referrals")} />
       <div className="flex-1 p-6">
         <ReferralsReviewManager referrals={referrals ?? []} />
       </div>

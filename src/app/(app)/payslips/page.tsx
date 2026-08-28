@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -12,6 +13,7 @@ export type PayslipRow = Payslip & {
 };
 
 export default async function PayslipsPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -46,7 +48,7 @@ export default async function PayslipsPage() {
 
   return (
     <>
-      <SiteHeader title="My Payslips" />
+      <SiteHeader title={t("/payslips")} />
       <div className="flex-1 p-6">
         <MyPayslipsManager
           payslips={payslips ?? []}

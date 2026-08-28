@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -26,6 +27,7 @@ export type DirectoryPerson = {
 };
 
 export default async function DirectoryPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -47,7 +49,7 @@ export default async function DirectoryPage() {
 
   return (
     <>
-      <SiteHeader title="Company Directory" />
+      <SiteHeader title={t("/directory")} />
       <div className="flex-1 p-6">
         <DirectoryManager people={people ?? []} departments={departments ?? []} branches={branches ?? []} />
       </div>

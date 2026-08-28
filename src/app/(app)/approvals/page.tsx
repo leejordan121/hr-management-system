@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -12,6 +13,7 @@ import { ApprovalsManager, type PendingApprovalRow } from "./approvals-manager";
 type EmployeeRef = { full_name: string | null; email: string } | null;
 
 export default async function ApprovalsPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (
@@ -239,7 +241,7 @@ export default async function ApprovalsPage() {
 
   return (
     <>
-      <SiteHeader title="Approvals" />
+      <SiteHeader title={t("/approvals")} />
       <div className="flex-1 p-6">
         <ApprovalsManager rows={rows} />
       </div>

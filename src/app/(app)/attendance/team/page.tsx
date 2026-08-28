@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -17,6 +18,7 @@ export default async function TeamAttendancePage({
 }: {
   searchParams: Promise<{ date?: string }>;
 }) {
+  const t = await getTranslations("pageTitles");
   const { date } = await searchParams;
   const selectedDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : todayStr();
 
@@ -58,7 +60,7 @@ export default async function TeamAttendancePage({
 
   return (
     <>
-      <SiteHeader title="Team Attendance" />
+      <SiteHeader title={t("/attendance/team")} />
       <div className="flex-1 p-6">
         <TeamAttendanceManager
           date={selectedDate}

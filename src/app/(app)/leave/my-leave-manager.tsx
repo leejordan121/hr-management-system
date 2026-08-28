@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarOff, Download, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -45,7 +46,6 @@ import { resolveHolidayDatesInRange } from "@/lib/holidays/resolve-holidays";
 import { countBusinessDays } from "@/lib/leave/business-days";
 import type { Holiday } from "@/lib/types/holiday";
 import {
-  LEAVE_REQUEST_STATUS_LABELS,
   type LeaveBalance,
   type LeaveRequest,
   type LeaveRequestStatus,
@@ -87,6 +87,9 @@ export function MyLeaveManager({
 }) {
   const [requestOpen, setRequestOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.leave");
+  const tc = useTranslations("common");
+  const ts = useTranslations("statusLabels.leave");
 
   const usageByType = useMemo(() => {
     const map = new Map<string, { used: number; pending: number }>();
@@ -114,11 +117,11 @@ export function MyLeaveManager({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium text-muted-foreground">
-          {currentYear} leave balance
+          {t("yearLeaveBalance", { year: currentYear })}
         </h2>
         <Button onClick={() => setRequestOpen(true)}>
           <Plus />
-          Request leave
+          {t("requestLeave")}
         </Button>
       </div>
 
@@ -126,11 +129,11 @@ export function MyLeaveManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Leave type</TableHead>
-              <TableHead>Allocated</TableHead>
-              <TableHead>Used</TableHead>
-              <TableHead>Pending</TableHead>
-              <TableHead>Remaining</TableHead>
+              <TableHead>{t("leaveType")}</TableHead>
+              <TableHead>{t("allocated")}</TableHead>
+              <TableHead>{t("used")}</TableHead>
+              <TableHead>{t("pending")}</TableHead>
+              <TableHead>{t("remaining")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -139,8 +142,8 @@ export function MyLeaveManager({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={CalendarOff}
-                    title="No leave allocated yet"
-                    description="HR hasn't set up your leave balances for this year yet."
+                    title={t("noLeaveAllocated")}
+                    description={t("noLeaveAllocatedDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -177,16 +180,16 @@ export function MyLeaveManager({
 
       <div>
         <h2 className="mb-3 text-sm font-medium text-muted-foreground">
-          My requests
+          {t("myRequests")}
         </h2>
         <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Leave type</TableHead>
-                <TableHead>Dates</TableHead>
-                <TableHead>Days</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t("leaveType")}</TableHead>
+                <TableHead>{t("dates")}</TableHead>
+                <TableHead>{t("days")}</TableHead>
+                <TableHead>{tc("status")}</TableHead>
                 <TableHead className="w-10" />
               </TableRow>
             </TableHeader>
@@ -194,7 +197,7 @@ export function MyLeaveManager({
               {requests.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                    No leave requests yet.
+                    {t("noRequestsYet")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -220,7 +223,7 @@ export function MyLeaveManager({
                     </TableCell>
                     <TableCell>
                       <Badge variant={STATUS_BADGE_VARIANT[request.status]}>
-                        {LEAVE_REQUEST_STATUS_LABELS[request.status]}
+                        {ts(request.status)}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -243,11 +246,11 @@ export function MyLeaveManager({
                               startTransition(async () => {
                                 const result = await cancelLeaveRequest(request.id);
                                 if ("error" in result) toast.error(result.error);
-                                else toast.success("Request cancelled");
+                                else toast.success(t("requestCancelled"));
                               })
                             }
                           >
-                            Cancel
+                            {t("cancel")}
                           </Button>
                         )}
                       </div>
@@ -286,6 +289,8 @@ function RequestLeaveDialog({
 }) {
   const [isPending, startTransition] = useTransition();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const t = useTranslations("modules.leave");
+  const tc = useTranslations("common");
 
   const form = useForm({
     resolver: zodResolver(leaveRequestSchema),
@@ -317,7 +322,7 @@ function RequestLeaveDialog({
 
   function onSubmit(values: LeaveRequestInput) {
     if (selectedType?.requires_attachment && !selectedFile) {
-      toast.error("This leave type requires an attachment.");
+      toast.error(t("attachmentRequired"));
       return;
     }
 
@@ -334,7 +339,7 @@ function RequestLeaveDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Leave request submitted");
+      toast.success(t("leaveRequestSubmitted"));
       form.reset();
       setSelectedFile(null);
       onOpenChange(false);
@@ -345,7 +350,7 @@ function RequestLeaveDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Request leave</DialogTitle>
+          <DialogTitle>{t("requestLeave")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -354,7 +359,7 @@ function RequestLeaveDialog({
               name="leave_type_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Leave type</FormLabel>
+                  <FormLabel>{t("leaveType")}</FormLabel>
                   <Select
                     items={leaveTypeItems}
                     value={field.value}
@@ -362,7 +367,7 @@ function RequestLeaveDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose a leave type" />
+                        <SelectValue placeholder={t("chooseLeaveType")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -383,7 +388,7 @@ function RequestLeaveDialog({
                 name="start_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Start date</FormLabel>
+                    <FormLabel>{t("startDate")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -396,7 +401,7 @@ function RequestLeaveDialog({
                 name="end_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>End date</FormLabel>
+                    <FormLabel>{t("endDate")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -408,8 +413,8 @@ function RequestLeaveDialog({
             {startDate && endDate && (
               <p className="text-xs text-muted-foreground">
                 {previewDays > 0
-                  ? `${previewDays} working day${previewDays === 1 ? "" : "s"} (weekends excluded)`
-                  : "No working days in this range."}
+                  ? t("workingDaysPreview", { count: previewDays })
+                  : t("noWorkingDaysInRange")}
               </p>
             )}
             <FormField
@@ -417,7 +422,7 @@ function RequestLeaveDialog({
               name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reason</FormLabel>
+                  <FormLabel>{t("reason")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -427,7 +432,7 @@ function RequestLeaveDialog({
             />
             <div className="space-y-1">
               <label className="text-sm font-medium">
-                Attachment
+                {t("attachment")}
                 {selectedType?.requires_attachment && (
                   <span className="text-destructive"> *</span>
                 )}
@@ -437,11 +442,11 @@ function RequestLeaveDialog({
                 onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
                 className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-1.5 file:text-sm"
               />
-              <p className="text-xs text-muted-foreground">Up to 10MB</p>
+              <p className="text-xs text-muted-foreground">{t("upTo10mb")}</p>
             </div>
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Submitting..." : "Submit request"}
+                {isPending ? tc("submitting") : t("submitRequest")}
               </Button>
             </DialogFooter>
           </form>

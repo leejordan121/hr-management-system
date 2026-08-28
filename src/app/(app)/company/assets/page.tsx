@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -10,6 +11,7 @@ import { AssetsManager } from "./assets-manager";
 export type AssetEmployee = { id: string; full_name: string | null; email: string };
 
 export default async function CompanyAssetsPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "company_admin" && profile.role !== "hr") redirect("/");
@@ -52,7 +54,7 @@ export default async function CompanyAssetsPage() {
 
   return (
     <>
-      <SiteHeader title="Company Assets" />
+      <SiteHeader title={t("/company/assets")} />
       <div className="flex-1 p-6">
         <AssetsManager
           assets={assets ?? []}

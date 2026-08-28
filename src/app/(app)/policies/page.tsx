@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -8,6 +9,7 @@ import type { CompanyPolicy, PolicyAcknowledgment } from "@/lib/types/policy";
 import { MyPoliciesManager } from "./my-policies-manager";
 
 export default async function MyPoliciesPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -37,7 +39,7 @@ export default async function MyPoliciesPage() {
 
   return (
     <>
-      <SiteHeader title="Company Policies" />
+      <SiteHeader title={t("/policies")} />
       <div className="flex-1 p-6">
         <MyPoliciesManager
           policies={policies ?? []}

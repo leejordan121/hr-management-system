@@ -31,6 +31,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -64,24 +65,26 @@ import {
   type AttendanceRecord,
 } from "@/lib/types/attendance";
 
-function greeting() {
+async function greeting() {
+  const t = await getTranslations("dashboard");
   const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return t("goodMorning");
+  if (hour < 18) return t("goodAfternoon");
+  return t("goodEvening");
 }
 
-function DashboardGreeting({
+async function DashboardGreeting({
   name,
   subtitle,
 }: {
   name: string;
   subtitle: string;
 }) {
+  const greetingText = await greeting();
   return (
     <div>
       <h1 className="text-2xl font-semibold">
-        {greeting()}, {name.split(" ")[0]}
+        {greetingText}, {name.split(" ")[0]}
       </h1>
       <p className="text-sm text-muted-foreground">{subtitle}</p>
     </div>
@@ -132,14 +135,16 @@ export default async function DashboardPage() {
 
 async function SuperAdminDashboard({ name }: { name: string }) {
   const stats = await getPlatformStats();
+  const t = await getTranslations("nav");
+  const td = await getTranslations("dashboard");
 
   return (
     <>
-      <SiteHeader title="Dashboard" />
+      <SiteHeader title={t("/")} />
       <div className="flex flex-1 flex-col gap-6 p-6">
         <DashboardGreeting
           name={name}
-          subtitle="Platform-wide overview across every company."
+          subtitle={td("subtitleSuperAdmin")}
         />
         <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
           Super admins operate above any single company, so the company-scoped
@@ -209,13 +214,16 @@ async function HrAdminDashboard({
     getEmployeeTurnoverStats(companyId),
   ]);
 
+  const t = await getTranslations("nav");
+  const td = await getTranslations("dashboard");
+
   return (
     <>
-      <SiteHeader title="Dashboard" />
+      <SiteHeader title={t("/")} />
       <div className="flex flex-1 flex-col gap-8 p-6">
         <DashboardGreeting
           name={name}
-          subtitle="Here's what's happening across your company today."
+          subtitle={td("subtitleAdminHr")}
         />
 
         <DashboardSection title="Workforce">
@@ -799,14 +807,16 @@ async function EmployeeDashboard({
   employeeId: string;
 }) {
   const stats = await getPersonalDashboardStats(employeeId);
+  const t = await getTranslations("nav");
+  const td = await getTranslations("dashboard");
 
   return (
     <>
-      <SiteHeader title="Dashboard" />
+      <SiteHeader title={t("/")} />
       <div className="flex flex-1 flex-col gap-8 p-6">
         <DashboardGreeting
           name={name}
-          subtitle="Here's your day at a glance."
+          subtitle={td("subtitleEmployee")}
         />
         <PersonalDashboardSections stats={stats} />
       </div>
@@ -896,14 +906,16 @@ async function ManagerDashboard({
     getPersonalDashboardStats(managerId),
     getManagerTeamStats(managerId),
   ]);
+  const t = await getTranslations("nav");
+  const td = await getTranslations("dashboard");
 
   return (
     <>
-      <SiteHeader title="Dashboard" />
+      <SiteHeader title={t("/")} />
       <div className="flex flex-1 flex-col gap-8 p-6">
         <DashboardGreeting
           name={name}
-          subtitle="Here's how your team is doing today."
+          subtitle={td("subtitleManager")}
         />
 
         {teamStats.teamSize === 0 ? (

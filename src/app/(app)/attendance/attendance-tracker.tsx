@@ -1,6 +1,7 @@
 "use client";
 
 import { Coffee, LogIn, LogOut, Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -26,6 +27,7 @@ export function AttendanceTracker({
 }) {
   const [remote, setRemote] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.attendance");
 
   function run(action: () => Promise<{ error: string } | { success: true }>) {
     startTransition(async () => {
@@ -33,7 +35,7 @@ export function AttendanceTracker({
       if ("error" in result) {
         toast.error(result.error);
       } else {
-        toast.success("Updated");
+        toast.success(t("updated"));
       }
     });
   }
@@ -54,18 +56,18 @@ export function AttendanceTracker({
           </p>
           <div className="mt-1 flex items-center gap-4 text-sm">
             <span>
-              Check-in:{" "}
+              {t("checkIn")}:{" "}
               <span className="font-medium">{formatTime(today?.check_in ?? null)}</span>
             </span>
             <span>
-              Check-out:{" "}
+              {t("checkOut")}:{" "}
               <span className="font-medium">
                 {formatTime(today?.check_out ?? null)}
               </span>
             </span>
             {workedMinutes !== null && (
               <span>
-                Worked:{" "}
+                {t("worked")}:{" "}
                 <span className="font-medium">
                   {formatMinutes(workedMinutes)}
                 </span>
@@ -82,11 +84,11 @@ export function AttendanceTracker({
                   checked={remote}
                   onCheckedChange={(v) => setRemote(v === true)}
                 />
-                Working remotely today
+                {t("workingRemotelyToday")}
               </label>
               <Button disabled={isPending} onClick={() => run(() => checkIn(remote))}>
                 <LogIn />
-                Check in
+                {t("checkInAction")}
               </Button>
             </>
           )}
@@ -100,7 +102,7 @@ export function AttendanceTracker({
                   onClick={() => run(endBreak)}
                 >
                   <Coffee />
-                  End break
+                  {t("endBreak")}
                 </Button>
               ) : (
                 <Button
@@ -109,7 +111,7 @@ export function AttendanceTracker({
                   onClick={() => run(startBreak)}
                 >
                   <Play />
-                  Start break
+                  {t("startBreak")}
                 </Button>
               )}
               <Button
@@ -117,14 +119,14 @@ export function AttendanceTracker({
                 onClick={() => run(checkOut)}
               >
                 <LogOut />
-                Check out
+                {t("checkOutAction")}
               </Button>
             </>
           )}
 
           {today?.check_out && (
             <p className="text-sm text-muted-foreground">
-              You&apos;re checked out for today.
+              {t("checkedOutForToday")}
             </p>
           )}
         </div>

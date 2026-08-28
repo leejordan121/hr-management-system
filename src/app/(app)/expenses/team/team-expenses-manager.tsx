@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Banknote, Check, Download, Receipt, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -34,7 +35,6 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  EXPENSE_STATUS_LABELS,
   type Expense,
   type ExpenseStatus,
 } from "@/lib/types/expense";
@@ -73,6 +73,9 @@ export function TeamExpensesManager({
     action: "approved" | "rejected";
   } | null>(null);
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.expenses");
+  const tc = useTranslations("common");
+  const ts = useTranslations("statusLabels.expense");
 
   const formatAmount = useMemo(() => {
     const formatter = new Intl.NumberFormat(undefined, { style: "currency", currency });
@@ -94,11 +97,11 @@ export function TeamExpensesManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{tc("category")}</TableHead>
+              <TableHead>{tc("amount")}</TableHead>
+              <TableHead>{tc("date")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-36" />
             </TableRow>
           </TableHeader>
@@ -108,8 +111,8 @@ export function TeamExpensesManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={Receipt}
-                    title="No expenses to review"
-                    description="Submitted claims from your team will show up here."
+                    title={t("noExpensesToReview")}
+                    description={t("noExpensesToReviewDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -132,7 +135,7 @@ export function TeamExpensesManager({
                   </TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[expense.status]}>
-                      {EXPENSE_STATUS_LABELS[expense.status]}
+                      {ts(expense.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -173,7 +176,7 @@ export function TeamExpensesManager({
                             startTransition(async () => {
                               const result = await markExpensePaid(expense.id);
                               if ("error" in result) toast.error(result.error);
-                              else toast.success("Marked as paid");
+                              else toast.success(t("markedAsPaid"));
                             })
                           }
                         >
@@ -214,6 +217,8 @@ function ReviewDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.expenses");
+  const tc = useTranslations("common");
 
   const form = useForm({
     resolver: zodResolver(expenseReviewSchema),
@@ -228,7 +233,7 @@ function ReviewDialog({
         return;
       }
       toast.success(
-        action === "approved" ? "Expense approved" : "Expense rejected",
+        action === "approved" ? t("expenseApproved") : t("expenseRejected"),
       );
       onOpenChange(false);
     });
@@ -241,7 +246,7 @@ function ReviewDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {action === "approved" ? "Approve" : "Reject"} expense
+            {action === "approved" ? t("approveExpenseTitle") : t("rejectExpenseTitle")}
           </DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
@@ -258,7 +263,7 @@ function ReviewDialog({
               name="review_notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{tc("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -273,10 +278,10 @@ function ReviewDialog({
                 disabled={isPending}
               >
                 {isPending
-                  ? "Saving..."
+                  ? tc("saving")
                   : action === "approved"
-                    ? "Approve"
-                    : "Reject"}
+                    ? tc("approve")
+                    : tc("reject")}
               </Button>
             </DialogFooter>
           </form>

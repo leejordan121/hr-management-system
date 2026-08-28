@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -7,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { UsersManager, type PlatformUser } from "./users-manager";
 
 export default async function SuperAdminUsersPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "super_admin") redirect("/");
@@ -22,7 +24,7 @@ export default async function SuperAdminUsersPage() {
 
   return (
     <>
-      <SiteHeader title="Users" />
+      <SiteHeader title={t("/super-admin/users")} />
       <div className="flex-1 p-6">
         <UsersManager users={users ?? []} />
       </div>

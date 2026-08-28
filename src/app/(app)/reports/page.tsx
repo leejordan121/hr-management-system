@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
@@ -19,6 +20,7 @@ export default async function ReportsPage({
 }: {
   searchParams: Promise<{ days?: string; year?: string; payRunId?: string }>;
 }) {
+  const t = await getTranslations("pageTitles");
   const { days: daysParam, year: yearParam, payRunId } = await searchParams;
   const check = await requireCompanyAdminOrHr();
   if (!check.ok) redirect("/");
@@ -36,7 +38,7 @@ export default async function ReportsPage({
 
   return (
     <>
-      <SiteHeader title="Reports & Analytics" />
+      <SiteHeader title={t("/reports")} />
       <div className="flex-1 p-6">
         <ReportsManager
           windowDays={windowDays}

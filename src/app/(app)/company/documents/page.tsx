@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -16,6 +17,7 @@ export default async function CompanyDocumentsPage({
 }: {
   searchParams: Promise<{ expiring?: string; type?: string }>;
 }) {
+  const t = await getTranslations("pageTitles");
   const { expiring, type } = await searchParams;
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
@@ -36,7 +38,7 @@ export default async function CompanyDocumentsPage({
 
   return (
     <>
-      <SiteHeader title="Company Documents" />
+      <SiteHeader title={t("/company/documents")} />
       <div className="flex-1 p-6">
         <CompanyDocumentsManager
           key={`${expiring ?? ""}:${type ?? ""}`}

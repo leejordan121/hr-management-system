@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, OctagonAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -26,6 +27,7 @@ export default function SignupPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("auth.signup");
 
   const form = useForm({
     resolver: zodResolver(signupSchema),
@@ -69,11 +71,10 @@ export default function SignupPage() {
         </div>
         <div className="relative space-y-3">
           <h1 className="text-3xl font-semibold text-balance">
-            Set up your company&apos;s workspace in under a minute.
+            {t("heroTitle")}
           </h1>
           <p className="max-w-md text-sm text-violet-100/80">
-            You&apos;ll be the first admin. Invite your team and fill in the
-            rest of your company profile once you&apos;re in.
+            {t("heroSubtitle")}
           </p>
         </div>
       </div>
@@ -81,11 +82,11 @@ export default function SignupPage() {
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-6">
           <div className="space-y-1.5 text-center lg:text-left">
-            <h2 className="text-2xl font-semibold">Create your workspace</h2>
+            <h2 className="text-2xl font-semibold">{t("heading")}</h2>
             <p className="text-sm text-muted-foreground">
-              Already have an account?{" "}
+              {t("alreadyHaveAccount")}{" "}
               <Link href="/login" className="text-primary underline underline-offset-4">
-                Sign in
+                {t("signIn")}
               </Link>
             </p>
           </div>
@@ -97,7 +98,7 @@ export default function SignupPage() {
                 name="companyName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Company name</FormLabel>
+                    <FormLabel>{t("companyName")}</FormLabel>
                     <FormControl>
                       <Input autoComplete="organization" placeholder="Acme Inc." {...field} />
                     </FormControl>
@@ -110,7 +111,7 @@ export default function SignupPage() {
                 name="fullName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Your name</FormLabel>
+                    <FormLabel>{t("yourName")}</FormLabel>
                     <FormControl>
                       <Input autoComplete="name" placeholder="Jane Doe" {...field} />
                     </FormControl>
@@ -123,7 +124,7 @@ export default function SignupPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Work email</FormLabel>
+                    <FormLabel>{t("workEmail")}</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
@@ -141,7 +142,7 @@ export default function SignupPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>{t("password")}</FormLabel>
                     <FormControl>
                       <Input type="password" autoComplete="new-password" {...field} />
                     </FormControl>
@@ -162,7 +163,7 @@ export default function SignupPage() {
                 className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/25 hover:from-indigo-500 hover:to-violet-500"
                 disabled={loading}
               >
-                {loading ? "Creating your workspace..." : "Create workspace"}
+                {loading ? t("submitting") : t("submit")}
               </Button>
             </form>
           </Form>

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -13,6 +14,7 @@ type TeamExpenseRow = Expense & {
 };
 
 export default async function TeamExpensesPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (
@@ -48,7 +50,7 @@ export default async function TeamExpensesPage() {
 
   return (
     <>
-      <SiteHeader title="Expense Approvals" />
+      <SiteHeader title={t("/expenses/team")} />
       <div className="flex-1 p-6">
         <TeamExpensesManager
           expenses={expenses ?? []}

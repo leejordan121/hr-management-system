@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -13,6 +14,7 @@ type TeamLeaveRequestRow = LeaveRequest & {
 };
 
 export default async function TeamLeavePage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (
@@ -39,7 +41,7 @@ export default async function TeamLeavePage() {
 
   return (
     <>
-      <SiteHeader title="Leave Approvals" />
+      <SiteHeader title={t("/leave/team")} />
       <div className="flex-1 p-6">
         <TeamLeaveManager requests={requests ?? []} />
       </div>

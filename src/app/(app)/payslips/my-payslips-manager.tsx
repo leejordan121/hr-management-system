@@ -1,6 +1,7 @@
 "use client";
 
 import { Banknote, ListTree } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
@@ -21,7 +22,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  PAY_RUN_STATUS_LABELS,
   type PayRunStatus,
   type PayslipItem,
 } from "@/lib/types/payroll";
@@ -37,14 +37,9 @@ const STATUS_BADGE_VARIANT: Record<PayRunStatus, BadgeVariant> = {
   paid: "success",
 };
 
-const MONTH_LABELS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
-function formatPeriod(periodStart: string): string {
+function formatPeriod(periodStart: string, locale: string): string {
   const date = new Date(`${periodStart}T00:00:00`);
-  return `${MONTH_LABELS[date.getMonth()]} ${date.getFullYear()}`;
+  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(date);
 }
 
 export function MyPayslipsManager({
@@ -57,6 +52,10 @@ export function MyPayslipsManager({
   currency: string;
 }) {
   const [viewingPayslip, setViewingPayslip] = useState<PayslipRow | null>(null);
+  const t = useTranslations("modules.payslips");
+  const tc = useTranslations("common");
+  const ts = useTranslations("statusLabels.payRun");
+  const locale = useLocale();
 
   const formatAmount = useMemo(() => {
     const formatter = new Intl.NumberFormat(undefined, { style: "currency", currency });
@@ -69,11 +68,11 @@ export function MyPayslipsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Period</TableHead>
-              <TableHead>Gross</TableHead>
-              <TableHead>Deductions</TableHead>
-              <TableHead>Net pay</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("period")}</TableHead>
+              <TableHead>{t("gross")}</TableHead>
+              <TableHead>{t("deductions")}</TableHead>
+              <TableHead>{t("netPay")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -83,8 +82,8 @@ export function MyPayslipsManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={Banknote}
-                    title="No payslips yet"
-                    description="Your payslips will show up here once HR finalizes a pay run that includes you."
+                    title={t("noPayslips")}
+                    description={t("noPayslipsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -92,7 +91,7 @@ export function MyPayslipsManager({
               payslips.map((payslip) => (
                 <TableRow key={payslip.id}>
                   <TableCell className="font-medium">
-                    {payslip.pay_runs ? formatPeriod(payslip.pay_runs.period_start) : "—"}
+                    {payslip.pay_runs ? formatPeriod(payslip.pay_runs.period_start, locale) : "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatAmount(payslip.gross_earnings)}
@@ -110,7 +109,7 @@ export function MyPayslipsManager({
                   <TableCell>
                     {payslip.pay_runs && (
                       <Badge variant={STATUS_BADGE_VARIANT[payslip.pay_runs.status as PayRunStatus]}>
-                        {PAY_RUN_STATUS_LABELS[payslip.pay_runs.status as PayRunStatus]}
+                        {ts(payslip.pay_runs.status)}
                       </Badge>
                     )}
                   </TableCell>
@@ -135,19 +134,20 @@ export function MyPayslipsManager({
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {viewingPayslip.pay_runs ? formatPeriod(viewingPayslip.pay_runs.period_start) : "Payslip"}
+                {viewingPayslip.pay_runs ? formatPeriod(viewingPayslip.pay_runs.period_start, locale) : t("payslip")}
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-1 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Basic salary</span>
+                <span className="text-muted-foreground">{t("basicSalary")}</span>
                 <span>{formatAmount(viewingPayslip.basic_salary)}</span>
               </div>
               {(itemsByPayslipId[viewingPayslip.id] ?? []).map((item) => (
                 <div key={item.id} className="flex justify-between">
                   <span className="text-muted-foreground">
-                    {item.component_name}
-                    {item.component_type === "deduction" ? " (deduction)" : ""}
+                    {item.component_type === "deduction"
+                      ? t("deductionLabel", { name: item.component_name })
+                      : item.component_name}
                   </span>
                   <span>
                     {item.component_type === "deduction" ? "−" : "+"}
@@ -156,15 +156,15 @@ export function MyPayslipsManager({
                 </div>
               ))}
               <div className="mt-2 flex justify-between border-t pt-2 font-medium">
-                <span>Net pay</span>
+                <span>{t("netPay")}</span>
                 <span>{formatAmount(viewingPayslip.net_pay)}</span>
               </div>
               <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-                <span>Paid / working days</span>
+                <span>{t("paidWorkingDays")}</span>
                 <span>
                   {viewingPayslip.paid_days} / {viewingPayslip.working_days}
                   {viewingPayslip.unpaid_leave_days > 0 &&
-                    ` (${viewingPayslip.unpaid_leave_days} unpaid)`}
+                    ` ${t("unpaidDays", { count: viewingPayslip.unpaid_leave_days })}`}
                 </span>
               </div>
             </div>

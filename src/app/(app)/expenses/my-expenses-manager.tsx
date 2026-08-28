@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Download, Pencil, Plus, Receipt, Send, Trash2, Undo2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -42,7 +43,6 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  EXPENSE_STATUS_LABELS,
   type Expense,
   type ExpenseCategory,
   type ExpenseStatus,
@@ -86,6 +86,9 @@ export function MyExpensesManager({
   // Bumped on every "new" open so the form dialog fully remounts instead of
   // reusing the same "new" key from a previous creation this session.
   const [newFormNonce, setNewFormNonce] = useState(0);
+  const t = useTranslations("modules.expenses");
+  const tc = useTranslations("common");
+  const ts = useTranslations("statusLabels.expense");
 
   const formatAmount = useMemo(() => {
     const formatter = new Intl.NumberFormat(undefined, { style: "currency", currency });
@@ -117,7 +120,7 @@ export function MyExpensesManager({
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New expense
+          {t("newExpense")}
         </Button>
       </div>
 
@@ -125,11 +128,11 @@ export function MyExpensesManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("date")}</TableHead>
+              <TableHead>{tc("category")}</TableHead>
+              <TableHead>{tc("amount")}</TableHead>
+              <TableHead>{tc("description")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-32" />
             </TableRow>
           </TableHeader>
@@ -139,8 +142,8 @@ export function MyExpensesManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={Receipt}
-                    title="No expenses yet"
-                    description="Submit a claim and it'll show up here."
+                    title={t("noExpenses")}
+                    description={t("noExpensesDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -163,7 +166,7 @@ export function MyExpensesManager({
                   </TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[expense.status]}>
-                      {EXPENSE_STATUS_LABELS[expense.status]}
+                      {ts(expense.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -194,7 +197,7 @@ export function MyExpensesManager({
                               startTransition(async () => {
                                 const result = await submitExpense(expense.id);
                                 if ("error" in result) toast.error(result.error);
-                                else toast.success("Expense submitted");
+                                else toast.success(t("expenseSubmitted"));
                               })
                             }
                           >
@@ -218,7 +221,7 @@ export function MyExpensesManager({
                             startTransition(async () => {
                               const result = await withdrawExpense(expense.id);
                               if ("error" in result) toast.error(result.error);
-                              else toast.success("Expense withdrawn to draft");
+                              else toast.success(t("expenseWithdrawn"));
                             })
                           }
                         >
@@ -248,10 +251,10 @@ export function MyExpensesManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete expense</DialogTitle>
+            <DialogTitle>{t("deleteExpenseTitle")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete this draft expense? This can&apos;t be undone.
+            {t("deleteExpenseConfirm")}
           </p>
           <DialogFooter>
             <Button
@@ -259,7 +262,7 @@ export function MyExpensesManager({
               onClick={() => setDeletingExpense(null)}
               disabled={isPending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -271,13 +274,13 @@ export function MyExpensesManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Expense deleted");
+                    toast.success(t("expenseDeleted"));
                     setDeletingExpense(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -299,6 +302,8 @@ function ExpenseFormDialog({
 }) {
   const [isPending, startTransition] = useTransition();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const t = useTranslations("modules.expenses");
+  const tc = useTranslations("common");
 
   const form = useForm({
     resolver: zodResolver(expenseSchema),
@@ -331,7 +336,7 @@ function ExpenseFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(submit ? "Expense submitted" : "Draft saved");
+      toast.success(submit ? t("expenseSubmitted") : t("draftSaved"));
       form.reset();
       setSelectedFile(null);
       onOpenChange(false);
@@ -342,7 +347,7 @@ function ExpenseFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{expense ? "Edit expense" : "New expense"}</DialogTitle>
+          <DialogTitle>{expense ? t("editExpense") : t("newExpense")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form className="space-y-4">
@@ -351,7 +356,7 @@ function ExpenseFormDialog({
               name="category_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Category</FormLabel>
+                  <FormLabel>{tc("category")}</FormLabel>
                   <Select
                     items={categoryItems}
                     value={field.value}
@@ -359,7 +364,7 @@ function ExpenseFormDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose a category" />
+                        <SelectValue placeholder={t("chooseCategory")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -380,12 +385,11 @@ function ExpenseFormDialog({
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount</FormLabel>
+                    <FormLabel>{tc("amount")}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
                         type="number"
-                        min={0}
                         step={0.01}
                         value={field.value as number}
                       />
@@ -399,7 +403,7 @@ function ExpenseFormDialog({
                 name="expense_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Date</FormLabel>
+                    <FormLabel>{tc("date")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -413,7 +417,7 @@ function ExpenseFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{tc("description")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -422,13 +426,13 @@ function ExpenseFormDialog({
               )}
             />
             <div className="space-y-1">
-              <label className="text-sm font-medium">Receipt (optional)</label>
+              <label className="text-sm font-medium">{t("receiptOptional")}</label>
               <input
                 type="file"
                 onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
                 className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-1.5 file:text-sm"
               />
-              <p className="text-xs text-muted-foreground">Up to 10MB</p>
+              <p className="text-xs text-muted-foreground">{tc("upTo10mb")}</p>
             </div>
             <DialogFooter className="gap-2 sm:gap-2">
               <Button
@@ -437,14 +441,14 @@ function ExpenseFormDialog({
                 disabled={isPending}
                 onClick={form.handleSubmit((values) => submitForm(values, false))}
               >
-                Save as draft
+                {t("saveDraft")}
               </Button>
               <Button
                 type="button"
                 disabled={isPending}
                 onClick={form.handleSubmit((values) => submitForm(values, true))}
               >
-                {isPending ? "Saving..." : "Submit"}
+                {isPending ? tc("saving") : tc("submit")}
               </Button>
             </DialogFooter>
           </form>

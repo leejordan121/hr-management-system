@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -14,6 +15,7 @@ export type MyTimeEntryRow = TimeEntry & {
 export type TaggableTask = { id: string; title: string };
 
 export default async function TimeEntriesPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (!profile.company_id) redirect("/");
@@ -38,7 +40,7 @@ export default async function TimeEntriesPage() {
 
   return (
     <>
-      <SiteHeader title="Time Entries" />
+      <SiteHeader title={t("/time-entries")} />
       <div className="flex-1 p-6">
         <MyTimeEntriesManager entries={entries ?? []} tasks={tasks ?? []} />
       </div>

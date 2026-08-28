@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -8,6 +9,7 @@ import type { Company } from "@/lib/types/company";
 import { CompanyProfileForm } from "./company-profile-form";
 
 export default async function CompanyProfilePage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
 
@@ -31,7 +33,7 @@ export default async function CompanyProfilePage() {
 
   return (
     <>
-      <SiteHeader title="Company Profile" />
+      <SiteHeader title={t("/company/profile")} />
       <div className="flex-1 p-6">
         <div className="mx-auto max-w-3xl">
           {readOnly && (

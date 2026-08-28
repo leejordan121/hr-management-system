@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -8,6 +9,7 @@ import type { Branch } from "@/lib/types/company";
 import { BranchesManager } from "./branches-manager";
 
 export default async function BranchesPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -24,7 +26,7 @@ export default async function BranchesPage() {
 
   return (
     <>
-      <SiteHeader title="Branches" />
+      <SiteHeader title={t("/company/branches")} />
       <div className="flex-1 p-6">
         <BranchesManager
           companyId={profile.company_id}

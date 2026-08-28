@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -15,6 +16,7 @@ export type ProjectRow = Project & {
 export type AssignableEmployee = { id: string; full_name: string | null; email: string };
 
 export default async function ProjectsPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -52,7 +54,7 @@ export default async function ProjectsPage() {
 
   return (
     <>
-      <SiteHeader title="Projects" />
+      <SiteHeader title={t("/projects")} />
       <div className="flex-1 p-6">
         <ProjectsManager
           projects={rows}

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -8,6 +9,7 @@ import type { EmployeeTraining, TrainingCourse } from "@/lib/types/training";
 import { MyTrainingManager } from "./my-training-manager";
 
 export default async function TrainingPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -31,7 +33,7 @@ export default async function TrainingPage() {
 
   return (
     <>
-      <SiteHeader title="My Training" />
+      <SiteHeader title={t("/training")} />
       <div className="flex-1 p-6">
         <MyTrainingManager courses={courses ?? []} enrollments={enrollments ?? []} />
       </div>

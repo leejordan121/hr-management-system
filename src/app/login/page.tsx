@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, OctagonAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -26,6 +27,7 @@ export default function LoginPage() {
   const supabase = createClient();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("auth.login");
 
   const form = useForm({
     resolver: zodResolver(loginSchema),
@@ -69,11 +71,10 @@ export default function LoginPage() {
         </div>
         <div className="relative space-y-3">
           <h1 className="text-3xl font-semibold text-balance">
-            Run your company&apos;s people operations in one place.
+            {t("heroTitle")}
           </h1>
           <p className="max-w-md text-sm text-violet-100/80">
-            Employees, attendance, leave, payroll, and everything else your
-            HR team touches — one platform, per company, fully isolated.
+            {t("heroSubtitle")}
           </p>
         </div>
       </div>
@@ -81,14 +82,14 @@ export default function LoginPage() {
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-6">
           <div className="space-y-1.5 text-center lg:text-left">
-            <h2 className="text-2xl font-semibold">Sign in</h2>
+            <h2 className="text-2xl font-semibold">{t("heading")}</h2>
             <p className="text-sm text-muted-foreground">
-              Enter your credentials to access your workspace.
+              {t("subheading")}
             </p>
             <p className="text-sm text-muted-foreground">
-              New here?{" "}
+              {t("newHere")}{" "}
               <Link href="/signup" className="text-primary underline underline-offset-4">
-                Create a workspace
+                {t("createWorkspace")}
               </Link>
             </p>
           </div>
@@ -100,7 +101,7 @@ export default function LoginPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t("email")}</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
@@ -118,7 +119,7 @@ export default function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>{t("password")}</FormLabel>
                     <FormControl>
                       <Input
                         type="password"
@@ -143,7 +144,7 @@ export default function LoginPage() {
                 className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/25 hover:from-indigo-500 hover:to-violet-500"
                 disabled={loading}
               >
-                {loading ? "Signing in..." : "Sign in"}
+                {loading ? t("submitting") : t("submit")}
               </Button>
             </form>
           </Form>

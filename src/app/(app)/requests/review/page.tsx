@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -12,6 +13,7 @@ export type ReviewRequestRow = EmployeeRequest & {
 };
 
 export default async function RequestsReviewPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "company_admin" && profile.role !== "hr") redirect("/");
@@ -28,7 +30,7 @@ export default async function RequestsReviewPage() {
 
   return (
     <>
-      <SiteHeader title="Employee Requests Review" />
+      <SiteHeader title={t("/requests/review")} />
       <div className="flex-1 p-6">
         <RequestsReviewManager requests={requests ?? []} />
       </div>

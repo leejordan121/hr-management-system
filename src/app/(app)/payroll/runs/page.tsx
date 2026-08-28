@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -8,6 +9,7 @@ import type { PayRun } from "@/lib/types/payroll";
 import { PayRunsManager } from "./pay-runs-manager";
 
 export default async function PayRunsPage() {
+  const t = await getTranslations("pageTitles");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "company_admin" && profile.role !== "hr") redirect("/");
@@ -40,7 +42,7 @@ export default async function PayRunsPage() {
 
   return (
     <>
-      <SiteHeader title="Pay Runs" />
+      <SiteHeader title={t("/payroll/runs")} />
       <div className="flex-1 p-6">
         <PayRunsManager
           payRuns={payRuns ?? []}
