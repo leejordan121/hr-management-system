@@ -506,7 +506,8 @@
       "notes": "Notas",
       "breakStart": "Inicio del descanso",
       "breakEnd": "Fin del descanso",
-      "attendanceUpdated": "Asistencia actualizada"
+      "attendanceUpdated": "Asistencia actualizada",
+      "everyDay": "Todos los días"
     },
     "leave": {
       "yearLeaveBalance": "Saldo de permisos de {year}",
@@ -1396,6 +1397,52 @@
         "branchUpdated": "Sucursal actualizada",
         "branchCreated": "Sucursal creada",
         "createBranch": "Crear sucursal"
+      },
+      "shifts": {
+        "newShift": "Nuevo turno",
+        "hours": "Horario",
+        "break": "Descanso",
+        "workingDays": "Días laborables",
+        "noShiftsTitle": "Aún no hay turnos",
+        "noShiftsDescriptionManage": "Crea tu primer turno, p. ej. lunes a viernes de 9:00 a 17:00.",
+        "noShiftsDescriptionView": "Tu empresa aún no ha configurado ningún turno.",
+        "deleteShift": "Eliminar turno",
+        "deleteConfirm": "¿Eliminar {name}? Los empleados y departamentos asignados a él solo pierden la asignación.",
+        "shiftDeleted": "Turno eliminado",
+        "shiftUpdated": "Turno actualizado",
+        "shiftCreated": "Turno creado",
+        "editShift": "Editar turno",
+        "shiftName": "Nombre del turno",
+        "shiftNamePlaceholder": "Turno de mañana",
+        "startTime": "Hora de inicio",
+        "endTime": "Hora de fin",
+        "breakStart": "Inicio del descanso",
+        "breakEnd": "Fin del descanso",
+        "gracePeriodMinutes": "Período de gracia antes de tardanza (minutos)",
+        "everyDay": "Todos los días",
+        "createShift": "Crear turno"
+      },
+      "leaveTypes": {
+        "newLeaveType": "Nuevo tipo de ausencia",
+        "paid": "Remunerada",
+        "requiresAttachment": "Requiere adjunto",
+        "defaultAllocation": "Asignación predeterminada",
+        "daysPerYear": "{count} días / año",
+        "noLeaveTypesTitle": "Aún no hay tipos de ausencia",
+        "noLeaveTypesDescriptionManage": "Crea tipos de ausencia como Anual, Enfermedad o Sin goce de sueldo para empezar a aceptar solicitudes.",
+        "noLeaveTypesDescriptionView": "Tu empresa aún no ha configurado ningún tipo de ausencia.",
+        "unpaid": "No remunerada",
+        "deleteLeaveType": "Eliminar tipo de ausencia",
+        "deleteConfirm": "¿Eliminar {name}? Si tiene solicitudes registradas, la eliminación fallará; desactívalo en su lugar.",
+        "leaveTypeDeleted": "Tipo de ausencia eliminado",
+        "leaveTypeUpdated": "Tipo de ausencia actualizado",
+        "leaveTypeCreated": "Tipo de ausencia creado",
+        "editLeaveType": "Editar tipo de ausencia",
+        "namePlaceholder": "Vacaciones anuales",
+        "defaultAllocationDaysPerYear": "Asignación predeterminada (días / año)",
+        "paidLeave": "Ausencia remunerada",
+        "requiresAttachmentHint": "Requiere un adjunto (p. ej. certificado médico)",
+        "createLeaveType": "Crear tipo de ausencia"
       }
     }
   }

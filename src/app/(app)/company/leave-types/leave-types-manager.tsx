@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarDays, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -54,6 +55,8 @@ export function LeaveTypesManager({
   leaveTypes: LeaveType[];
   canManage: boolean;
 }) {
+  const t = useTranslations("modules.company.leaveTypes");
+  const tc = useTranslations("common");
   const [formOpen, setFormOpen] = useState(false);
   const [editingType, setEditingType] = useState<LeaveType | null>(null);
   const [deletingType, setDeletingType] = useState<LeaveType | null>(null);
@@ -79,7 +82,7 @@ export function LeaveTypesManager({
         <div className="flex justify-end">
           <Button onClick={openCreate}>
             <Plus />
-            New leave type
+            {t("newLeaveType")}
           </Button>
         </div>
       )}
@@ -88,11 +91,11 @@ export function LeaveTypesManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Paid</TableHead>
-              <TableHead>Requires attachment</TableHead>
-              <TableHead>Default allocation</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{t("paid")}</TableHead>
+              <TableHead>{t("requiresAttachment")}</TableHead>
+              <TableHead>{t("defaultAllocation")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               {canManage && <TableHead className="w-10" />}
             </TableRow>
           </TableHeader>
@@ -102,11 +105,11 @@ export function LeaveTypesManager({
                 <TableCell colSpan={canManage ? 6 : 5}>
                   <EmptyState
                     icon={CalendarDays}
-                    title="No leave types yet"
+                    title={t("noLeaveTypesTitle")}
                     description={
                       canManage
-                        ? "Create leave types like Annual, Sick, or Unpaid to start accepting requests."
-                        : "Your company hasn't set up any leave types yet."
+                        ? t("noLeaveTypesDescriptionManage")
+                        : t("noLeaveTypesDescriptionView")
                     }
                   />
                 </TableCell>
@@ -116,17 +119,17 @@ export function LeaveTypesManager({
                 <TableRow key={type.id}>
                   <TableCell className="font-medium">{type.name}</TableCell>
                   <TableCell className="text-muted-foreground">
-                    {type.is_paid ? "Paid" : "Unpaid"}
+                    {type.is_paid ? t("paid") : t("unpaid")}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {type.requires_attachment ? "Yes" : "No"}
+                    {type.requires_attachment ? tc("yes") : tc("no")}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {type.default_allocation_days} days / year
+                    {t("daysPerYear", { count: type.default_allocation_days })}
                   </TableCell>
                   <TableCell>
                     <Badge variant={type.is_active ? "success" : "outline"}>
-                      {type.is_active ? "Active" : "Inactive"}
+                      {type.is_active ? tc("active") : tc("inactive")}
                     </Badge>
                   </TableCell>
                   {canManage && (
@@ -139,13 +142,13 @@ export function LeaveTypesManager({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openEdit(type)}>
-                            Edit
+                            {tc("edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             variant="destructive"
                             onClick={() => setDeletingType(type)}
                           >
-                            Delete
+                            {tc("delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -172,11 +175,10 @@ export function LeaveTypesManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete leave type</DialogTitle>
+            <DialogTitle>{t("deleteLeaveType")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingType?.name}</strong>? If it has requests
-            on record, deleting will fail — deactivate it instead.
+            {t("deleteConfirm", { name: deletingType?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button
@@ -184,7 +186,7 @@ export function LeaveTypesManager({
               onClick={() => setDeletingType(null)}
               disabled={isPending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -196,13 +198,13 @@ export function LeaveTypesManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Leave type deleted");
+                    toast.success(t("leaveTypeDeleted"));
                     setDeletingType(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -222,6 +224,8 @@ function LeaveTypeFormDialog({
   companyId: string;
   leaveType: LeaveType | null;
 }) {
+  const t = useTranslations("modules.company.leaveTypes");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -245,7 +249,7 @@ function LeaveTypeFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(leaveType ? "Leave type updated" : "Leave type created");
+      toast.success(leaveType ? t("leaveTypeUpdated") : t("leaveTypeCreated"));
       onOpenChange(false);
     });
   }
@@ -255,7 +259,7 @@ function LeaveTypeFormDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {leaveType ? "Edit leave type" : "New leave type"}
+            {leaveType ? t("editLeaveType") : t("newLeaveType")}
           </DialogTitle>
         </DialogHeader>
         <Form {...form}>
@@ -265,9 +269,9 @@ function LeaveTypeFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{tc("name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Annual leave" {...field} />
+                    <Input placeholder={t("namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -278,7 +282,7 @@ function LeaveTypeFormDialog({
               name="default_allocation_days"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default allocation (days / year)</FormLabel>
+                  <FormLabel>{t("defaultAllocationDaysPerYear")}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -304,7 +308,7 @@ function LeaveTypeFormDialog({
                       onCheckedChange={field.onChange}
                     />
                   </FormControl>
-                  <FormLabel className="font-normal">Paid leave</FormLabel>
+                  <FormLabel className="font-normal">{t("paidLeave")}</FormLabel>
                 </FormItem>
               )}
             />
@@ -320,7 +324,7 @@ function LeaveTypeFormDialog({
                     />
                   </FormControl>
                   <FormLabel className="font-normal">
-                    Requires an attachment (e.g. medical certificate)
+                    {t("requiresAttachmentHint")}
                   </FormLabel>
                 </FormItem>
               )}
@@ -336,17 +340,17 @@ function LeaveTypeFormDialog({
                       onCheckedChange={field.onChange}
                     />
                   </FormControl>
-                  <FormLabel className="font-normal">Active</FormLabel>
+                  <FormLabel className="font-normal">{tc("active")}</FormLabel>
                 </FormItem>
               )}
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending
-                  ? "Saving..."
+                  ? tc("saving")
                   : leaveType
-                    ? "Save changes"
-                    : "Create leave type"}
+                    ? tc("saveChanges")
+                    : t("createLeaveType")}
               </Button>
             </DialogFooter>
           </form>

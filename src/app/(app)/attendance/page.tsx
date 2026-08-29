@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { CalendarOff, Clock } from "lucide-react";
 
@@ -23,7 +23,7 @@ import {
   type AttendanceRecord,
   type AttendanceStatus,
 } from "@/lib/types/attendance";
-import { formatTimeOfDay, formatWorkingDays } from "@/lib/types/shift";
+import { formatTimeOfDay, formatWorkingDays, getWeekdayShortLabels } from "@/lib/types/shift";
 import type { VariantProps } from "class-variance-authority";
 
 import { AttendanceTracker } from "./attendance-tracker";
@@ -50,6 +50,8 @@ export default async function AttendancePage() {
   const t = await getTranslations("pageTitles");
   const tm = await getTranslations("modules.attendance");
   const ts = await getTranslations("statusLabels.attendance");
+  const locale = await getLocale();
+  const weekdayLabels = getWeekdayShortLabels(locale);
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (!profile.company_id) redirect("/");
@@ -101,7 +103,7 @@ export default async function AttendancePage() {
                 {" "}
                 · {formatTimeOfDay(shift.start_time)}–
                 {formatTimeOfDay(shift.end_time)} ·{" "}
-                {formatWorkingDays(shift.working_days)}
+                {formatWorkingDays(shift.working_days, weekdayLabels, tm("everyDay"))}
               </span>
             </span>
           </div>

@@ -2,7 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock, MoreHorizontal, Plus } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -43,7 +44,7 @@ import {
 import {
   formatTimeOfDay,
   formatWorkingDays,
-  WEEKDAY_LABELS,
+  getWeekdayShortLabels,
   WEEKDAY_VALUES,
   type Shift,
 } from "@/lib/types/shift";
@@ -60,6 +61,10 @@ export function ShiftsManager({
   shifts: Shift[];
   canManage: boolean;
 }) {
+  const t = useTranslations("modules.company.shifts");
+  const tc = useTranslations("common");
+  const locale = useLocale();
+  const weekdayLabels = useMemo(() => getWeekdayShortLabels(locale), [locale]);
   const [formOpen, setFormOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<Shift | null>(null);
   const [deletingShift, setDeletingShift] = useState<Shift | null>(null);
@@ -85,7 +90,7 @@ export function ShiftsManager({
         <div className="flex justify-end">
           <Button onClick={openCreate}>
             <Plus />
-            New shift
+            {t("newShift")}
           </Button>
         </div>
       )}
@@ -94,11 +99,11 @@ export function ShiftsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Hours</TableHead>
-              <TableHead>Break</TableHead>
-              <TableHead>Working days</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{t("hours")}</TableHead>
+              <TableHead>{t("break")}</TableHead>
+              <TableHead>{t("workingDays")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               {canManage && <TableHead className="w-10" />}
             </TableRow>
           </TableHeader>
@@ -108,11 +113,11 @@ export function ShiftsManager({
                 <TableCell colSpan={canManage ? 6 : 5}>
                   <EmptyState
                     icon={Clock}
-                    title="No shifts yet"
+                    title={t("noShiftsTitle")}
                     description={
                       canManage
-                        ? "Create your first shift, e.g. Monday-Friday 9:00-17:00."
-                        : "Your company hasn't set up any shifts yet."
+                        ? t("noShiftsDescriptionManage")
+                        : t("noShiftsDescriptionView")
                     }
                   />
                 </TableCell>
@@ -131,11 +136,11 @@ export function ShiftsManager({
                       : "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatWorkingDays(shift.working_days)}
+                    {formatWorkingDays(shift.working_days, weekdayLabels, t("everyDay"))}
                   </TableCell>
                   <TableCell>
                     <Badge variant={shift.is_active ? "success" : "outline"}>
-                      {shift.is_active ? "Active" : "Inactive"}
+                      {shift.is_active ? tc("active") : tc("inactive")}
                     </Badge>
                   </TableCell>
                   {canManage && (
@@ -148,13 +153,13 @@ export function ShiftsManager({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openEdit(shift)}>
-                            Edit
+                            {tc("edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             variant="destructive"
                             onClick={() => setDeletingShift(shift)}
                           >
-                            Delete
+                            {tc("delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -181,11 +186,10 @@ export function ShiftsManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete shift</DialogTitle>
+            <DialogTitle>{t("deleteShift")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingShift?.name}</strong>? Employees and
-            departments assigned to it just lose the assignment.
+            {t("deleteConfirm", { name: deletingShift?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button
@@ -193,7 +197,7 @@ export function ShiftsManager({
               onClick={() => setDeletingShift(null)}
               disabled={isPending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -205,13 +209,13 @@ export function ShiftsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Shift deleted");
+                    toast.success(t("shiftDeleted"));
                     setDeletingShift(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -231,6 +235,10 @@ function ShiftFormDialog({
   companyId: string;
   shift: Shift | null;
 }) {
+  const t = useTranslations("modules.company.shifts");
+  const tc = useTranslations("common");
+  const locale = useLocale();
+  const weekdayLabels = useMemo(() => getWeekdayShortLabels(locale), [locale]);
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -257,7 +265,7 @@ function ShiftFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(shift ? "Shift updated" : "Shift created");
+      toast.success(shift ? t("shiftUpdated") : t("shiftCreated"));
       onOpenChange(false);
     });
   }
@@ -266,7 +274,7 @@ function ShiftFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{shift ? "Edit shift" : "New shift"}</DialogTitle>
+          <DialogTitle>{shift ? t("editShift") : t("newShift")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -275,9 +283,9 @@ function ShiftFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Shift name</FormLabel>
+                  <FormLabel>{t("shiftName")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Morning Shift" {...field} />
+                    <Input placeholder={t("shiftNamePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -289,7 +297,7 @@ function ShiftFormDialog({
                 name="start_time"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Start time</FormLabel>
+                    <FormLabel>{t("startTime")}</FormLabel>
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>
@@ -302,7 +310,7 @@ function ShiftFormDialog({
                 name="end_time"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>End time</FormLabel>
+                    <FormLabel>{t("endTime")}</FormLabel>
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>
@@ -315,7 +323,7 @@ function ShiftFormDialog({
                 name="break_start"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Break start</FormLabel>
+                    <FormLabel>{t("breakStart")}</FormLabel>
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>
@@ -328,7 +336,7 @@ function ShiftFormDialog({
                 name="break_end"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Break end</FormLabel>
+                    <FormLabel>{t("breakEnd")}</FormLabel>
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>
@@ -341,7 +349,7 @@ function ShiftFormDialog({
                 name="grace_minutes"
                 render={({ field }) => (
                   <FormItem className="col-span-2">
-                    <FormLabel>Grace period before late (minutes)</FormLabel>
+                    <FormLabel>{t("gracePeriodMinutes")}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -361,7 +369,7 @@ function ShiftFormDialog({
               name="working_days"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Working days</FormLabel>
+                  <FormLabel>{t("workingDays")}</FormLabel>
                   <div className="flex flex-wrap gap-3">
                     {WEEKDAY_VALUES.map((day) => (
                       <label
@@ -378,7 +386,7 @@ function ShiftFormDialog({
                             );
                           }}
                         />
-                        {WEEKDAY_LABELS[day]}
+                        {weekdayLabels[day]}
                       </label>
                     ))}
                   </div>
@@ -397,17 +405,17 @@ function ShiftFormDialog({
                       onCheckedChange={field.onChange}
                     />
                   </FormControl>
-                  <FormLabel className="font-normal">Active</FormLabel>
+                  <FormLabel className="font-normal">{tc("active")}</FormLabel>
                 </FormItem>
               )}
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending
-                  ? "Saving..."
+                  ? tc("saving")
                   : shift
-                    ? "Save changes"
-                    : "Create shift"}
+                    ? tc("saveChanges")
+                    : t("createShift")}
               </Button>
             </DialogFooter>
           </form>

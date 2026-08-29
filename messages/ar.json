@@ -506,7 +506,8 @@
       "notes": "ملاحظات",
       "breakStart": "بداية الاستراحة",
       "breakEnd": "نهاية الاستراحة",
-      "attendanceUpdated": "تم تحديث الحضور"
+      "attendanceUpdated": "تم تحديث الحضور",
+      "everyDay": "كل يوم"
     },
     "leave": {
       "yearLeaveBalance": "رصيد إجازات {year}",
@@ -1396,6 +1397,52 @@
         "branchUpdated": "تم تحديث الفرع",
         "branchCreated": "تم إنشاء الفرع",
         "createBranch": "إنشاء الفرع"
+      },
+      "shifts": {
+        "newShift": "وردية جديدة",
+        "hours": "ساعات العمل",
+        "break": "الاستراحة",
+        "workingDays": "أيام العمل",
+        "noShiftsTitle": "لا توجد ورديات بعد",
+        "noShiftsDescriptionManage": "أنشئ أول وردية، مثل الاثنين إلى الجمعة من 9:00 إلى 17:00.",
+        "noShiftsDescriptionView": "لم تقم شركتك بإعداد أي ورديات بعد.",
+        "deleteShift": "حذف الوردية",
+        "deleteConfirm": "هل تريد حذف {name}؟ سيفقد الموظفون والأقسام المسندة إليها التعيين فقط.",
+        "shiftDeleted": "تم حذف الوردية",
+        "shiftUpdated": "تم تحديث الوردية",
+        "shiftCreated": "تم إنشاء الوردية",
+        "editShift": "تعديل الوردية",
+        "shiftName": "اسم الوردية",
+        "shiftNamePlaceholder": "الوردية الصباحية",
+        "startTime": "وقت البدء",
+        "endTime": "وقت الانتهاء",
+        "breakStart": "بداية الاستراحة",
+        "breakEnd": "نهاية الاستراحة",
+        "gracePeriodMinutes": "فترة السماح قبل التأخير (بالدقائق)",
+        "everyDay": "كل يوم",
+        "createShift": "إنشاء الوردية"
+      },
+      "leaveTypes": {
+        "newLeaveType": "نوع إجازة جديد",
+        "paid": "مدفوعة",
+        "requiresAttachment": "يتطلب مرفقًا",
+        "defaultAllocation": "التخصيص الافتراضي",
+        "daysPerYear": "{count} يوم / سنة",
+        "noLeaveTypesTitle": "لا توجد أنواع إجازات بعد",
+        "noLeaveTypesDescriptionManage": "أنشئ أنواع إجازات مثل السنوية أو المرضية أو غير المدفوعة لبدء قبول الطلبات.",
+        "noLeaveTypesDescriptionView": "لم تقم شركتك بإعداد أي أنواع إجازات بعد.",
+        "unpaid": "غير مدفوعة",
+        "deleteLeaveType": "حذف نوع الإجازة",
+        "deleteConfirm": "هل تريد حذف {name}؟ إذا كان لديه طلبات مسجّلة، سيفشل الحذف — قم بإلغاء تفعيله بدلاً من ذلك.",
+        "leaveTypeDeleted": "تم حذف نوع الإجازة",
+        "leaveTypeUpdated": "تم تحديث نوع الإجازة",
+        "leaveTypeCreated": "تم إنشاء نوع الإجازة",
+        "editLeaveType": "تعديل نوع الإجازة",
+        "namePlaceholder": "الإجازة السنوية",
+        "defaultAllocationDaysPerYear": "التخصيص الافتراضي (يوم / سنة)",
+        "paidLeave": "إجازة مدفوعة",
+        "requiresAttachmentHint": "يتطلب مرفقًا (مثل شهادة طبية)",
+        "createLeaveType": "إنشاء نوع الإجازة"
       }
     }
   }

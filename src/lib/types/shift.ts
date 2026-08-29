@@ -13,18 +13,18 @@ export type Shift = {
   updated_at: string;
 };
 
-// 0 = Sunday .. 6 = Saturday, matching JS Date#getDay().
-export const WEEKDAY_LABELS: Record<number, string> = {
-  0: "Sun",
-  1: "Mon",
-  2: "Tue",
-  3: "Wed",
-  4: "Thu",
-  5: "Fri",
-  6: "Sat",
-};
-
 export const WEEKDAY_VALUES = [1, 2, 3, 4, 5, 6, 0] as const;
+
+// 0 = Sunday .. 6 = Saturday, matching JS Date#getDay(). Jan 4 1970 was a
+// Sunday, so offsetting from there yields locale-correct short weekday names.
+export function getWeekdayShortLabels(locale: string): Record<number, string> {
+  const formatter = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  const labels: Record<number, string> = {};
+  for (let day = 0; day < 7; day++) {
+    labels[day] = formatter.format(new Date(1970, 0, 4 + day));
+  }
+  return labels;
+}
 
 export function formatTimeOfDay(time: string): string {
   const [hour, minute] = time.split(":").map(Number);
@@ -35,11 +35,15 @@ export function formatTimeOfDay(time: string): string {
   });
 }
 
-export function formatWorkingDays(days: number[]): string {
-  if (days.length === 7) return "Every day";
+export function formatWorkingDays(
+  days: number[],
+  weekdayLabels: Record<number, string>,
+  everyDayLabel: string,
+): string {
+  if (days.length === 7) return everyDayLabel;
   const sorted = [...days].sort(
     (a, b) => WEEKDAY_VALUES.indexOf(a as (typeof WEEKDAY_VALUES)[number]) -
       WEEKDAY_VALUES.indexOf(b as (typeof WEEKDAY_VALUES)[number]),
   );
-  return sorted.map((d) => WEEKDAY_LABELS[d]).join(", ");
+  return sorted.map((d) => weekdayLabels[d]).join(", ");
 }

@@ -506,7 +506,8 @@
       "notes": "Notes",
       "breakStart": "Début de la pause",
       "breakEnd": "Fin de la pause",
-      "attendanceUpdated": "Présence mise à jour"
+      "attendanceUpdated": "Présence mise à jour",
+      "everyDay": "Tous les jours"
     },
     "leave": {
       "yearLeaveBalance": "Solde de congés {year}",
@@ -1396,6 +1397,52 @@
         "branchUpdated": "Agence mise à jour",
         "branchCreated": "Agence créée",
         "createBranch": "Créer l'agence"
+      },
+      "shifts": {
+        "newShift": "Nouvelle équipe",
+        "hours": "Horaires",
+        "break": "Pause",
+        "workingDays": "Jours travaillés",
+        "noShiftsTitle": "Aucune équipe pour le moment",
+        "noShiftsDescriptionManage": "Créez votre première équipe, par ex. lundi-vendredi 9h-17h.",
+        "noShiftsDescriptionView": "Votre entreprise n'a pas encore configuré d'équipe.",
+        "deleteShift": "Supprimer l'équipe",
+        "deleteConfirm": "Supprimer {name} ? Les employés et départements qui y sont affectés perdent simplement l'affectation.",
+        "shiftDeleted": "Équipe supprimée",
+        "shiftUpdated": "Équipe mise à jour",
+        "shiftCreated": "Équipe créée",
+        "editShift": "Modifier l'équipe",
+        "shiftName": "Nom de l'équipe",
+        "shiftNamePlaceholder": "Équipe du matin",
+        "startTime": "Heure de début",
+        "endTime": "Heure de fin",
+        "breakStart": "Début de la pause",
+        "breakEnd": "Fin de la pause",
+        "gracePeriodMinutes": "Période de tolérance avant retard (minutes)",
+        "everyDay": "Tous les jours",
+        "createShift": "Créer l'équipe"
+      },
+      "leaveTypes": {
+        "newLeaveType": "Nouveau type de congé",
+        "paid": "Payé",
+        "requiresAttachment": "Pièce jointe requise",
+        "defaultAllocation": "Allocation par défaut",
+        "daysPerYear": "{count} jours / an",
+        "noLeaveTypesTitle": "Aucun type de congé pour le moment",
+        "noLeaveTypesDescriptionManage": "Créez des types de congé comme Annuel, Maladie ou Sans solde pour commencer à accepter des demandes.",
+        "noLeaveTypesDescriptionView": "Votre entreprise n'a pas encore configuré de type de congé.",
+        "unpaid": "Non payé",
+        "deleteLeaveType": "Supprimer le type de congé",
+        "deleteConfirm": "Supprimer {name} ? S'il a des demandes enregistrées, la suppression échouera — désactivez-le à la place.",
+        "leaveTypeDeleted": "Type de congé supprimé",
+        "leaveTypeUpdated": "Type de congé mis à jour",
+        "leaveTypeCreated": "Type de congé créé",
+        "editLeaveType": "Modifier le type de congé",
+        "namePlaceholder": "Congé annuel",
+        "defaultAllocationDaysPerYear": "Allocation par défaut (jours / an)",
+        "paidLeave": "Congé payé",
+        "requiresAttachmentHint": "Nécessite une pièce jointe (ex. certificat médical)",
+        "createLeaveType": "Créer le type de congé"
       }
     }
   }

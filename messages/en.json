@@ -506,7 +506,8 @@
       "notes": "Notes",
       "breakStart": "Break start",
       "breakEnd": "Break end",
-      "attendanceUpdated": "Attendance updated"
+      "attendanceUpdated": "Attendance updated",
+      "everyDay": "Every day"
     },
     "leave": {
       "yearLeaveBalance": "{year} leave balance",
@@ -1396,6 +1397,52 @@
         "branchUpdated": "Branch updated",
         "branchCreated": "Branch created",
         "createBranch": "Create branch"
+      },
+      "shifts": {
+        "newShift": "New shift",
+        "hours": "Hours",
+        "break": "Break",
+        "workingDays": "Working days",
+        "noShiftsTitle": "No shifts yet",
+        "noShiftsDescriptionManage": "Create your first shift, e.g. Monday-Friday 9:00-17:00.",
+        "noShiftsDescriptionView": "Your company hasn't set up any shifts yet.",
+        "deleteShift": "Delete shift",
+        "deleteConfirm": "Delete {name}? Employees and departments assigned to it just lose the assignment.",
+        "shiftDeleted": "Shift deleted",
+        "shiftUpdated": "Shift updated",
+        "shiftCreated": "Shift created",
+        "editShift": "Edit shift",
+        "shiftName": "Shift name",
+        "shiftNamePlaceholder": "Morning Shift",
+        "startTime": "Start time",
+        "endTime": "End time",
+        "breakStart": "Break start",
+        "breakEnd": "Break end",
+        "gracePeriodMinutes": "Grace period before late (minutes)",
+        "everyDay": "Every day",
+        "createShift": "Create shift"
+      },
+      "leaveTypes": {
+        "newLeaveType": "New leave type",
+        "paid": "Paid",
+        "requiresAttachment": "Requires attachment",
+        "defaultAllocation": "Default allocation",
+        "daysPerYear": "{count} days / year",
+        "noLeaveTypesTitle": "No leave types yet",
+        "noLeaveTypesDescriptionManage": "Create leave types like Annual, Sick, or Unpaid to start accepting requests.",
+        "noLeaveTypesDescriptionView": "Your company hasn't set up any leave types yet.",
+        "unpaid": "Unpaid",
+        "deleteLeaveType": "Delete leave type",
+        "deleteConfirm": "Delete {name}? If it has requests on record, deleting will fail — deactivate it instead.",
+        "leaveTypeDeleted": "Leave type deleted",
+        "leaveTypeUpdated": "Leave type updated",
+        "leaveTypeCreated": "Leave type created",
+        "editLeaveType": "Edit leave type",
+        "namePlaceholder": "Annual leave",
+        "defaultAllocationDaysPerYear": "Default allocation (days / year)",
+        "paidLeave": "Paid leave",
+        "requiresAttachmentHint": "Requires an attachment (e.g. medical certificate)",
+        "createLeaveType": "Create leave type"
       }
     }
   }
