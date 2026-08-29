@@ -212,6 +212,7 @@ export default async function EmployeeDetailPage({
                 people={(people ?? []).filter((p) => p.id !== employee.id)}
                 shifts={shifts ?? []}
                 canChangeRole={profile.role === "company_admin"}
+                isAdminOrHr={profile.role === "company_admin" || profile.role === "hr"}
               />
             </TabsContent>
             <TabsContent value="documents">

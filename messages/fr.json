@@ -1384,7 +1384,10 @@
         "uploading": "Envoi en cours...",
         "photoUpdated": "Photo mise à jour",
         "employeeUpdated": "Employé mis à jour",
-        "none": "Aucun"
+        "none": "Aucun",
+        "resendInvite": "Renvoyer l'invitation",
+        "resendingInvite": "Envoi en cours...",
+        "inviteResent": "Invitation renvoyée."
       },
       "documents": {
         "uploadDocument": "Téléverser un document",

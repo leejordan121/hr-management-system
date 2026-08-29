@@ -1384,7 +1384,10 @@
         "uploading": "Uploading...",
         "photoUpdated": "Photo updated",
         "employeeUpdated": "Employee updated",
-        "none": "None"
+        "none": "None",
+        "resendInvite": "Resend invite",
+        "resendingInvite": "Resending...",
+        "inviteResent": "Invite resent."
       },
       "documents": {
         "uploadDocument": "Upload document",

@@ -1384,7 +1384,10 @@
         "uploading": "Subiendo...",
         "photoUpdated": "Foto actualizada",
         "employeeUpdated": "Empleado actualizado",
-        "none": "Ninguno"
+        "none": "Ninguno",
+        "resendInvite": "Reenviar invitación",
+        "resendingInvite": "Reenviando...",
+        "inviteResent": "Invitación reenviada."
       },
       "documents": {
         "uploadDocument": "Subir documento",

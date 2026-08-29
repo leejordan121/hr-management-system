@@ -147,6 +147,45 @@ export async function inviteEmployee(input: unknown): Promise<ActionResult> {
   return { success: true };
 }
 
+// For when the original invite link died before the employee could use it
+// (expired, already consumed by an email link-scanner, etc.) -- calls the
+// same inviteUserByEmail API again, which re-sends a fresh link for an
+// account that hasn't set a password yet. If the employee already
+// completed setup, Supabase rejects this (the account is no longer in an
+// invitable state) -- that failure is expected and means they should use
+// "Forgot password" on the login page instead, not a bug in this action.
+export async function resendInvite(employeeId: string): Promise<ActionResult> {
+  const check = await requireCompanyAdminOrHr();
+  if (!check.ok) return { error: check.error };
+
+  const adminClient = createAdminClient();
+  if (!adminClient) {
+    return {
+      error: "Inviting new employees isn't configured yet (missing service role key).",
+    };
+  }
+
+  const { data: employee, error: fetchError } = await adminClient
+    .from("profiles")
+    .select("email, full_name, company_id")
+    .eq("id", employeeId)
+    .single();
+  if (fetchError || !employee || employee.company_id !== check.companyId) {
+    return { error: "Employee not found." };
+  }
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const { error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(employee.email, {
+    data: { full_name: employee.full_name },
+    redirectTo: `${siteUrl}/auth/confirm?next=/accept-invite`,
+  });
+  if (inviteError) {
+    return { error: inviteError.message };
+  }
+
+  return { success: true };
+}
+
 export async function uploadEmployeeAvatar(
   employeeId: string,
   formData: FormData,

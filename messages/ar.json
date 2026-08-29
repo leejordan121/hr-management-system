@@ -1384,7 +1384,10 @@
         "uploading": "جارٍ الرفع...",
         "photoUpdated": "تم تحديث الصورة",
         "employeeUpdated": "تم تحديث الموظف",
-        "none": "بلا"
+        "none": "بلا",
+        "resendInvite": "إعادة إرسال الدعوة",
+        "resendingInvite": "جارٍ إعادة الإرسال...",
+        "inviteResent": "تم إعادة إرسال الدعوة."
       },
       "documents": {
         "uploadDocument": "رفع مستند",

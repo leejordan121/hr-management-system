@@ -38,7 +38,7 @@ import {
   type EmployeeProfileInput,
 } from "@/lib/validations/employee";
 
-import { updateEmployee, uploadEmployeeAvatar } from "../actions";
+import { resendInvite, updateEmployee, uploadEmployeeAvatar } from "../actions";
 
 const NONE = "__none__";
 
@@ -60,6 +60,7 @@ export function EmployeeProfileForm({
   people,
   shifts,
   canChangeRole,
+  isAdminOrHr,
 }: {
   employee: Employee;
   branches: Branch[];
@@ -67,6 +68,7 @@ export function EmployeeProfileForm({
   people: Employee[];
   shifts: Shift[];
   canChangeRole: boolean;
+  isAdminOrHr: boolean;
 }) {
   const t = useTranslations("modules.employeeDirectory.profile");
   const tc = useTranslations("common");
@@ -75,8 +77,20 @@ export function EmployeeProfileForm({
   const tRole = useTranslations("statusLabels.role");
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
+  const [isResendingInvite, setIsResendingInvite] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(employee.avatar_url);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleResendInvite() {
+    setIsResendingInvite(true);
+    const result = await resendInvite(employee.id);
+    setIsResendingInvite(false);
+    if ("error" in result) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success(t("inviteResent"));
+  }
 
   const displayName = employee.full_name ?? employee.email;
 
@@ -199,7 +213,7 @@ export function EmployeeProfileForm({
                 {initials(displayName)}
               </AvatarFallback>
             </Avatar>
-            <div>
+            <div className="flex-1">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -220,6 +234,17 @@ export function EmployeeProfileForm({
                 {employee.email}
               </p>
             </div>
+            {isAdminOrHr && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isResendingInvite}
+                onClick={handleResendInvite}
+              >
+                {isResendingInvite ? t("resendingInvite") : t("resendInvite")}
+              </Button>
+            )}
           </CardContent>
         </Card>
 
