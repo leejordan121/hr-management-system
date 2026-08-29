@@ -518,6 +518,11 @@
       "assigned": "Assigned",
       "under_maintenance": "Under maintenance",
       "retired": "Retired"
+    },
+    "policyStatus": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
     }
   },
   "modules": {
@@ -1720,6 +1725,34 @@
         "conditionPlaceholder": "Good, minor scratches...",
         "returning": "Returning...",
         "assetReturned": "Asset returned"
+      },
+      "policies": {
+        "newPolicy": "New policy",
+        "title": "Title",
+        "category": "Category",
+        "mandatory": "Mandatory",
+        "version": "Version",
+        "acknowledged": "Acknowledged",
+        "noPoliciesTitle": "No policies yet",
+        "noPoliciesDescription": "Publish a company policy for employees to read and acknowledge.",
+        "publish": "Publish",
+        "policyPublished": "Policy published",
+        "policyRemoved": "Policy removed",
+        "editPolicy": "Edit policy",
+        "titlePlaceholder": "Employee Handbook",
+        "categoryPlaceholder": "Handbook, Attendance, IT, Code of Conduct...",
+        "body": "Body",
+        "attachmentOptional": "Attachment (optional)",
+        "viewCurrent": "View current",
+        "mandatoryHint": "Mandatory (employees must acknowledge)",
+        "policyUpdated": "Policy updated",
+        "policyCreated": "Policy created",
+        "createPolicy": "Create policy",
+        "viewAttachment": "View attachment",
+        "notYetAcknowledged": "Not yet acknowledged",
+        "acknowledgedOn": "Acknowledged {date}",
+        "needsReAcknowledgment": "Needs re-acknowledgment",
+        "close": "Close"
       }
     },
     "benefits": {

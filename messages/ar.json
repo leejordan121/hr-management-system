@@ -518,6 +518,11 @@
       "assigned": "مُسنَد",
       "under_maintenance": "قيد الصيانة",
       "retired": "متقاعد"
+    },
+    "policyStatus": {
+      "draft": "مسودة",
+      "published": "منشورة",
+      "archived": "مؤرشفة"
     }
   },
   "modules": {
@@ -1720,6 +1725,34 @@
         "conditionPlaceholder": "جيدة، خدوش طفيفة...",
         "returning": "جارٍ الإرجاع...",
         "assetReturned": "تم إرجاع الأصل"
+      },
+      "policies": {
+        "newPolicy": "سياسة جديدة",
+        "title": "العنوان",
+        "category": "الفئة",
+        "mandatory": "إلزامية",
+        "version": "الإصدار",
+        "acknowledged": "تم الإقرار",
+        "noPoliciesTitle": "لا توجد سياسات بعد",
+        "noPoliciesDescription": "انشر سياسة للشركة ليقرأها الموظفون ويقروا بها.",
+        "publish": "نشر",
+        "policyPublished": "تم نشر السياسة",
+        "policyRemoved": "تمت إزالة السياسة",
+        "editPolicy": "تعديل السياسة",
+        "titlePlaceholder": "دليل الموظف",
+        "categoryPlaceholder": "الدليل، الحضور، تقنية المعلومات، مدونة السلوك...",
+        "body": "المحتوى",
+        "attachmentOptional": "المرفق (اختياري)",
+        "viewCurrent": "عرض الحالي",
+        "mandatoryHint": "إلزامية (يجب على الموظفين الإقرار بها)",
+        "policyUpdated": "تم تحديث السياسة",
+        "policyCreated": "تم إنشاء السياسة",
+        "createPolicy": "إنشاء السياسة",
+        "viewAttachment": "عرض المرفق",
+        "notYetAcknowledged": "لم يتم الإقرار بعد",
+        "acknowledgedOn": "تم الإقرار في {date}",
+        "needsReAcknowledgment": "يتطلب إعادة الإقرار",
+        "close": "إغلاق"
       }
     },
     "benefits": {

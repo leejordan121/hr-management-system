@@ -518,6 +518,11 @@
       "assigned": "Asignado",
       "under_maintenance": "En mantenimiento",
       "retired": "Retirado"
+    },
+    "policyStatus": {
+      "draft": "Borrador",
+      "published": "Publicada",
+      "archived": "Archivada"
     }
   },
   "modules": {
@@ -1720,6 +1725,34 @@
         "conditionPlaceholder": "Buena, rayones menores...",
         "returning": "Devolviendo...",
         "assetReturned": "Activo devuelto"
+      },
+      "policies": {
+        "newPolicy": "Nueva política",
+        "title": "Título",
+        "category": "Categoría",
+        "mandatory": "Obligatoria",
+        "version": "Versión",
+        "acknowledged": "Confirmada",
+        "noPoliciesTitle": "Aún no hay políticas",
+        "noPoliciesDescription": "Publica una política de la empresa para que los empleados la lean y confirmen.",
+        "publish": "Publicar",
+        "policyPublished": "Política publicada",
+        "policyRemoved": "Política eliminada",
+        "editPolicy": "Editar política",
+        "titlePlaceholder": "Manual del empleado",
+        "categoryPlaceholder": "Manual, Asistencia, TI, Código de conducta...",
+        "body": "Contenido",
+        "attachmentOptional": "Adjunto (opcional)",
+        "viewCurrent": "Ver actual",
+        "mandatoryHint": "Obligatoria (los empleados deben confirmarla)",
+        "policyUpdated": "Política actualizada",
+        "policyCreated": "Política creada",
+        "createPolicy": "Crear política",
+        "viewAttachment": "Ver adjunto",
+        "notYetAcknowledged": "Aún no confirmada",
+        "acknowledgedOn": "Confirmada el {date}",
+        "needsReAcknowledgment": "Requiere reconfirmación",
+        "close": "Cerrar"
       }
     },
     "benefits": {

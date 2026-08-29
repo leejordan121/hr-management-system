@@ -518,6 +518,11 @@
       "assigned": "Assigné",
       "under_maintenance": "En maintenance",
       "retired": "Retiré"
+    },
+    "policyStatus": {
+      "draft": "Brouillon",
+      "published": "Publiée",
+      "archived": "Archivée"
     }
   },
   "modules": {
@@ -1720,6 +1725,34 @@
         "conditionPlaceholder": "Bon état, légères rayures...",
         "returning": "Retour en cours...",
         "assetReturned": "Actif retourné"
+      },
+      "policies": {
+        "newPolicy": "Nouvelle politique",
+        "title": "Titre",
+        "category": "Catégorie",
+        "mandatory": "Obligatoire",
+        "version": "Version",
+        "acknowledged": "Confirmée",
+        "noPoliciesTitle": "Aucune politique pour le moment",
+        "noPoliciesDescription": "Publiez une politique d'entreprise que les employés doivent lire et confirmer.",
+        "publish": "Publier",
+        "policyPublished": "Politique publiée",
+        "policyRemoved": "Politique supprimée",
+        "editPolicy": "Modifier la politique",
+        "titlePlaceholder": "Manuel de l'employé",
+        "categoryPlaceholder": "Manuel, Présence, Informatique, Code de conduite...",
+        "body": "Contenu",
+        "attachmentOptional": "Pièce jointe (optionnel)",
+        "viewCurrent": "Voir l'actuelle",
+        "mandatoryHint": "Obligatoire (les employés doivent confirmer)",
+        "policyUpdated": "Politique mise à jour",
+        "policyCreated": "Politique créée",
+        "createPolicy": "Créer la politique",
+        "viewAttachment": "Voir la pièce jointe",
+        "notYetAcknowledged": "Pas encore confirmée",
+        "acknowledgedOn": "Confirmée le {date}",
+        "needsReAcknowledgment": "Nécessite une nouvelle confirmation",
+        "close": "Fermer"
       }
     },
     "benefits": {
