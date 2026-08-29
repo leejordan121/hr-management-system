@@ -59,7 +59,6 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import {
-  ATTENDANCE_STATUS_LABELS,
   computeWorkedMinutes,
   formatMinutes,
   type AttendanceRecord,
@@ -147,21 +146,18 @@ async function SuperAdminDashboard({ name }: { name: string }) {
           subtitle={td("subtitleSuperAdmin")}
         />
         <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-          Super admins operate above any single company, so the company-scoped
-          HR dashboard doesn&apos;t apply here. The full Super Admin Panel
-          (companies, subscriptions, billing) is Module 43 — for now, here are
-          the platform totals.
+          {td("superAdminNotice")}
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
-            label="Companies"
+            label={td("statCompanies")}
             value={stats.companyCount}
             icon={Building2}
             tone="primary"
             href="/super-admin/companies"
           />
           <StatCard
-            label="Total users"
+            label={td("statTotalUsers")}
             value={stats.userCount}
             icon={Users}
             tone="success"
@@ -226,148 +222,150 @@ async function HrAdminDashboard({
           subtitle={td("subtitleAdminHr")}
         />
 
-        <DashboardSection title="Workforce">
+        <DashboardSection title={td("sectionWorkforce")}>
           <StatCard
-            label="Total employees"
+            label={td("statTotalEmployees")}
             value={stats.totalEmployees}
             icon={Users}
             tone="primary"
             href="/employees"
           />
           <StatCard
-            label="Active employees"
+            label={td("statActiveEmployees")}
             value={stats.activeEmployees}
             icon={UserCheck}
             tone="success"
             href="/employees?status=active"
           />
           <StatCard
-            label="New employees this month"
+            label={td("statNewEmployeesThisMonth")}
             value={stats.newThisMonth}
             icon={UserPlus}
             tone="primary"
-            description="By joining date"
+            description={td("descByJoiningDate")}
             href="/employees"
           />
           <StatCard
-            label="Offboarding requests"
+            label={td("statOffboardingRequests")}
             value={offboardingStats.pendingRequests}
             description={
               offboardingStats.activeCases > 0
-                ? `${offboardingStats.activeCases} case${offboardingStats.activeCases === 1 ? "" : "s"} in progress`
-                : "Awaiting your review"
+                ? td("descCasesInProgress", { count: offboardingStats.activeCases })
+                : td("descAwaitingReview")
             }
             icon={TrendingDown}
             tone={offboardingStats.pendingRequests > 0 ? "warning" : "muted"}
             href="/offboarding/team"
           />
           <StatCard
-            label="Employee turnover"
+            label={td("statEmployeeTurnover")}
             value={`${turnoverStats.turnoverRate}%`}
-            description={`${turnoverStats.separationsLast12Months} separation${turnoverStats.separationsLast12Months === 1 ? "" : "s"} in the last 12 months`}
+            description={td("descSeparationsLast12Months", {
+              count: turnoverStats.separationsLast12Months,
+            })}
             icon={Percent}
             tone={turnoverStats.turnoverRate > 0 ? "primary" : "muted"}
             href="/offboarding/team"
           />
         </DashboardSection>
 
-        <DashboardSection title="Today">
+        <DashboardSection title={td("sectionToday")}>
           <StatCard
-            label="Today's attendance"
+            label={td("statTodaysAttendance")}
             value={attendanceStats.checkedInToday}
             icon={CalendarCheck}
             tone="success"
-            description={`Out of ${stats.activeEmployees} active employees`}
+            description={td("descOutOfActiveEmployees", { count: stats.activeEmployees })}
             href="/attendance/team"
           />
           <StatCard
-            label="Employees on leave today"
+            label={td("statEmployeesOnLeaveToday")}
             value={leaveStats.onLeaveToday}
             icon={CalendarClock}
             tone={leaveStats.onLeaveToday > 0 ? "primary" : "muted"}
             href="/leave/team"
           />
           <StatCard
-            label="Employees absent today"
+            label={td("statEmployeesAbsentToday")}
             value={absentStats.absentToday}
             icon={CalendarX}
             tone={absentStats.absentToday > 0 ? "warning" : "muted"}
             href="/attendance/team"
           />
           <StatCard
-            label="Employees working remotely"
+            label={td("statEmployeesWorkingRemotely")}
             value={attendanceStats.workingRemotely}
             icon={Home}
             tone="primary"
             href="/attendance/team"
           />
           <StatCard
-            label="Late employees"
+            label={td("statLateEmployees")}
             value={attendanceStats.lateToday}
             icon={Clock}
             tone={attendanceStats.lateToday > 0 ? "warning" : "muted"}
-            description="Checked in after their shift's grace period"
+            description={td("descLateGracePeriod")}
             href="/attendance/team"
           />
         </DashboardSection>
 
-        <DashboardSection title="Needs your attention">
+        <DashboardSection title={td("sectionNeedsAttention")}>
           <StatCard
-            label="Pending leave requests"
+            label={td("statPendingLeaveRequests")}
             value={leaveStats.pendingLeaveRequests}
             icon={FileClock}
             tone={leaveStats.pendingLeaveRequests > 0 ? "warning" : "muted"}
             href="/leave/team"
           />
           <StatCard
-            label="Pending expense claims"
+            label={td("statPendingExpenseClaims")}
             value={expenseStats.pendingExpenseClaims}
             icon={Receipt}
             tone={expenseStats.pendingExpenseClaims > 0 ? "warning" : "muted"}
             href="/expenses/team"
           />
           <StatCard
-            label="Pending timesheets"
+            label={td("statPendingTimesheets")}
             value={timeTrackingStats.pendingTimeEntries}
-            description="Awaiting your review"
+            description={td("descAwaitingReview")}
             icon={ClipboardList}
             tone={timeTrackingStats.pendingTimeEntries > 0 ? "warning" : "muted"}
             href="/time-entries/review"
           />
           <StatCard
-            label="Pending approvals"
+            label={td("statPendingApprovals")}
             value={approvalStats.pendingApprovals}
-            description="Across Leave, Expenses, Offboarding, Time Entries"
+            description={td("descAcrossModules")}
             icon={ClipboardCheck}
             tone={approvalStats.pendingApprovals > 0 ? "warning" : "muted"}
             href="/approvals"
           />
           <StatCard
-            label="Contracts expiring soon"
+            label={td("statContractsExpiringSoon")}
             value={documentStats.contractsExpiringSoon}
             icon={FileWarning}
             tone={documentStats.contractsExpiringSoon > 0 ? "warning" : "muted"}
-            description="Within the next 30 days"
+            description={td("descWithinNext30Days")}
             href="/company/documents?expiring=1&type=employment_contract"
           />
           <StatCard
-            label="Documents expiring soon"
+            label={td("statDocumentsExpiringSoon")}
             value={documentStats.documentsExpiringSoon}
             icon={FileX}
             tone={documentStats.documentsExpiringSoon > 0 ? "warning" : "muted"}
-            description="Within the next 30 days"
+            description={td("descWithinNext30Days")}
             href="/company/documents?expiring=1"
           />
           <StatCard
-            label="Probation ending soon"
+            label={td("statProbationEndingSoon")}
             value={eventStats.probationEndingSoon}
             icon={Timer}
             tone={eventStats.probationEndingSoon > 0 ? "warning" : "muted"}
-            description="Within the next 30 days"
+            description={td("descWithinNext30Days")}
             href="/employees?status=probation"
           />
           <StatCard
-            label="Overdue goals"
+            label={td("statOverdueGoals")}
             value={goalStats.overdueGoals}
             icon={Target}
             tone={goalStats.overdueGoals > 0 ? "warning" : "muted"}
@@ -375,41 +373,43 @@ async function HrAdminDashboard({
           />
         </DashboardSection>
 
-        <DashboardSection title="Upcoming">
+        <DashboardSection title={td("sectionUpcoming")}>
           <StatCard
-            label="Upcoming holidays"
+            label={td("statUpcomingHolidays")}
             value={upcomingHolidays}
-            description="Within the next 30 days"
+            description={td("descWithinNext30Days")}
             icon={CalendarDays}
             tone="primary"
             href="/company/holidays"
           />
           <StatCard
-            label="Upcoming birthdays"
+            label={td("statUpcomingBirthdays")}
             value={eventStats.upcomingBirthdays}
             icon={Cake}
             tone="primary"
-            description="Within the next 30 days"
+            description={td("descWithinNext30Days")}
             href="/employees"
           />
           <StatCard
-            label="Upcoming work anniversaries"
+            label={td("statUpcomingWorkAnniversaries")}
             value={eventStats.upcomingWorkAnniversaries}
             icon={PartyPopper}
             tone="primary"
-            description="Within the next 30 days"
+            description={td("descWithinNext30Days")}
             href="/employees"
           />
         </DashboardSection>
 
-        <DashboardSection title="Finance & reports">
+        <DashboardSection title={td("sectionFinanceReports")}>
           <StatCard
-            label="Payroll summary"
+            label={td("statPayrollSummary")}
             value={payrollStats.draftPayRuns}
             description={
               payrollStats.employeesMissingSalarySetup > 0
-                ? `${payrollStats.employeesMissingSalarySetup} employee${payrollStats.employeesMissingSalarySetup === 1 ? "" : "s"} missing salary setup`
-                : "Draft pay runs awaiting review"
+                ? td("descEmployeesMissingSalarySetup", {
+                    count: payrollStats.employeesMissingSalarySetup,
+                  })
+                : td("descDraftPayRunsAwaitingReview")
             }
             icon={Wallet}
             tone={
@@ -420,9 +420,9 @@ async function HrAdminDashboard({
             href="/payroll/runs"
           />
           <StatCard
-            label="Recent HR activities"
+            label={td("statRecentHrActivities")}
             value={auditStats.recentActivityCount}
-            description={auditStats.latestActivitySummary ?? "In the last 7 days"}
+            description={auditStats.latestActivitySummary ?? td("descInLast7Days")}
             icon={Activity}
             tone={auditStats.recentActivityCount > 0 ? "primary" : "muted"}
             href="/company/audit-logs"
@@ -431,7 +431,7 @@ async function HrAdminDashboard({
 
         <section className="space-y-3">
           <h2 className="text-sm font-medium text-muted-foreground">
-            Department headcount
+            {td("sectionDepartmentHeadcount")}
           </h2>
           {stats.departmentHeadcount.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -448,9 +448,9 @@ async function HrAdminDashboard({
             </div>
           ) : (
             <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-              No departments yet — set these up in{" "}
+              {td("noDepartmentsNotice")}{" "}
               <Link href="/company/departments" className="underline">
-                Company Management
+                {td("companyManagementLink")}
               </Link>
               .
             </div>
@@ -624,11 +624,13 @@ async function getPersonalDashboardStats(employeeId: string) {
   };
 }
 
-function PersonalDashboardSections({
+async function PersonalDashboardSections({
   stats,
 }: {
   stats: Awaited<ReturnType<typeof getPersonalDashboardStats>>;
 }) {
+  const td = await getTranslations("dashboard");
+  const tAttendance = await getTranslations("statusLabels.attendance");
   const {
     today,
     worked,
@@ -652,16 +654,16 @@ function PersonalDashboardSections({
 
   return (
     <>
-      <DashboardSection title="Today">
+      <DashboardSection title={td("sectionToday")}>
         <StatCard
-          label="Today's attendance"
-          value={today ? ATTENDANCE_STATUS_LABELS[today.status] : "Not checked in"}
+          label={td("statTodaysAttendance")}
+          value={today ? tAttendance(today.status) : td("notCheckedIn")}
           icon={CalendarCheck}
           tone={today ? "success" : "muted"}
           href="/attendance"
         />
         <StatCard
-          label="Check-in / check-out"
+          label={td("statCheckInCheckOut")}
           value={
             today?.check_in
               ? new Date(today.check_in).toLocaleTimeString(undefined, {
@@ -672,7 +674,12 @@ function PersonalDashboardSections({
           }
           description={
             today?.check_out
-              ? `Checked out ${new Date(today.check_out).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
+              ? td("descCheckedOutAt", {
+                  time: new Date(today.check_out).toLocaleTimeString(undefined, {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  }),
+                })
               : undefined
           }
           icon={LogIn}
@@ -680,7 +687,7 @@ function PersonalDashboardSections({
           href="/attendance"
         />
         <StatCard
-          label="Working hours"
+          label={td("statWorkingHours")}
           value={formatMinutes(worked)}
           icon={Timer}
           tone="primary"
@@ -688,108 +695,108 @@ function PersonalDashboardSections({
         />
       </DashboardSection>
 
-      <DashboardSection title="Leave & time off">
+      <DashboardSection title={td("sectionLeaveTimeOff")}>
         <StatCard
-          label="Leave balance"
+          label={td("statLeaveBalance")}
           value={leaveRemaining}
-          description="Remaining days across all leave types"
+          description={td("descRemainingDaysAllTypes")}
           icon={CalendarClock}
           tone="primary"
           href="/leave"
         />
         <StatCard
-          label="My leave requests"
+          label={td("statMyLeaveRequests")}
           value={pendingLeaveRequests}
-          description="Pending approval"
+          description={td("descPendingApproval")}
           icon={FileClock}
           tone={pendingLeaveRequests > 0 ? "warning" : "muted"}
           href="/leave"
         />
         <StatCard
-          label="My attendance"
+          label={td("statMyAttendance")}
           value={daysAttendedThisMonth}
-          description="Days attended this month"
+          description={td("descDaysAttendedThisMonth")}
           icon={BarChart3}
           tone="primary"
           href="/attendance"
         />
         <StatCard
-          label="Upcoming holidays"
+          label={td("statUpcomingHolidays")}
           value={upcomingHolidays}
-          description="Within the next 30 days"
+          description={td("descWithinNext30Days")}
           icon={CalendarDays}
           tone="primary"
           href="/company/holidays"
         />
       </DashboardSection>
 
-      <DashboardSection title="My work">
+      <DashboardSection title={td("sectionMyWork")}>
         <StatCard
-          label="My payslips"
+          label={td("statMyPayslips")}
           value={latestPayslip ? formatAmount(latestPayslip.net_pay) : "—"}
           description={
             latestPayslip?.pay_runs
-              ? `Latest payslip, net pay`
-              : "No payslips yet"
+              ? td("descLatestPayslipNetPay")
+              : td("descNoPayslipsYet")
           }
           icon={FileText}
           tone={latestPayslip ? "primary" : "muted"}
           href="/payslips"
         />
         <StatCard
-          label="My documents"
+          label={td("statMyDocuments")}
           value={myDocuments}
           icon={ClipboardList}
           tone="primary"
           href="/documents"
         />
         <StatCard
-          label="My expenses"
+          label={td("statMyExpenses")}
           value={myExpenses}
-          description="Draft or awaiting approval"
+          description={td("descDraftOrAwaitingApproval")}
           icon={Receipt}
           tone={myExpenses > 0 ? "warning" : "muted"}
           href="/expenses"
         />
         <StatCard
-          label="My tasks"
+          label={td("statMyTasks")}
           value={myOpenTasks}
-          description="To do or in progress"
+          description={td("descTodoOrInProgress")}
           icon={ListTodo}
           tone={myOpenTasks > 0 ? "warning" : "muted"}
           href="/tasks"
         />
         <StatCard
-          label="Profile completion"
+          label={td("statProfileCompletion")}
           value={`${profileCompletionPercent}%`}
-          description={profileCompletionPercent < 100 ? "Add the missing details" : "All set"}
+          description={profileCompletionPercent < 100 ? td("descAddMissingDetails") : td("descAllSet")}
           icon={UserCircle}
           tone={profileCompletionPercent >= 100 ? "success" : "muted"}
           href="/profile"
         />
       </DashboardSection>
 
-      <DashboardSection title="Company">
+      <DashboardSection title={td("sectionCompany")}>
         <StatCard
-          label="Announcements"
+          label={td("statAnnouncements")}
           value={myAnnouncements}
-          description="Active for you right now"
+          description={td("descActiveForYouRightNow")}
           icon={Megaphone}
           tone={myAnnouncements > 0 ? "primary" : "muted"}
           href="/company/announcements"
         />
         <StatCard
-          label="Company events"
+          label={td("statCompanyEvents")}
           value={myUpcomingEvents}
-          description="In the next 30 days"
+          description={td("descInNext30Days")}
           icon={PartyPopper}
           tone={myUpcomingEvents > 0 ? "primary" : "muted"}
           href="/calendar"
         />
         <StatCard
-          label="Birthdays"
+          label={td("statBirthdays")}
           value={upcomingBirthdays}
-          description="In the next 30 days"
+          description={td("descInNext30Days")}
           icon={Cake}
           tone={upcomingBirthdays > 0 ? "primary" : "muted"}
           href="/calendar"
@@ -920,37 +927,35 @@ async function ManagerDashboard({
 
         {teamStats.teamSize === 0 ? (
           <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-            No one reports to you yet — once employees are assigned you as
-            their manager, your team&apos;s attendance and leave will show up
-            here.
+            {td("noTeamNotice")}
           </div>
         ) : (
           <>
-            <DashboardSection title="My Team">
+            <DashboardSection title={td("sectionMyTeam")}>
               <StatCard
-                label="Team members"
+                label={td("statTeamMembers")}
                 value={teamStats.teamSize}
                 icon={Users}
                 tone="primary"
                 href="/attendance/team"
               />
               <StatCard
-                label="Checked in today"
+                label={td("statCheckedInToday")}
                 value={teamStats.checkedInToday}
                 icon={CalendarCheck}
                 tone="success"
-                description={`Out of ${teamStats.activeTeamCount} active`}
+                description={td("descOutOfActive", { count: teamStats.activeTeamCount })}
                 href="/attendance/team"
               />
               <StatCard
-                label="On leave today"
+                label={td("statOnLeaveToday")}
                 value={teamStats.onLeaveToday}
                 icon={CalendarClock}
                 tone={teamStats.onLeaveToday > 0 ? "primary" : "muted"}
                 href="/leave/team"
               />
               <StatCard
-                label="Late today"
+                label={td("statLateToday")}
                 value={teamStats.lateToday}
                 icon={Clock}
                 tone={teamStats.lateToday > 0 ? "warning" : "muted"}
@@ -958,9 +963,9 @@ async function ManagerDashboard({
               />
             </DashboardSection>
 
-            <DashboardSection title="Needs your attention">
+            <DashboardSection title={td("sectionNeedsAttention")}>
               <StatCard
-                label="Pending leave requests"
+                label={td("statPendingLeaveRequests")}
                 value={teamStats.pendingLeaveRequests}
                 icon={FileClock}
                 tone={teamStats.pendingLeaveRequests > 0 ? "warning" : "muted"}

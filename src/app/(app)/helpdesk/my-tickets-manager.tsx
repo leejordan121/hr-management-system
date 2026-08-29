@@ -203,7 +203,7 @@ function NewTicketDialog({
                 <FormItem>
                   <FormLabel>{tc("title")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Question about my payslip" {...field} />
+                    <Input placeholder={t("subjectPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

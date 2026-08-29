@@ -40,7 +40,8 @@
     "descriptionOptional": "Descripción (opcional)",
     "active": "Activo",
     "inactive": "Inactivo",
-    "code": "Código"
+    "code": "Código",
+    "signOut": "Cerrar sesión"
   },
   "navGroups": {
     "employees": "Empleados",
@@ -173,7 +174,88 @@
     "subtitleSuperAdmin": "Vista general de la plataforma en todas las empresas.",
     "subtitleAdminHr": "Esto es lo que está pasando en tu empresa hoy.",
     "subtitleEmployee": "Esto es lo que tienes hoy.",
-    "subtitleManager": "Así está tu equipo hoy."
+    "subtitleManager": "Así está tu equipo hoy.",
+    "superAdminNotice": "Los superadministradores operan por encima de cualquier empresa individual, por lo que el panel de RR. HH. limitado a una empresa no aplica aquí. El Panel de Superadministrador completo (empresas, suscripciones, facturación) es el Módulo 43; por ahora, aquí están los totales de la plataforma.",
+    "statCompanies": "Empresas",
+    "statTotalUsers": "Usuarios totales",
+    "sectionWorkforce": "Plantilla",
+    "sectionToday": "Hoy",
+    "sectionNeedsAttention": "Requiere tu atención",
+    "sectionUpcoming": "Próximamente",
+    "sectionFinanceReports": "Finanzas e informes",
+    "sectionDepartmentHeadcount": "Plantilla por departamento",
+    "sectionLeaveTimeOff": "Permisos y ausencias",
+    "sectionMyWork": "Mi trabajo",
+    "sectionCompany": "Empresa",
+    "sectionMyTeam": "Mi equipo",
+    "statTotalEmployees": "Total de empleados",
+    "statActiveEmployees": "Empleados activos",
+    "statNewEmployeesThisMonth": "Nuevos empleados este mes",
+    "descByJoiningDate": "Por fecha de incorporación",
+    "statOffboardingRequests": "Solicitudes de baja",
+    "descCasesInProgress": "{count, plural, one {# caso} other {# casos}} en curso",
+    "descAwaitingReview": "Esperando tu revisión",
+    "statEmployeeTurnover": "Rotación de empleados",
+    "descSeparationsLast12Months": "{count, plural, one {# baja} other {# bajas}} en los últimos 12 meses",
+    "statTodaysAttendance": "Asistencia de hoy",
+    "descOutOfActiveEmployees": "De {count} empleados activos",
+    "statEmployeesOnLeaveToday": "Empleados de permiso hoy",
+    "statEmployeesAbsentToday": "Empleados ausentes hoy",
+    "statEmployeesWorkingRemotely": "Empleados trabajando de forma remota",
+    "statLateEmployees": "Empleados tarde",
+    "descLateGracePeriod": "Registraron entrada después del período de tolerancia de su turno",
+    "statPendingLeaveRequests": "Solicitudes de permiso pendientes",
+    "statPendingExpenseClaims": "Gastos pendientes",
+    "statPendingTimesheets": "Partes de horas pendientes",
+    "statPendingApprovals": "Aprobaciones pendientes",
+    "descAcrossModules": "En Permisos, Gastos, Bajas, Registro de horas",
+    "statContractsExpiringSoon": "Contratos por vencer",
+    "statDocumentsExpiringSoon": "Documentos por vencer",
+    "descWithinNext30Days": "En los próximos 30 días",
+    "statProbationEndingSoon": "Período de prueba por finalizar",
+    "statOverdueGoals": "Objetivos vencidos",
+    "statUpcomingHolidays": "Próximos días festivos",
+    "statUpcomingBirthdays": "Próximos cumpleaños",
+    "statUpcomingWorkAnniversaries": "Próximos aniversarios laborales",
+    "statPayrollSummary": "Resumen de nómina",
+    "descEmployeesMissingSalarySetup": "{count, plural, one {# empleado} other {# empleados}} sin configuración salarial",
+    "descDraftPayRunsAwaitingReview": "Nóminas en borrador esperando revisión",
+    "statRecentHrActivities": "Actividad reciente de RR. HH.",
+    "descInLast7Days": "En los últimos 7 días",
+    "noDepartmentsNotice": "Aún no hay departamentos; configúralos en",
+    "companyManagementLink": "Gestión de la empresa",
+    "statCheckInCheckOut": "Entrada / salida",
+    "descCheckedOutAt": "Salida registrada a las {time}",
+    "statWorkingHours": "Horas trabajadas",
+    "statLeaveBalance": "Saldo de permisos",
+    "descRemainingDaysAllTypes": "Días restantes en todos los tipos de permiso",
+    "statMyLeaveRequests": "Mis solicitudes de permiso",
+    "descPendingApproval": "Pendiente de aprobación",
+    "statMyAttendance": "Mi asistencia",
+    "descDaysAttendedThisMonth": "Días asistidos este mes",
+    "statMyPayslips": "Mis recibos de nómina",
+    "descLatestPayslipNetPay": "Último recibo, salario neto",
+    "descNoPayslipsYet": "Aún no hay recibos de nómina",
+    "statMyDocuments": "Mis documentos",
+    "statMyExpenses": "Mis gastos",
+    "descDraftOrAwaitingApproval": "En borrador o esperando aprobación",
+    "statMyTasks": "Mis tareas",
+    "descTodoOrInProgress": "Pendientes o en curso",
+    "statProfileCompletion": "Perfil completo",
+    "descAddMissingDetails": "Añade los datos que faltan",
+    "descAllSet": "Todo listo",
+    "statAnnouncements": "Anuncios",
+    "descActiveForYouRightNow": "Activos para ti en este momento",
+    "statCompanyEvents": "Eventos de la empresa",
+    "descInNext30Days": "En los próximos 30 días",
+    "statBirthdays": "Cumpleaños",
+    "notCheckedIn": "Sin registrar entrada",
+    "noTeamNotice": "Todavía nadie te reporta; en cuanto se te asignen empleados como su gerente, la asistencia y los permisos de tu equipo aparecerán aquí.",
+    "statTeamMembers": "Miembros del equipo",
+    "statCheckedInToday": "Entrada registrada hoy",
+    "descOutOfActive": "De {count} activos",
+    "statOnLeaveToday": "De permiso hoy",
+    "statLateToday": "Tarde hoy"
   },
   "pageTitles": {
     "/approvals": "Aprobaciones",
@@ -762,7 +844,8 @@
       "statusUpdated": "Estado actualizado",
       "taskUpdated": "Tarea actualizada",
       "taskCreated": "Tarea creada",
-      "chooseEmployee": "Elige un empleado"
+      "chooseEmployee": "Elige un empleado",
+      "titlePlaceholder": "Terminar la lista de incorporación"
     },
     "goals": {
       "newGoal": "Nuevo objetivo",
@@ -787,7 +870,8 @@
       "goalCreated": "Objetivo creado",
       "overdue": "(atrasado)",
       "you": "Tú",
-      "chooseEmployee": "Elige un empleado"
+      "chooseEmployee": "Elige un empleado",
+      "titlePlaceholder": "Aumentar las ventas en un 20%"
     },
     "employeeRequests": {
       "newRequest": "Nueva solicitud",
@@ -808,7 +892,8 @@
       "requestApproved": "Solicitud aprobada",
       "requestRejected": "Solicitud rechazada",
       "approveRequestTitle": "Aprobar solicitud",
-      "rejectRequestTitle": "Rechazar solicitud"
+      "rejectRequestTitle": "Rechazar solicitud",
+      "titlePlaceholder": "Reemitir mi tarjeta de identificación"
     },
     "helpdesk": {
       "newTicket": "Nuevo ticket",
@@ -830,7 +915,8 @@
       "unknown": "Desconocido",
       "ticketClosedMessage": "Este ticket está cerrado. Reábrelo para enviar otro mensaje.",
       "writeReply": "Escribe una respuesta...",
-      "assignedTo": "Asignado a"
+      "assignedTo": "Asignado a",
+      "subjectPlaceholder": "Pregunta sobre mi recibo de nómina"
     },
     "assets": {
       "asset": "Activo",
@@ -886,7 +972,8 @@
       "pinToTop": "Fijar arriba",
       "postAnnouncement": "Publicar anuncio",
       "announcementUpdated": "Anuncio actualizado",
-      "announcementPosted": "Anuncio publicado"
+      "announcementPosted": "Anuncio publicado",
+      "titlePlaceholder": "Oficina cerrada por el feriado"
     },
     "holidays": {
       "newHoliday": "Nuevo día festivo",
@@ -909,7 +996,8 @@
       "repeatsEveryYear": "Se repite cada año en esta fecha",
       "createHoliday": "Crear día festivo",
       "holidayUpdated": "Día festivo actualizado",
-      "holidayCreated": "Día festivo creado"
+      "holidayCreated": "Día festivo creado",
+      "namePlaceholder": "Navidad"
     },
     "offboarding": {
       "lastWorkingDayColon": "Último día de trabajo: {date}",
@@ -979,7 +1067,8 @@
       "departmentOptional": "Departamento (opcional)",
       "none": "Ninguno",
       "leaveEmptyHintEvent": "Deja tanto la sucursal como el departamento vacíos para un evento de toda la empresa.",
-      "createEvent": "Crear evento"
+      "createEvent": "Crear evento",
+      "titlePlaceholder": "Reunión general"
     },
     "profile": {
       "uploading": "Subiendo...",
@@ -2181,5 +2270,9 @@
         "benefit": "Beneficio"
       }
     }
+  },
+  "statCard": {
+    "soon": "Próximamente",
+    "availableOnceShips": "Disponible cuando {module} esté disponible"
   }
 }

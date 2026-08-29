@@ -40,7 +40,8 @@
     "descriptionOptional": "Description (facultatif)",
     "active": "Actif",
     "inactive": "Inactif",
-    "code": "Code"
+    "code": "Code",
+    "signOut": "Déconnexion"
   },
   "navGroups": {
     "employees": "Employés",
@@ -173,7 +174,88 @@
     "subtitleSuperAdmin": "Vue d'ensemble de la plateforme pour toutes les entreprises.",
     "subtitleAdminHr": "Voici ce qui se passe dans votre entreprise aujourd'hui.",
     "subtitleEmployee": "Voici votre journée en un coup d'œil.",
-    "subtitleManager": "Voici comment se porte votre équipe aujourd'hui."
+    "subtitleManager": "Voici comment se porte votre équipe aujourd'hui.",
+    "superAdminNotice": "Les super-administrateurs opèrent au-dessus de toute entreprise unique, le tableau de bord RH limité à une entreprise ne s'applique donc pas ici. Le Panneau Super-Administrateur complet (entreprises, abonnements, facturation) correspond au Module 43 ; en attendant, voici les totaux de la plateforme.",
+    "statCompanies": "Entreprises",
+    "statTotalUsers": "Utilisateurs au total",
+    "sectionWorkforce": "Effectifs",
+    "sectionToday": "Aujourd'hui",
+    "sectionNeedsAttention": "Nécessite votre attention",
+    "sectionUpcoming": "À venir",
+    "sectionFinanceReports": "Finances et rapports",
+    "sectionDepartmentHeadcount": "Effectifs par département",
+    "sectionLeaveTimeOff": "Congés",
+    "sectionMyWork": "Mon travail",
+    "sectionCompany": "Entreprise",
+    "sectionMyTeam": "Mon équipe",
+    "statTotalEmployees": "Total des employés",
+    "statActiveEmployees": "Employés actifs",
+    "statNewEmployeesThisMonth": "Nouveaux employés ce mois-ci",
+    "descByJoiningDate": "Par date d'embauche",
+    "statOffboardingRequests": "Demandes de départ",
+    "descCasesInProgress": "{count, plural, one {# dossier} other {# dossiers}} en cours",
+    "descAwaitingReview": "En attente de votre validation",
+    "statEmployeeTurnover": "Taux de rotation du personnel",
+    "descSeparationsLast12Months": "{count, plural, one {# départ} other {# départs}} au cours des 12 derniers mois",
+    "statTodaysAttendance": "Présence du jour",
+    "descOutOfActiveEmployees": "Sur {count} employés actifs",
+    "statEmployeesOnLeaveToday": "Employés en congé aujourd'hui",
+    "statEmployeesAbsentToday": "Employés absents aujourd'hui",
+    "statEmployeesWorkingRemotely": "Employés en télétravail",
+    "statLateEmployees": "Employés en retard",
+    "descLateGracePeriod": "Arrivés après le délai de tolérance de leur poste",
+    "statPendingLeaveRequests": "Demandes de congé en attente",
+    "statPendingExpenseClaims": "Notes de frais en attente",
+    "statPendingTimesheets": "Feuilles de temps en attente",
+    "statPendingApprovals": "Approbations en attente",
+    "descAcrossModules": "Congés, notes de frais, départs, feuilles de temps confondus",
+    "statContractsExpiringSoon": "Contrats bientôt expirés",
+    "statDocumentsExpiringSoon": "Documents bientôt expirés",
+    "descWithinNext30Days": "Dans les 30 prochains jours",
+    "statProbationEndingSoon": "Périodes d'essai bientôt terminées",
+    "statOverdueGoals": "Objectifs en retard",
+    "statUpcomingHolidays": "Jours fériés à venir",
+    "statUpcomingBirthdays": "Anniversaires à venir",
+    "statUpcomingWorkAnniversaries": "Anniversaires de travail à venir",
+    "statPayrollSummary": "Résumé de la paie",
+    "descEmployeesMissingSalarySetup": "{count, plural, one {# employé} other {# employés}} sans configuration salariale",
+    "descDraftPayRunsAwaitingReview": "Cycles de paie en brouillon en attente de validation",
+    "statRecentHrActivities": "Activités RH récentes",
+    "descInLast7Days": "Au cours des 7 derniers jours",
+    "noDepartmentsNotice": "Aucun département pour l'instant — configurez-les dans",
+    "companyManagementLink": "Gestion de l'entreprise",
+    "statCheckInCheckOut": "Arrivée / départ",
+    "descCheckedOutAt": "Départ enregistré à {time}",
+    "statWorkingHours": "Heures travaillées",
+    "statLeaveBalance": "Solde de congés",
+    "descRemainingDaysAllTypes": "Jours restants tous types de congés confondus",
+    "statMyLeaveRequests": "Mes demandes de congé",
+    "descPendingApproval": "En attente d'approbation",
+    "statMyAttendance": "Ma présence",
+    "descDaysAttendedThisMonth": "Jours de présence ce mois-ci",
+    "statMyPayslips": "Mes fiches de paie",
+    "descLatestPayslipNetPay": "Dernière fiche de paie, salaire net",
+    "descNoPayslipsYet": "Aucune fiche de paie pour l'instant",
+    "statMyDocuments": "Mes documents",
+    "statMyExpenses": "Mes notes de frais",
+    "descDraftOrAwaitingApproval": "En brouillon ou en attente d'approbation",
+    "statMyTasks": "Mes tâches",
+    "descTodoOrInProgress": "À faire ou en cours",
+    "statProfileCompletion": "Complétude du profil",
+    "descAddMissingDetails": "Ajoutez les informations manquantes",
+    "descAllSet": "Tout est prêt",
+    "statAnnouncements": "Annonces",
+    "descActiveForYouRightNow": "Actives pour vous en ce moment",
+    "statCompanyEvents": "Événements de l'entreprise",
+    "descInNext30Days": "Dans les 30 prochains jours",
+    "statBirthdays": "Anniversaires",
+    "notCheckedIn": "Pas encore pointé",
+    "noTeamNotice": "Personne ne vous rapporte encore — dès que des employés vous seront assignés comme responsable, la présence et les congés de votre équipe s'afficheront ici.",
+    "statTeamMembers": "Membres de l'équipe",
+    "statCheckedInToday": "Arrivées aujourd'hui",
+    "descOutOfActive": "Sur {count} actifs",
+    "statOnLeaveToday": "En congé aujourd'hui",
+    "statLateToday": "En retard aujourd'hui"
   },
   "pageTitles": {
     "/approvals": "Approbations",
@@ -762,7 +844,8 @@
       "statusUpdated": "Statut mis à jour",
       "taskUpdated": "Tâche mise à jour",
       "taskCreated": "Tâche créée",
-      "chooseEmployee": "Choisissez un employé"
+      "chooseEmployee": "Choisissez un employé",
+      "titlePlaceholder": "Terminer la liste d'intégration"
     },
     "goals": {
       "newGoal": "Nouvel objectif",
@@ -787,7 +870,8 @@
       "goalCreated": "Objectif créé",
       "overdue": "(en retard)",
       "you": "Vous",
-      "chooseEmployee": "Choisissez un employé"
+      "chooseEmployee": "Choisissez un employé",
+      "titlePlaceholder": "Augmenter les ventes de 20 %"
     },
     "employeeRequests": {
       "newRequest": "Nouvelle demande",
@@ -808,7 +892,8 @@
       "requestApproved": "Demande approuvée",
       "requestRejected": "Demande rejetée",
       "approveRequestTitle": "Approuver la demande",
-      "rejectRequestTitle": "Rejeter la demande"
+      "rejectRequestTitle": "Rejeter la demande",
+      "titlePlaceholder": "Réémettre ma carte d'identité"
     },
     "helpdesk": {
       "newTicket": "Nouveau ticket",
@@ -830,7 +915,8 @@
       "unknown": "Inconnu",
       "ticketClosedMessage": "Ce ticket est fermé. Rouvrez-le pour envoyer un autre message.",
       "writeReply": "Écrivez une réponse...",
-      "assignedTo": "Assigné à"
+      "assignedTo": "Assigné à",
+      "subjectPlaceholder": "Question sur ma fiche de paie"
     },
     "assets": {
       "asset": "Actif",
@@ -886,7 +972,8 @@
       "pinToTop": "Épingler en haut",
       "postAnnouncement": "Publier l'annonce",
       "announcementUpdated": "Annonce mise à jour",
-      "announcementPosted": "Annonce publiée"
+      "announcementPosted": "Annonce publiée",
+      "titlePlaceholder": "Bureau fermé pour les jours fériés"
     },
     "holidays": {
       "newHoliday": "Nouveau jour férié",
@@ -909,7 +996,8 @@
       "repeatsEveryYear": "Se répète chaque année à cette date",
       "createHoliday": "Créer le jour férié",
       "holidayUpdated": "Jour férié mis à jour",
-      "holidayCreated": "Jour férié créé"
+      "holidayCreated": "Jour férié créé",
+      "namePlaceholder": "Noël"
     },
     "offboarding": {
       "lastWorkingDayColon": "Dernier jour de travail : {date}",
@@ -979,7 +1067,8 @@
       "departmentOptional": "Département (facultatif)",
       "none": "Aucun",
       "leaveEmptyHintEvent": "Laissez la succursale et le département vides pour un événement valable pour toute l'entreprise.",
-      "createEvent": "Créer l'événement"
+      "createEvent": "Créer l'événement",
+      "titlePlaceholder": "Réunion plénière"
     },
     "profile": {
       "uploading": "Envoi en cours...",
@@ -2181,5 +2270,9 @@
         "benefit": "Avantage"
       }
     }
+  },
+  "statCard": {
+    "soon": "Bientôt",
+    "availableOnceShips": "Disponible une fois que {module} sera lancé"
   }
 }

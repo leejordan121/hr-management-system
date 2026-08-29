@@ -370,7 +370,7 @@ function TaskFormDialog({
                 <FormItem>
                   <FormLabel>{t("title")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Finish onboarding checklist" {...field} />
+                    <Input placeholder={t("titlePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

@@ -303,7 +303,7 @@ function AnnouncementFormDialog({
                 <FormItem>
                   <FormLabel>{tc("title")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Office closed for the holiday" {...field} />
+                    <Input placeholder={t("titlePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

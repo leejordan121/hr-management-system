@@ -40,7 +40,8 @@
     "descriptionOptional": "الوصف (اختياري)",
     "active": "نشط",
     "inactive": "غير نشط",
-    "code": "الرمز"
+    "code": "الرمز",
+    "signOut": "تسجيل الخروج"
   },
   "navGroups": {
     "employees": "الموظفون",
@@ -173,7 +174,88 @@
     "subtitleSuperAdmin": "نظرة عامة على المنصة عبر جميع الشركات.",
     "subtitleAdminHr": "إليك ما يحدث في شركتك اليوم.",
     "subtitleEmployee": "إليك نظرة سريعة على يومك.",
-    "subtitleManager": "إليك كيف يسير أداء فريقك اليوم."
+    "subtitleManager": "إليك كيف يسير أداء فريقك اليوم.",
+    "superAdminNotice": "يعمل المشرفون العامون فوق مستوى أي شركة واحدة، لذلك لا تنطبق لوحة الموارد البشرية الخاصة بشركة معينة هنا. لوحة المشرف العام الكاملة (الشركات، الاشتراكات، الفوترة) هي الوحدة 43 — في الوقت الحالي، إليك إجماليات المنصة.",
+    "statCompanies": "الشركات",
+    "statTotalUsers": "إجمالي المستخدمين",
+    "sectionWorkforce": "القوى العاملة",
+    "sectionToday": "اليوم",
+    "sectionNeedsAttention": "يتطلب انتباهك",
+    "sectionUpcoming": "القادم",
+    "sectionFinanceReports": "المالية والتقارير",
+    "sectionDepartmentHeadcount": "عدد الموظفين حسب القسم",
+    "sectionLeaveTimeOff": "الإجازات",
+    "sectionMyWork": "عملي",
+    "sectionCompany": "الشركة",
+    "sectionMyTeam": "فريقي",
+    "statTotalEmployees": "إجمالي الموظفين",
+    "statActiveEmployees": "الموظفون النشطون",
+    "statNewEmployeesThisMonth": "الموظفون الجدد هذا الشهر",
+    "descByJoiningDate": "حسب تاريخ الالتحاق",
+    "statOffboardingRequests": "طلبات إنهاء الخدمة",
+    "descCasesInProgress": "{count, plural, one {حالة واحدة قيد التنفيذ} two {حالتان قيد التنفيذ} few {# حالات قيد التنفيذ} many {# حالة قيد التنفيذ} other {# حالة قيد التنفيذ}}",
+    "descAwaitingReview": "بانتظار مراجعتك",
+    "statEmployeeTurnover": "معدل دوران الموظفين",
+    "descSeparationsLast12Months": "{count, plural, one {# حالة انفصال} other {# حالات انفصال}} خلال الـ 12 شهرًا الماضية",
+    "statTodaysAttendance": "حضور اليوم",
+    "descOutOfActiveEmployees": "من أصل {count} موظف نشط",
+    "statEmployeesOnLeaveToday": "الموظفون في إجازة اليوم",
+    "statEmployeesAbsentToday": "الموظفون الغائبون اليوم",
+    "statEmployeesWorkingRemotely": "الموظفون العاملون عن بُعد",
+    "statLateEmployees": "الموظفون المتأخرون",
+    "descLateGracePeriod": "سجلوا الحضور بعد فترة السماح الخاصة بورديتهم",
+    "statPendingLeaveRequests": "طلبات الإجازة المعلقة",
+    "statPendingExpenseClaims": "مطالبات المصروفات المعلقة",
+    "statPendingTimesheets": "سجلات الدوام المعلقة",
+    "statPendingApprovals": "الموافقات المعلقة",
+    "descAcrossModules": "عبر الإجازات والمصروفات وإنهاء الخدمة وسجلات الدوام",
+    "statContractsExpiringSoon": "عقود على وشك الانتهاء",
+    "statDocumentsExpiringSoon": "مستندات على وشك الانتهاء",
+    "descWithinNext30Days": "خلال الثلاثين يومًا القادمة",
+    "statProbationEndingSoon": "فترات اختبار على وشك الانتهاء",
+    "statOverdueGoals": "الأهداف المتأخرة",
+    "statUpcomingHolidays": "العطلات القادمة",
+    "statUpcomingBirthdays": "أعياد الميلاد القادمة",
+    "statUpcomingWorkAnniversaries": "ذكريات العمل السنوية القادمة",
+    "statPayrollSummary": "ملخص الرواتب",
+    "descEmployeesMissingSalarySetup": "{count, plural, one {# موظف} other {# موظفين}} بدون إعداد راتب",
+    "descDraftPayRunsAwaitingReview": "دورات رواتب في وضع المسودة بانتظار المراجعة",
+    "statRecentHrActivities": "أنشطة الموارد البشرية الأخيرة",
+    "descInLast7Days": "خلال الأيام السبعة الماضية",
+    "noDepartmentsNotice": "لا توجد أقسام بعد — قم بإعدادها في",
+    "companyManagementLink": "إدارة الشركة",
+    "statCheckInCheckOut": "تسجيل الحضور / الانصراف",
+    "descCheckedOutAt": "تم تسجيل الانصراف في {time}",
+    "statWorkingHours": "ساعات العمل",
+    "statLeaveBalance": "رصيد الإجازات",
+    "descRemainingDaysAllTypes": "الأيام المتبقية عبر جميع أنواع الإجازات",
+    "statMyLeaveRequests": "طلبات إجازتي",
+    "descPendingApproval": "بانتظار الموافقة",
+    "statMyAttendance": "حضوري",
+    "descDaysAttendedThisMonth": "أيام الحضور هذا الشهر",
+    "statMyPayslips": "قسائم راتبي",
+    "descLatestPayslipNetPay": "آخر قسيمة راتب، صافي الراتب",
+    "descNoPayslipsYet": "لا توجد قسائم رواتب بعد",
+    "statMyDocuments": "مستنداتي",
+    "statMyExpenses": "مصروفاتي",
+    "descDraftOrAwaitingApproval": "مسودة أو بانتظار الموافقة",
+    "statMyTasks": "مهامي",
+    "descTodoOrInProgress": "قيد التنفيذ أو لم تبدأ",
+    "statProfileCompletion": "اكتمال الملف الشخصي",
+    "descAddMissingDetails": "أضف البيانات الناقصة",
+    "descAllSet": "كل شيء جاهز",
+    "statAnnouncements": "الإعلانات",
+    "descActiveForYouRightNow": "نشطة لك الآن",
+    "statCompanyEvents": "فعاليات الشركة",
+    "descInNext30Days": "خلال الثلاثين يومًا القادمة",
+    "statBirthdays": "أعياد الميلاد",
+    "notCheckedIn": "لم يتم تسجيل الحضور",
+    "noTeamNotice": "لا يوجد أحد يرفع تقاريره إليك بعد — بمجرد تعيين موظفين تحت إدارتك، سيظهر هنا حضور فريقك وإجازاته.",
+    "statTeamMembers": "أعضاء الفريق",
+    "statCheckedInToday": "سجلوا الحضور اليوم",
+    "descOutOfActive": "من أصل {count} نشط",
+    "statOnLeaveToday": "في إجازة اليوم",
+    "statLateToday": "متأخرون اليوم"
   },
   "pageTitles": {
     "/approvals": "الموافقات",
@@ -762,7 +844,8 @@
       "statusUpdated": "تم تحديث الحالة",
       "taskUpdated": "تم تحديث المهمة",
       "taskCreated": "تم إنشاء المهمة",
-      "chooseEmployee": "اختر موظفًا"
+      "chooseEmployee": "اختر موظفًا",
+      "titlePlaceholder": "إنهاء قائمة مهام التأهيل"
     },
     "goals": {
       "newGoal": "هدف جديد",
@@ -787,7 +870,8 @@
       "goalCreated": "تم إنشاء الهدف",
       "overdue": "(متأخر)",
       "you": "أنت",
-      "chooseEmployee": "اختر موظفًا"
+      "chooseEmployee": "اختر موظفًا",
+      "titlePlaceholder": "زيادة المبيعات بنسبة 20٪"
     },
     "employeeRequests": {
       "newRequest": "طلب جديد",
@@ -808,7 +892,8 @@
       "requestApproved": "تمت الموافقة على الطلب",
       "requestRejected": "تم رفض الطلب",
       "approveRequestTitle": "الموافقة على الطلب",
-      "rejectRequestTitle": "رفض الطلب"
+      "rejectRequestTitle": "رفض الطلب",
+      "titlePlaceholder": "إعادة إصدار بطاقة هويتي"
     },
     "helpdesk": {
       "newTicket": "تذكرة جديدة",
@@ -830,7 +915,8 @@
       "unknown": "غير معروف",
       "ticketClosedMessage": "هذه التذكرة مغلقة. أعد فتحها لإرسال رسالة أخرى.",
       "writeReply": "اكتب ردًا...",
-      "assignedTo": "مُسندة إلى"
+      "assignedTo": "مُسندة إلى",
+      "subjectPlaceholder": "سؤال حول قسيمة راتبي"
     },
     "assets": {
       "asset": "الأصل",
@@ -886,7 +972,8 @@
       "pinToTop": "تثبيت في الأعلى",
       "postAnnouncement": "نشر الإعلان",
       "announcementUpdated": "تم تحديث الإعلان",
-      "announcementPosted": "تم نشر الإعلان"
+      "announcementPosted": "تم نشر الإعلان",
+      "titlePlaceholder": "المكتب مغلق بسبب العطلة"
     },
     "holidays": {
       "newHoliday": "عطلة جديدة",
@@ -909,7 +996,8 @@
       "repeatsEveryYear": "تتكرر كل عام في هذا التاريخ",
       "createHoliday": "إنشاء العطلة",
       "holidayUpdated": "تم تحديث العطلة",
-      "holidayCreated": "تم إنشاء العطلة"
+      "holidayCreated": "تم إنشاء العطلة",
+      "namePlaceholder": "عيد الميلاد"
     },
     "offboarding": {
       "lastWorkingDayColon": "آخر يوم عمل: {date}",
@@ -979,7 +1067,8 @@
       "departmentOptional": "القسم (اختياري)",
       "none": "بلا",
       "leaveEmptyHintEvent": "اترك الفرع والقسم فارغين لفعالية على مستوى الشركة بالكامل.",
-      "createEvent": "إنشاء الفعالية"
+      "createEvent": "إنشاء الفعالية",
+      "titlePlaceholder": "اجتماع عام"
     },
     "profile": {
       "uploading": "جارٍ الرفع...",
@@ -2181,5 +2270,9 @@
         "benefit": "الميزة"
       }
     }
+  },
+  "statCard": {
+    "soon": "قريبًا",
+    "availableOnceShips": "متاح بمجرد إطلاق {module}"
   }
 }

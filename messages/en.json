@@ -40,7 +40,8 @@
     "descriptionOptional": "Description (optional)",
     "active": "Active",
     "inactive": "Inactive",
-    "code": "Code"
+    "code": "Code",
+    "signOut": "Sign out"
   },
   "navGroups": {
     "employees": "Employees",
@@ -173,7 +174,88 @@
     "subtitleSuperAdmin": "Platform-wide overview across every company.",
     "subtitleAdminHr": "Here's what's happening across your company today.",
     "subtitleEmployee": "Here's your day at a glance.",
-    "subtitleManager": "Here's how your team is doing today."
+    "subtitleManager": "Here's how your team is doing today.",
+    "superAdminNotice": "Super admins operate above any single company, so the company-scoped HR dashboard doesn't apply here. The full Super Admin Panel (companies, subscriptions, billing) is Module 43 — for now, here are the platform totals.",
+    "statCompanies": "Companies",
+    "statTotalUsers": "Total users",
+    "sectionWorkforce": "Workforce",
+    "sectionToday": "Today",
+    "sectionNeedsAttention": "Needs your attention",
+    "sectionUpcoming": "Upcoming",
+    "sectionFinanceReports": "Finance & reports",
+    "sectionDepartmentHeadcount": "Department headcount",
+    "sectionLeaveTimeOff": "Leave & time off",
+    "sectionMyWork": "My work",
+    "sectionCompany": "Company",
+    "sectionMyTeam": "My Team",
+    "statTotalEmployees": "Total employees",
+    "statActiveEmployees": "Active employees",
+    "statNewEmployeesThisMonth": "New employees this month",
+    "descByJoiningDate": "By joining date",
+    "statOffboardingRequests": "Offboarding requests",
+    "descCasesInProgress": "{count, plural, one {# case} other {# cases}} in progress",
+    "descAwaitingReview": "Awaiting your review",
+    "statEmployeeTurnover": "Employee turnover",
+    "descSeparationsLast12Months": "{count, plural, one {# separation} other {# separations}} in the last 12 months",
+    "statTodaysAttendance": "Today's attendance",
+    "descOutOfActiveEmployees": "Out of {count} active employees",
+    "statEmployeesOnLeaveToday": "Employees on leave today",
+    "statEmployeesAbsentToday": "Employees absent today",
+    "statEmployeesWorkingRemotely": "Employees working remotely",
+    "statLateEmployees": "Late employees",
+    "descLateGracePeriod": "Checked in after their shift's grace period",
+    "statPendingLeaveRequests": "Pending leave requests",
+    "statPendingExpenseClaims": "Pending expense claims",
+    "statPendingTimesheets": "Pending timesheets",
+    "statPendingApprovals": "Pending approvals",
+    "descAcrossModules": "Across Leave, Expenses, Offboarding, Time Entries",
+    "statContractsExpiringSoon": "Contracts expiring soon",
+    "statDocumentsExpiringSoon": "Documents expiring soon",
+    "descWithinNext30Days": "Within the next 30 days",
+    "statProbationEndingSoon": "Probation ending soon",
+    "statOverdueGoals": "Overdue goals",
+    "statUpcomingHolidays": "Upcoming holidays",
+    "statUpcomingBirthdays": "Upcoming birthdays",
+    "statUpcomingWorkAnniversaries": "Upcoming work anniversaries",
+    "statPayrollSummary": "Payroll summary",
+    "descEmployeesMissingSalarySetup": "{count, plural, one {# employee} other {# employees}} missing salary setup",
+    "descDraftPayRunsAwaitingReview": "Draft pay runs awaiting review",
+    "statRecentHrActivities": "Recent HR activities",
+    "descInLast7Days": "In the last 7 days",
+    "noDepartmentsNotice": "No departments yet — set these up in",
+    "companyManagementLink": "Company Management",
+    "statCheckInCheckOut": "Check-in / check-out",
+    "descCheckedOutAt": "Checked out {time}",
+    "statWorkingHours": "Working hours",
+    "statLeaveBalance": "Leave balance",
+    "descRemainingDaysAllTypes": "Remaining days across all leave types",
+    "statMyLeaveRequests": "My leave requests",
+    "descPendingApproval": "Pending approval",
+    "statMyAttendance": "My attendance",
+    "descDaysAttendedThisMonth": "Days attended this month",
+    "statMyPayslips": "My payslips",
+    "descLatestPayslipNetPay": "Latest payslip, net pay",
+    "descNoPayslipsYet": "No payslips yet",
+    "statMyDocuments": "My documents",
+    "statMyExpenses": "My expenses",
+    "descDraftOrAwaitingApproval": "Draft or awaiting approval",
+    "statMyTasks": "My tasks",
+    "descTodoOrInProgress": "To do or in progress",
+    "statProfileCompletion": "Profile completion",
+    "descAddMissingDetails": "Add the missing details",
+    "descAllSet": "All set",
+    "statAnnouncements": "Announcements",
+    "descActiveForYouRightNow": "Active for you right now",
+    "statCompanyEvents": "Company events",
+    "descInNext30Days": "In the next 30 days",
+    "statBirthdays": "Birthdays",
+    "notCheckedIn": "Not checked in",
+    "noTeamNotice": "No one reports to you yet — once employees are assigned you as their manager, your team's attendance and leave will show up here.",
+    "statTeamMembers": "Team members",
+    "statCheckedInToday": "Checked in today",
+    "descOutOfActive": "Out of {count} active",
+    "statOnLeaveToday": "On leave today",
+    "statLateToday": "Late today"
   },
   "pageTitles": {
     "/approvals": "Approvals",
@@ -762,7 +844,8 @@
       "statusUpdated": "Status updated",
       "taskUpdated": "Task updated",
       "taskCreated": "Task created",
-      "chooseEmployee": "Choose an employee"
+      "chooseEmployee": "Choose an employee",
+      "titlePlaceholder": "Finish onboarding checklist"
     },
     "goals": {
       "newGoal": "New goal",
@@ -787,7 +870,8 @@
       "goalCreated": "Goal created",
       "overdue": "(overdue)",
       "you": "You",
-      "chooseEmployee": "Choose an employee"
+      "chooseEmployee": "Choose an employee",
+      "titlePlaceholder": "Increase sales by 20%"
     },
     "employeeRequests": {
       "newRequest": "New request",
@@ -808,7 +892,8 @@
       "requestApproved": "Request approved",
       "requestRejected": "Request rejected",
       "approveRequestTitle": "Approve request",
-      "rejectRequestTitle": "Reject request"
+      "rejectRequestTitle": "Reject request",
+      "titlePlaceholder": "Reissue my ID card"
     },
     "helpdesk": {
       "newTicket": "New ticket",
@@ -830,7 +915,8 @@
       "unknown": "Unknown",
       "ticketClosedMessage": "This ticket is closed. Reopen it to send another message.",
       "writeReply": "Write a reply...",
-      "assignedTo": "Assigned to"
+      "assignedTo": "Assigned to",
+      "subjectPlaceholder": "Question about my payslip"
     },
     "assets": {
       "asset": "Asset",
@@ -886,7 +972,8 @@
       "pinToTop": "Pin to the top",
       "postAnnouncement": "Post announcement",
       "announcementUpdated": "Announcement updated",
-      "announcementPosted": "Announcement posted"
+      "announcementPosted": "Announcement posted",
+      "titlePlaceholder": "Office closed for the holiday"
     },
     "holidays": {
       "newHoliday": "New holiday",
@@ -909,7 +996,8 @@
       "repeatsEveryYear": "Repeats every year on this date",
       "createHoliday": "Create holiday",
       "holidayUpdated": "Holiday updated",
-      "holidayCreated": "Holiday created"
+      "holidayCreated": "Holiday created",
+      "namePlaceholder": "Christmas"
     },
     "offboarding": {
       "lastWorkingDayColon": "Last working day: {date}",
@@ -979,7 +1067,8 @@
       "departmentOptional": "Department (optional)",
       "none": "None",
       "leaveEmptyHintEvent": "Leave both branch and department empty for a company-wide event.",
-      "createEvent": "Create event"
+      "createEvent": "Create event",
+      "titlePlaceholder": "All-hands meeting"
     },
     "profile": {
       "uploading": "Uploading...",
@@ -2181,5 +2270,9 @@
         "benefit": "Benefit"
       }
     }
+  },
+  "statCard": {
+    "soon": "Soon",
+    "availableOnceShips": "Available once {module} ships"
   }
 }

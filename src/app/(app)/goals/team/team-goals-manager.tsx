@@ -377,7 +377,7 @@ function GoalFormDialog({
                 <FormItem>
                   <FormLabel>{t("goal")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Increase sales by 20%" {...field} />
+                    <Input placeholder={t("titlePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

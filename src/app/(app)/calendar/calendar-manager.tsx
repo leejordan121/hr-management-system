@@ -443,7 +443,7 @@ function EventFormDialog({
                 <FormItem>
                   <FormLabel>{tc("title")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="All-hands meeting" {...field} />
+                    <Input placeholder={t("titlePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

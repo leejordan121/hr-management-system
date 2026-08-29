@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronsUpDown, LogOut } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 import { signOut } from "@/app/actions"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -24,14 +25,6 @@ import {
 } from "@/components/ui/sidebar"
 import type { Profile } from "@/lib/supabase/get-profile"
 
-const ROLE_LABELS: Record<Profile["role"], string> = {
-  super_admin: "Super Admin",
-  company_admin: "Company Admin",
-  hr: "HR",
-  manager: "Manager",
-  employee: "Employee",
-}
-
 function initials(name: string) {
   return (
     name
@@ -45,6 +38,8 @@ function initials(name: string) {
 
 export function NavUser({ profile }: { profile: Profile }) {
   const { isMobile } = useSidebar()
+  const tc = useTranslations("common")
+  const tRole = useTranslations("statusLabels.role")
   const displayName = profile.full_name ?? profile.email
 
   return (
@@ -67,7 +62,7 @@ export function NavUser({ profile }: { profile: Profile }) {
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{displayName}</span>
               <span className="truncate text-xs text-muted-foreground">
-                {ROLE_LABELS[profile.role]}
+                {tRole(profile.role)}
               </span>
             </div>
             <ChevronsUpDown className="ml-auto size-4" />
@@ -91,14 +86,14 @@ export function NavUser({ profile }: { profile: Profile }) {
                       {profile.email}
                     </span>
                   </div>
-                  <Badge variant="outline">{ROLE_LABELS[profile.role]}</Badge>
+                  <Badge variant="outline">{tRole(profile.role)}</Badge>
                 </div>
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => signOut()}>
               <LogOut />
-              Sign out
+              {tc("signOut")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

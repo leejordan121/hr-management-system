@@ -357,7 +357,7 @@ function DepartmentFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(department ? "Department updated" : "Department created");
+      toast.success(department ? t("departmentUpdated") : t("departmentCreated"));
       onOpenChange(false);
     });
   }

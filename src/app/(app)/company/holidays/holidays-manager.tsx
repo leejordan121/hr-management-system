@@ -336,7 +336,7 @@ function HolidayFormDialog({
                   <FormItem className="sm:col-span-2">
                     <FormLabel>{t("holidayName")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Christmas" {...field} />
+                      <Input placeholder={t("namePlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
