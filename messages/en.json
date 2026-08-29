@@ -352,6 +352,13 @@
       "resolved": "Resolved",
       "closed": "Closed"
     },
+    "role": {
+      "super_admin": "Super Admin",
+      "company_admin": "Company Admin",
+      "hr": "HR",
+      "manager": "Manager",
+      "employee": "Employee"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "HR",
@@ -639,6 +646,17 @@
       "acknowledgedOn": "You acknowledged this on {date}.",
       "iHaveReadThis": "I have read and understood this policy",
       "policyAcknowledged": "Policy acknowledged"
+    },
+    "directory": {
+      "searchPlaceholder": "Search name, email, title...",
+      "allDepartments": "All departments",
+      "allBranches": "All branches",
+      "noOneToShowYet": "No one to show yet",
+      "noMatches": "No matches",
+      "noOneDescription": "Your colleagues will show up here once they're added.",
+      "noMatchesDescription": "Try a different search term or filter.",
+      "reportsTo": "Reports to",
+      "directReports": "Direct reports"
     }
   }
 }

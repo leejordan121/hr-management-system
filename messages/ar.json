@@ -352,6 +352,13 @@
       "resolved": "تم الحل",
       "closed": "مغلقة"
     },
+    "role": {
+      "super_admin": "المشرف العام",
+      "company_admin": "مسؤول الشركة",
+      "hr": "الموارد البشرية",
+      "manager": "مدير",
+      "employee": "موظف"
+    },
     "companyDocumentCategory": {
       "legal": "قانوني",
       "hr": "الموارد البشرية",
@@ -639,6 +646,17 @@
       "acknowledgedOn": "لقد أقررت بهذا في {date}.",
       "iHaveReadThis": "لقد قرأت هذه السياسة وفهمتها",
       "policyAcknowledged": "تم الإقرار بالسياسة"
+    },
+    "directory": {
+      "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو المسمى الوظيفي...",
+      "allDepartments": "جميع الأقسام",
+      "allBranches": "جميع الفروع",
+      "noOneToShowYet": "لا يوجد أحد لعرضه بعد",
+      "noMatches": "لا توجد نتائج مطابقة",
+      "noOneDescription": "سيظهر هنا زملاؤك بمجرد إضافتهم.",
+      "noMatchesDescription": "جرّب مصطلح بحث أو تصفية مختلفة.",
+      "reportsTo": "يرفع تقاريره إلى",
+      "directReports": "المرؤوسون المباشرون"
     }
   }
 }

@@ -352,6 +352,13 @@
       "resolved": "Resuelto",
       "closed": "Cerrado"
     },
+    "role": {
+      "super_admin": "Superadministrador",
+      "company_admin": "Administrador de la empresa",
+      "hr": "RR. HH.",
+      "manager": "Gerente",
+      "employee": "Empleado"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "RR. HH.",
@@ -639,6 +646,17 @@
       "acknowledgedOn": "Reconociste esto el {date}.",
       "iHaveReadThis": "He leído y entendido esta política",
       "policyAcknowledged": "Política reconocida"
+    },
+    "directory": {
+      "searchPlaceholder": "Buscar nombre, correo, cargo...",
+      "allDepartments": "Todos los departamentos",
+      "allBranches": "Todas las sucursales",
+      "noOneToShowYet": "Aún no hay nadie que mostrar",
+      "noMatches": "Sin coincidencias",
+      "noOneDescription": "Tus compañeros aparecerán aquí una vez que se añadan.",
+      "noMatchesDescription": "Prueba con otro término de búsqueda o filtro.",
+      "reportsTo": "Reporta a",
+      "directReports": "Reportes directos"
     }
   }
 }
