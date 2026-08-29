@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Award, GraduationCap, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -48,11 +49,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  EMPLOYEE_TRAINING_STATUS_LABELS,
-  type EmployeeTrainingStatus,
-  type TrainingCourse,
-} from "@/lib/types/training";
+import type { EmployeeTrainingStatus, TrainingCourse } from "@/lib/types/training";
 import { trainingCourseSchema, type TrainingCourseInput } from "@/lib/validations/training";
 import type { VariantProps } from "class-variance-authority";
 
@@ -96,11 +93,12 @@ export function CompanyTrainingManager({
   records: TrainingRecordRow[];
   employees: SelectableEmployee[];
 }) {
+  const t = useTranslations("modules.company.training");
   return (
     <Tabs defaultValue="courses">
       <TabsList>
-        <TabsTrigger value="courses">Courses</TabsTrigger>
-        <TabsTrigger value="records">Training Records</TabsTrigger>
+        <TabsTrigger value="courses">{t("courses")}</TabsTrigger>
+        <TabsTrigger value="records">{t("trainingRecords")}</TabsTrigger>
       </TabsList>
       <TabsContent value="courses">
         <CoursesTab courses={courses} />
@@ -113,6 +111,9 @@ export function CompanyTrainingManager({
 }
 
 function CoursesTab({ courses }: { courses: TrainingCourse[] }) {
+  const t = useTranslations("modules.company.training");
+  const tc = useTranslations("common");
+  const tActivate = useTranslations("modules.company.skillsCertifications");
   const [formOpen, setFormOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<TrainingCourse | null>(null);
   const [deletingCourse, setDeletingCourse] = useState<TrainingCourse | null>(null);
@@ -135,7 +136,7 @@ function CoursesTab({ courses }: { courses: TrainingCourse[] }) {
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New course
+          {t("newCourse")}
         </Button>
       </div>
 
@@ -143,12 +144,12 @@ function CoursesTab({ courses }: { courses: TrainingCourse[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Instructor</TableHead>
-              <TableHead>Provider</TableHead>
-              <TableHead>Cost</TableHead>
-              <TableHead>Dates</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{t("instructor")}</TableHead>
+              <TableHead>{t("provider")}</TableHead>
+              <TableHead>{t("cost")}</TableHead>
+              <TableHead>{t("dates")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -158,8 +159,8 @@ function CoursesTab({ courses }: { courses: TrainingCourse[] }) {
                 <TableCell colSpan={7}>
                   <EmptyState
                     icon={GraduationCap}
-                    title="No training courses yet"
-                    description="Create a course so employees can enroll in it."
+                    title={t("noCoursesTitle")}
+                    description={t("noCoursesDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -181,7 +182,7 @@ function CoursesTab({ courses }: { courses: TrainingCourse[] }) {
                   </TableCell>
                   <TableCell>
                     <Badge variant={course.is_active ? "success" : "outline"}>
-                      {course.is_active ? "Active" : "Inactive"}
+                      {course.is_active ? tc("active") : tc("inactive")}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -190,24 +191,24 @@ function CoursesTab({ courses }: { courses: TrainingCourse[] }) {
                         <MoreHorizontal />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => openEdit(course)}>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(course)}>{tc("edit")}</DropdownMenuItem>
                         <DropdownMenuItem
                           disabled={isPending}
                           onClick={() =>
                             startTransition(async () => {
                               const result = await setCourseActive(course.id, !course.is_active);
                               if ("error" in result) toast.error(result.error);
-                              else toast.success(course.is_active ? "Course deactivated" : "Course activated");
+                              else toast.success(course.is_active ? t("courseDeactivated") : t("courseActivated"));
                             })
                           }
                         >
-                          {course.is_active ? "Deactivate" : "Activate"}
+                          {course.is_active ? tActivate("deactivate") : tActivate("activate")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => setDeletingCourse(course)}
                         >
-                          Delete
+                          {tc("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -229,15 +230,14 @@ function CoursesTab({ courses }: { courses: TrainingCourse[] }) {
       <Dialog open={!!deletingCourse} onOpenChange={(open) => !open && setDeletingCourse(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete course</DialogTitle>
+            <DialogTitle>{t("deleteCourse")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingCourse?.name}</strong>? If any employee has enrolled in it,
-            it will be deactivated instead so their training record is preserved.
+            {t("deleteConfirm", { name: deletingCourse?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingCourse(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -249,13 +249,13 @@ function CoursesTab({ courses }: { courses: TrainingCourse[] }) {
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Course removed");
+                    toast.success(t("courseRemoved"));
                     setDeletingCourse(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -273,6 +273,8 @@ function CourseFormDialog({
   onOpenChange: (open: boolean) => void;
   course: TrainingCourse | null;
 }) {
+  const t = useTranslations("modules.company.training");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -298,7 +300,7 @@ function CourseFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(course ? "Course updated" : "Course created");
+      toast.success(course ? t("courseUpdated") : t("courseCreated"));
       onOpenChange(false);
     });
   }
@@ -307,7 +309,7 @@ function CourseFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{course ? "Edit course" : "New course"}</DialogTitle>
+          <DialogTitle>{course ? t("editCourse") : t("newCourse")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form
@@ -319,9 +321,9 @@ function CourseFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Course name</FormLabel>
+                  <FormLabel>{t("courseName")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Advanced Excel" {...field} />
+                    <Input placeholder={t("namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -333,7 +335,7 @@ function CourseFormDialog({
                 name="instructor"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Instructor</FormLabel>
+                    <FormLabel>{t("instructor")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -346,7 +348,7 @@ function CourseFormDialog({
                 name="provider"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Provider</FormLabel>
+                    <FormLabel>{t("provider")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -361,9 +363,9 @@ function CourseFormDialog({
                 name="duration"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Duration</FormLabel>
+                    <FormLabel>{t("duration")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="2 days" {...field} />
+                      <Input placeholder={t("durationPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -374,7 +376,7 @@ function CourseFormDialog({
                 name="cost"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Cost</FormLabel>
+                    <FormLabel>{t("cost")}</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" min="0" {...field} value={field.value as number | string} />
                     </FormControl>
@@ -389,7 +391,7 @@ function CourseFormDialog({
                 name="start_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Start date (optional)</FormLabel>
+                    <FormLabel>{t("startDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -402,7 +404,7 @@ function CourseFormDialog({
                 name="end_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>End date (optional)</FormLabel>
+                    <FormLabel>{t("endDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -416,7 +418,7 @@ function CourseFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <FormLabel>{t("descriptionOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -426,7 +428,7 @@ function CourseFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : course ? "Save changes" : "Create course"}
+                {isPending ? tc("saving") : course ? tc("saveChanges") : t("createCourse")}
               </Button>
             </DialogFooter>
           </form>
@@ -445,6 +447,9 @@ function TrainingRecordsTab({
   courses: TrainingCourse[];
   employees: SelectableEmployee[];
 }) {
+  const t = useTranslations("modules.company.training");
+  const tc = useTranslations("common");
+  const tRecordStatus = useTranslations("statusLabels.employeeTraining");
   const [courseId, setCourseId] = useState("");
   const [employeeId, setEmployeeId] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -457,7 +462,7 @@ function TrainingRecordsTab({
       const result = await enrollEmployeeInCourse(courseId, employeeId);
       if ("error" in result) toast.error(result.error);
       else {
-        toast.success("Employee enrolled");
+        toast.success(t("employeeEnrolled"));
         setCourseId("");
         setEmployeeId("");
       }
@@ -481,7 +486,7 @@ function TrainingRecordsTab({
           onValueChange={(v) => setCourseId(v ?? "")}
         >
           <SelectTrigger className="w-56">
-            <SelectValue placeholder="Choose a course" />
+            <SelectValue placeholder={t("choosePlan")} />
           </SelectTrigger>
           <SelectContent>
             {activeCourses.map((c) => (
@@ -497,7 +502,7 @@ function TrainingRecordsTab({
           onValueChange={(v) => setEmployeeId(v ?? "")}
         >
           <SelectTrigger className="w-56">
-            <SelectValue placeholder="Choose an employee" />
+            <SelectValue placeholder={t("chooseEmployee")} />
           </SelectTrigger>
           <SelectContent>
             {employees.map((e) => (
@@ -508,7 +513,7 @@ function TrainingRecordsTab({
           </SelectContent>
         </Select>
         <Button onClick={handleEnroll} disabled={!courseId || !employeeId || isPending}>
-          Enroll
+          {t("enroll")}
         </Button>
       </div>
 
@@ -516,10 +521,10 @@ function TrainingRecordsTab({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Course</TableHead>
-              <TableHead>Completion date</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("course")}</TableHead>
+              <TableHead>{t("completionDate")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-24" />
             </TableRow>
           </TableHeader>
@@ -529,8 +534,8 @@ function TrainingRecordsTab({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={Award}
-                    title="No training records yet"
-                    description="Enroll an employee above, or they can self-enroll from My Training."
+                    title={t("noRecordsTitle")}
+                    description={t("noRecordsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -546,7 +551,7 @@ function TrainingRecordsTab({
                   </TableCell>
                   <TableCell>
                     <Badge variant={RECORD_STATUS_BADGE_VARIANT[r.status]}>
-                      {EMPLOYEE_TRAINING_STATUS_LABELS[r.status]}
+                      {tRecordStatus(r.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -557,7 +562,7 @@ function TrainingRecordsTab({
                         disabled={isPending}
                         onClick={() => handleViewCertificate(r.id)}
                       >
-                        Certificate
+                        {t("certificate")}
                       </Button>
                     )}
                   </TableCell>

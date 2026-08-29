@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Award, GraduationCap, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -48,10 +49,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  CERTIFICATION_STATUS_LABELS,
   getCertificationStatus,
-  PROFICIENCY_LEVEL_LABELS,
-  SKILL_CATEGORY_LABELS,
   type CertificationStatus,
   type Skill,
   type SkillCategory,
@@ -94,12 +92,13 @@ export function CompanySkillsCertificationsManager({
   certifications: CertificationRow[];
   employeeSkills: EmployeeSkillDirectoryRow[];
 }) {
+  const t = useTranslations("modules.company.skillsCertifications");
   return (
     <Tabs defaultValue="skills">
       <TabsList>
-        <TabsTrigger value="skills">Skills Catalog</TabsTrigger>
-        <TabsTrigger value="employee-skills">Employee Skills</TabsTrigger>
-        <TabsTrigger value="certifications">Certifications</TabsTrigger>
+        <TabsTrigger value="skills">{t("skillsCatalog")}</TabsTrigger>
+        <TabsTrigger value="employee-skills">{t("employeeSkills")}</TabsTrigger>
+        <TabsTrigger value="certifications">{t("certifications")}</TabsTrigger>
       </TabsList>
       <TabsContent value="skills">
         <SkillsCatalogTab skills={skills} />
@@ -115,6 +114,9 @@ export function CompanySkillsCertificationsManager({
 }
 
 function SkillsCatalogTab({ skills }: { skills: Skill[] }) {
+  const t = useTranslations("modules.company.skillsCertifications");
+  const tc = useTranslations("common");
+  const tCategory = useTranslations("statusLabels.skillCategory");
   const [formOpen, setFormOpen] = useState(false);
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
   const [deletingSkill, setDeletingSkill] = useState<Skill | null>(null);
@@ -137,7 +139,7 @@ function SkillsCatalogTab({ skills }: { skills: Skill[] }) {
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New skill
+          {t("newSkill")}
         </Button>
       </div>
 
@@ -145,9 +147,9 @@ function SkillsCatalogTab({ skills }: { skills: Skill[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{tc("category")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -157,8 +159,8 @@ function SkillsCatalogTab({ skills }: { skills: Skill[] }) {
                 <TableCell colSpan={4}>
                   <EmptyState
                     icon={GraduationCap}
-                    title="No skills in the catalog yet"
-                    description="Add a skill so employees can tag themselves with it."
+                    title={t("noSkillsTitle")}
+                    description={t("noSkillsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -167,11 +169,11 @@ function SkillsCatalogTab({ skills }: { skills: Skill[] }) {
                 <TableRow key={skill.id}>
                   <TableCell className="font-medium">{skill.name}</TableCell>
                   <TableCell className="text-muted-foreground">
-                    {SKILL_CATEGORY_LABELS[skill.category]}
+                    {tCategory(skill.category)}
                   </TableCell>
                   <TableCell>
                     <Badge variant={skill.is_active ? "success" : "outline"}>
-                      {skill.is_active ? "Active" : "Inactive"}
+                      {skill.is_active ? tc("active") : tc("inactive")}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -180,24 +182,24 @@ function SkillsCatalogTab({ skills }: { skills: Skill[] }) {
                         <MoreHorizontal />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => openEdit(skill)}>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(skill)}>{tc("edit")}</DropdownMenuItem>
                         <DropdownMenuItem
                           disabled={isPending}
                           onClick={() =>
                             startTransition(async () => {
                               const result = await setSkillActive(skill.id, !skill.is_active);
                               if ("error" in result) toast.error(result.error);
-                              else toast.success(skill.is_active ? "Skill deactivated" : "Skill activated");
+                              else toast.success(skill.is_active ? t("skillDeactivated") : t("skillActivated"));
                             })
                           }
                         >
-                          {skill.is_active ? "Deactivate" : "Activate"}
+                          {skill.is_active ? t("deactivate") : t("activate")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => setDeletingSkill(skill)}
                         >
-                          Delete
+                          {tc("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -219,15 +221,14 @@ function SkillsCatalogTab({ skills }: { skills: Skill[] }) {
       <Dialog open={!!deletingSkill} onOpenChange={(open) => !open && setDeletingSkill(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete skill</DialogTitle>
+            <DialogTitle>{t("deleteSkill")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingSkill?.name}</strong>? If any employee has added it to their
-            profile, it will be deactivated instead so their record is preserved.
+            {t("deleteConfirm", { name: deletingSkill?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingSkill(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -239,13 +240,13 @@ function SkillsCatalogTab({ skills }: { skills: Skill[] }) {
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Skill removed");
+                    toast.success(t("skillRemoved"));
                     setDeletingSkill(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -263,6 +264,9 @@ function SkillFormDialog({
   onOpenChange: (open: boolean) => void;
   skill: Skill | null;
 }) {
+  const t = useTranslations("modules.company.skillsCertifications");
+  const tc = useTranslations("common");
+  const tCategory = useTranslations("statusLabels.skillCategory");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -280,7 +284,7 @@ function SkillFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(skill ? "Skill updated" : "Skill created");
+      toast.success(skill ? t("skillUpdated") : t("skillCreated"));
       onOpenChange(false);
     });
   }
@@ -289,7 +293,7 @@ function SkillFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{skill ? "Edit skill" : "New skill"}</DialogTitle>
+          <DialogTitle>{skill ? t("editSkill") : t("newSkill")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -298,9 +302,9 @@ function SkillFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{tc("name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="React" {...field} />
+                    <Input placeholder={t("namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -311,18 +315,27 @@ function SkillFormDialog({
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Category</FormLabel>
-                  <Select items={SKILL_CATEGORY_LABELS} value={field.value} onValueChange={field.onChange}>
+                  <FormLabel>{tc("category")}</FormLabel>
+                  <Select
+                    items={{
+                      technical: tCategory("technical"),
+                      soft: tCategory("soft"),
+                      language: tCategory("language"),
+                      other: tCategory("other"),
+                    }}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
                     <FormControl>
                       <SelectTrigger className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="technical">Technical</SelectItem>
-                      <SelectItem value="soft">Soft Skill</SelectItem>
-                      <SelectItem value="language">Language</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      <SelectItem value="technical">{tCategory("technical")}</SelectItem>
+                      <SelectItem value="soft">{tCategory("soft")}</SelectItem>
+                      <SelectItem value="language">{tCategory("language")}</SelectItem>
+                      <SelectItem value="other">{tCategory("other")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -331,7 +344,7 @@ function SkillFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : skill ? "Save changes" : "Create skill"}
+                {isPending ? tc("saving") : skill ? tc("saveChanges") : t("createSkill")}
               </Button>
             </DialogFooter>
           </form>
@@ -346,6 +359,11 @@ function SkillFormDialog({
 // (the exact use cases the module spec calls out), filtered client-side
 // since the expected row count is well within what a single fetch handles.
 function EmployeeSkillsDirectoryTab({ employeeSkills }: { employeeSkills: EmployeeSkillDirectoryRow[] }) {
+  const t = useTranslations("modules.company.skillsCertifications");
+  const tc = useTranslations("common");
+  const tSkillCol = useTranslations("modules.employeeDirectory.skills");
+  const tCategory = useTranslations("statusLabels.skillCategory");
+  const tProficiency = useTranslations("statusLabels.proficiencyLevel");
   const [search, setSearch] = useState("");
 
   const filtered = employeeSkills.filter((es) => {
@@ -360,7 +378,7 @@ function EmployeeSkillsDirectoryTab({ employeeSkills }: { employeeSkills: Employ
   return (
     <div className="space-y-4 pt-4">
       <Input
-        placeholder="Search by skill or employee name..."
+        placeholder={t("searchPlaceholder")}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         className="max-w-sm"
@@ -370,10 +388,10 @@ function EmployeeSkillsDirectoryTab({ employeeSkills }: { employeeSkills: Employ
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Skill</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Proficiency</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{tSkillCol("skill")}</TableHead>
+              <TableHead>{tc("category")}</TableHead>
+              <TableHead>{tSkillCol("proficiency")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -382,11 +400,11 @@ function EmployeeSkillsDirectoryTab({ employeeSkills }: { employeeSkills: Employ
                 <TableCell colSpan={4}>
                   <EmptyState
                     icon={GraduationCap}
-                    title={employeeSkills.length === 0 ? "No employee skills yet" : "No matches"}
+                    title={employeeSkills.length === 0 ? t("noEmployeeSkillsTitle") : t("noMatchesTitle")}
                     description={
                       employeeSkills.length === 0
-                        ? "Skills employees add at Skills & Certifications will show up here."
-                        : "Try a different search."
+                        ? t("noEmployeeSkillsDescription")
+                        : t("noMatchesDescription")
                     }
                   />
                 </TableCell>
@@ -399,10 +417,10 @@ function EmployeeSkillsDirectoryTab({ employeeSkills }: { employeeSkills: Employ
                   </TableCell>
                   <TableCell>{es.skills?.name ?? "—"}</TableCell>
                   <TableCell className="text-muted-foreground">
-                    {es.skills ? SKILL_CATEGORY_LABELS[es.skills.category as SkillCategory] : "—"}
+                    {es.skills ? tCategory(es.skills.category as SkillCategory) : "—"}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{PROFICIENCY_LEVEL_LABELS[es.proficiency_level]}</Badge>
+                    <Badge variant="secondary">{tProficiency(es.proficiency_level)}</Badge>
                   </TableCell>
                 </TableRow>
               ))
@@ -415,6 +433,9 @@ function EmployeeSkillsDirectoryTab({ employeeSkills }: { employeeSkills: Employ
 }
 
 function CertificationsComplianceTab({ certifications }: { certifications: CertificationRow[] }) {
+  const t = useTranslations("modules.company.skillsCertifications");
+  const tc = useTranslations("common");
+  const tCertStatus = useTranslations("statusLabels.certificationStatus");
   const [isPending, startTransition] = useTransition();
 
   function handleViewFile(certId: string) {
@@ -431,11 +452,11 @@ function CertificationsComplianceTab({ certifications }: { certifications: Certi
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Certification</TableHead>
-              <TableHead>Issuing Organization</TableHead>
-              <TableHead>Expiry</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("certification")}</TableHead>
+              <TableHead>{t("issuingOrganization")}</TableHead>
+              <TableHead>{t("expiry")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-16" />
             </TableRow>
           </TableHeader>
@@ -445,8 +466,8 @@ function CertificationsComplianceTab({ certifications }: { certifications: Certi
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={Award}
-                    title="No certifications on record"
-                    description="Certifications employees add will show up here, soonest-expiring first."
+                    title={t("noCertificationsTitle")}
+                    description={t("noCertificationsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -467,7 +488,7 @@ function CertificationsComplianceTab({ certifications }: { certifications: Certi
                     </TableCell>
                     <TableCell>
                       <Badge variant={CERT_STATUS_BADGE_VARIANT[status]}>
-                        {CERTIFICATION_STATUS_LABELS[status]}
+                        {tCertStatus(status)}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -478,7 +499,7 @@ function CertificationsComplianceTab({ certifications }: { certifications: Certi
                           disabled={isPending}
                           onClick={() => handleViewFile(cert.id)}
                         >
-                          File
+                          {t("file")}
                         </Button>
                       )}
                     </TableCell>
