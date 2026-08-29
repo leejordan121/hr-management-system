@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Briefcase, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -74,6 +75,8 @@ export function PositionsManager({
   departments: Department[];
   managers: ManagerOption[];
 }) {
+  const t = useTranslations("modules.recruitment.positions");
+  const tc = useTranslations("common");
   const [formOpen, setFormOpen] = useState(false);
   const [editingPosition, setEditingPosition] = useState<JobPosition | null>(null);
   const [deletingPosition, setDeletingPosition] = useState<JobPosition | null>(null);
@@ -98,7 +101,7 @@ export function PositionsManager({
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New position
+          {t("newPosition")}
         </Button>
       </div>
 
@@ -106,11 +109,11 @@ export function PositionsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Title</TableHead>
-              <TableHead>Department</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Salary range</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("title")}</TableHead>
+              <TableHead>{t("department")}</TableHead>
+              <TableHead>{t("location")}</TableHead>
+              <TableHead>{t("salaryRange")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -120,8 +123,8 @@ export function PositionsManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={Briefcase}
-                    title="No job positions yet"
-                    description="Post a position to start accepting candidates."
+                    title={t("noPositionsTitle")}
+                    description={t("noPositionsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -138,7 +141,7 @@ export function PositionsManager({
                   </TableCell>
                   <TableCell>
                     <Badge variant={position.is_active ? "success" : "outline"}>
-                      {position.is_active ? "Open" : "Closed"}
+                      {position.is_active ? t("open") : t("closed")}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -147,12 +150,12 @@ export function PositionsManager({
                         <MoreHorizontal />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => openEdit(position)}>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(position)}>{tc("edit")}</DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => setDeletingPosition(position)}
                         >
-                          Delete
+                          {tc("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -176,15 +179,14 @@ export function PositionsManager({
       <Dialog open={!!deletingPosition} onOpenChange={(open) => !open && setDeletingPosition(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete position</DialogTitle>
+            <DialogTitle>{t("deletePosition")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingPosition?.title}</strong>? If it has candidates on record,
-            deleting will fail — deactivate it instead.
+            {t("deleteConfirm", { title: deletingPosition?.title ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingPosition(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -196,13 +198,13 @@ export function PositionsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Position deleted");
+                    toast.success(t("positionDeleted"));
                     setDeletingPosition(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -224,17 +226,23 @@ function PositionFormDialog({
   departments: Department[];
   managers: ManagerOption[];
 }) {
+  const t = useTranslations("modules.recruitment.positions");
+  const tc = useTranslations("common");
+  const tEmploymentType = useTranslations("statusLabels.employmentType");
   const [isPending, startTransition] = useTransition();
 
   const departmentItems = Object.fromEntries([
-    [NONE, "None"],
+    [NONE, t("none")],
     ...departments.map((d) => [d.id, d.name]),
   ]);
   const managerItems = Object.fromEntries([
-    [NONE, "None"],
+    [NONE, t("none")],
     ...managers.map((m) => [m.id, m.full_name ?? m.email]),
   ]);
-  const employmentTypeItems = Object.fromEntries([[NONE, "None"], ...Object.entries(EMPLOYMENT_TYPE_LABELS)]);
+  const employmentTypeItems = Object.fromEntries([
+    [NONE, t("none")],
+    ...Object.keys(EMPLOYMENT_TYPE_LABELS).map((key) => [key, tEmploymentType(key as keyof typeof EMPLOYMENT_TYPE_LABELS)]),
+  ]);
 
   const form = useForm({
     resolver: zodResolver(jobPositionSchema),
@@ -262,7 +270,7 @@ function PositionFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(position ? "Position updated" : "Position created");
+      toast.success(position ? t("positionUpdated") : t("positionCreated"));
       onOpenChange(false);
     });
   }
@@ -271,7 +279,7 @@ function PositionFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{position ? "Edit position" : "New position"}</DialogTitle>
+          <DialogTitle>{position ? t("editPosition") : t("newPosition")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
@@ -280,9 +288,9 @@ function PositionFormDialog({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Title</FormLabel>
+                  <FormLabel>{t("title")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Senior Developer" {...field} />
+                    <Input placeholder={t("titlePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -294,7 +302,7 @@ function PositionFormDialog({
                 name="department_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Department</FormLabel>
+                    <FormLabel>{t("department")}</FormLabel>
                     <Select
                       items={departmentItems}
                       value={field.value || NONE}
@@ -306,7 +314,7 @@ function PositionFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {departments.map((d) => (
                           <SelectItem key={d.id} value={d.id}>
                             {d.name}
@@ -323,9 +331,9 @@ function PositionFormDialog({
                 name="location"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Location</FormLabel>
+                    <FormLabel>{t("location")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Remote" {...field} />
+                      <Input placeholder={t("locationPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -338,7 +346,7 @@ function PositionFormDialog({
                 name="employment_type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Employment type</FormLabel>
+                    <FormLabel>{t("employmentType")}</FormLabel>
                     <Select
                       items={employmentTypeItems}
                       value={field.value || NONE}
@@ -350,10 +358,10 @@ function PositionFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
-                        {Object.entries(EMPLOYMENT_TYPE_LABELS).map(([value, label]) => (
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
+                        {Object.keys(EMPLOYMENT_TYPE_LABELS).map((value) => (
                           <SelectItem key={value} value={value}>
-                            {label}
+                            {tEmploymentType(value as keyof typeof EMPLOYMENT_TYPE_LABELS)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -367,7 +375,7 @@ function PositionFormDialog({
                 name="salary_range_min"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Salary min</FormLabel>
+                    <FormLabel>{t("salaryMin")}</FormLabel>
                     <FormControl>
                       <Input {...field} type="number" min={0} value={field.value as number | string} />
                     </FormControl>
@@ -380,7 +388,7 @@ function PositionFormDialog({
                 name="salary_range_max"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Salary max</FormLabel>
+                    <FormLabel>{t("salaryMax")}</FormLabel>
                     <FormControl>
                       <Input {...field} type="number" min={0} value={field.value as number | string} />
                     </FormControl>
@@ -394,7 +402,7 @@ function PositionFormDialog({
               name="hiring_manager_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Hiring manager</FormLabel>
+                  <FormLabel>{t("hiringManager")}</FormLabel>
                   <Select
                     items={managerItems}
                     value={field.value || NONE}
@@ -406,7 +414,7 @@ function PositionFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value={NONE}>None</SelectItem>
+                      <SelectItem value={NONE}>{t("none")}</SelectItem>
                       {managers.map((m) => (
                         <SelectItem key={m.id} value={m.id}>
                           {m.full_name ?? m.email}
@@ -423,7 +431,7 @@ function PositionFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("description")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -436,7 +444,7 @@ function PositionFormDialog({
               name="requirements"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Requirements</FormLabel>
+                  <FormLabel>{t("requirements")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -449,9 +457,9 @@ function PositionFormDialog({
               name="skills"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Skills</FormLabel>
+                  <FormLabel>{t("skills")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="React, Node.js, SQL" {...field} />
+                    <Input placeholder={t("skillsPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -465,13 +473,13 @@ function PositionFormDialog({
                   <FormControl>
                     <Checkbox checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
-                  <FormLabel className="font-normal">Open (accepting candidates)</FormLabel>
+                  <FormLabel className="font-normal">{t("openAcceptingCandidates")}</FormLabel>
                 </FormItem>
               )}
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : position ? "Save changes" : "Create position"}
+                {isPending ? tc("saving") : position ? tc("saveChanges") : t("createPosition")}
               </Button>
             </DialogFooter>
           </form>

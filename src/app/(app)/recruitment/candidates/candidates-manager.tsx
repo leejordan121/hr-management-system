@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Download, MoreHorizontal, Plus, Search, SearchX, Users2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -48,7 +49,6 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  CANDIDATE_STATUS_LABELS,
   CANDIDATE_STATUS_VALUES,
   type Candidate,
   type CandidateStatus,
@@ -88,6 +88,9 @@ export function CandidatesManager({
   candidates: Candidate[];
   positions: JobPosition[];
 }) {
+  const t = useTranslations("modules.recruitment.candidates");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.candidateStatus");
   const [query, setQuery] = useState("");
   const [positionFilter, setPositionFilter] = useState(ALL);
   const [statusFilter, setStatusFilter] = useState(ALL);
@@ -98,8 +101,14 @@ export function CandidatesManager({
   const [newFormNonce, setNewFormNonce] = useState(0);
 
   const positionById = new Map(positions.map((p) => [p.id, p.title]));
-  const positionItems = { [ALL]: "All positions", ...Object.fromEntries(positions.map((p) => [p.id, p.title])) };
-  const statusItems = { [ALL]: "All statuses", ...CANDIDATE_STATUS_LABELS };
+  const positionItems = {
+    [ALL]: t("allPositions"),
+    ...Object.fromEntries(positions.map((p) => [p.id, p.title])),
+  };
+  const statusItems = {
+    [ALL]: t("allStatuses"),
+    ...Object.fromEntries(CANDIDATE_STATUS_VALUES.map((status) => [status, tStatus(status)])),
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -126,7 +135,7 @@ export function CandidatesManager({
     startTransition(async () => {
       const result = await updateCandidateStatus(candidate.id, { status });
       if ("error" in result) toast.error(result.error);
-      else toast.success("Status updated");
+      else toast.success(t("statusUpdated"));
     });
   }
 
@@ -137,7 +146,7 @@ export function CandidatesManager({
           <div className="relative max-w-sm flex-1 min-w-48">
             <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search name or email..."
+              placeholder={t("searchPlaceholder")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="pl-8"
@@ -170,7 +179,7 @@ export function CandidatesManager({
         </div>
         <Button onClick={openCreate} disabled={positions.length === 0}>
           <Plus />
-          New candidate
+          {t("newCandidate")}
         </Button>
       </div>
 
@@ -178,10 +187,10 @@ export function CandidatesManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Position</TableHead>
-              <TableHead>Source</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("position")}</TableHead>
+              <TableHead>{t("source")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -191,11 +200,11 @@ export function CandidatesManager({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={candidates.length === 0 ? Users2 : SearchX}
-                    title={candidates.length === 0 ? "No candidates yet" : "No matches"}
+                    title={candidates.length === 0 ? t("noCandidatesTitle") : t("noMatchesTitle")}
                     description={
                       candidates.length === 0
-                        ? "Add a candidate against a job position to start tracking them through the hiring pipeline."
-                        : "Try a different search term or filter."
+                        ? t("noCandidatesDescription")
+                        : t("noMatchesDescription")
                     }
                   />
                 </TableCell>
@@ -213,19 +222,19 @@ export function CandidatesManager({
                   <TableCell className="text-muted-foreground">{candidate.source ?? "—"}</TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <Select
-                      items={CANDIDATE_STATUS_LABELS}
+                      items={Object.fromEntries(CANDIDATE_STATUS_VALUES.map((status) => [status, tStatus(status)]))}
                       value={candidate.status}
                       onValueChange={(v) => handleStatusChange(candidate, v as CandidateStatus)}
                     >
                       <SelectTrigger className="h-8 w-40">
                         <Badge variant={STATUS_BADGE_VARIANT[candidate.status]} className="mr-1">
-                          {CANDIDATE_STATUS_LABELS[candidate.status]}
+                          {tStatus(candidate.status)}
                         </Badge>
                       </SelectTrigger>
                       <SelectContent>
                         {CANDIDATE_STATUS_VALUES.map((status) => (
                           <SelectItem key={status} value={status}>
-                            {CANDIDATE_STATUS_LABELS[status]}
+                            {tStatus(status)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -237,12 +246,12 @@ export function CandidatesManager({
                         <MoreHorizontal />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => openEdit(candidate)}>View / edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(candidate)}>{t("viewEdit")}</DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => setDeletingCandidate(candidate)}
                         >
-                          Delete
+                          {tc("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -265,14 +274,14 @@ export function CandidatesManager({
       <Dialog open={!!deletingCandidate} onOpenChange={(open) => !open && setDeletingCandidate(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete candidate</DialogTitle>
+            <DialogTitle>{t("deleteCandidate")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingCandidate?.name}</strong>? This can&apos;t be undone.
+            {t("deleteConfirm", { name: deletingCandidate?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingCandidate(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -284,13 +293,13 @@ export function CandidatesManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Candidate deleted");
+                    toast.success(t("candidateDeleted"));
                     setDeletingCandidate(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -310,6 +319,8 @@ function CandidateFormDialog({
   candidate: Candidate | null;
   positions: JobPosition[];
 }) {
+  const t = useTranslations("modules.recruitment.candidates");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -346,7 +357,7 @@ function CandidateFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(candidate ? "Candidate updated" : "Candidate added");
+      toast.success(candidate ? t("candidateUpdated") : t("candidateAdded"));
       onOpenChange(false);
     });
   }
@@ -367,7 +378,7 @@ function CandidateFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{candidate ? "Edit candidate" : "New candidate"}</DialogTitle>
+          <DialogTitle>{candidate ? t("editCandidate") : t("newCandidateTitle")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form
@@ -379,7 +390,7 @@ function CandidateFormDialog({
               name="job_position_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Position</FormLabel>
+                  <FormLabel>{t("position")}</FormLabel>
                   <Select
                     items={positionItems}
                     value={field.value}
@@ -388,7 +399,7 @@ function CandidateFormDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose a position" />
+                        <SelectValue placeholder={t("choosePosition")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -409,7 +420,7 @@ function CandidateFormDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>{t("name")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -422,7 +433,7 @@ function CandidateFormDialog({
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t("email")}</FormLabel>
                     <FormControl>
                       <Input type="email" {...field} />
                     </FormControl>
@@ -437,7 +448,7 @@ function CandidateFormDialog({
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Phone</FormLabel>
+                    <FormLabel>{t("phone")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -450,9 +461,9 @@ function CandidateFormDialog({
                 name="source"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Source</FormLabel>
+                    <FormLabel>{t("source")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="LinkedIn, Referral..." {...field} />
+                      <Input placeholder={t("sourcePlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -464,9 +475,9 @@ function CandidateFormDialog({
               name="skills"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Skills</FormLabel>
+                  <FormLabel>{t("skills")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="React, Node.js, SQL" {...field} />
+                    <Input placeholder={t("skillsPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -477,7 +488,7 @@ function CandidateFormDialog({
               name="experience"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Experience</FormLabel>
+                  <FormLabel>{t("experience")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -490,7 +501,7 @@ function CandidateFormDialog({
               name="education"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Education</FormLabel>
+                  <FormLabel>{t("education")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -503,7 +514,7 @@ function CandidateFormDialog({
               name="interview_notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Interview notes</FormLabel>
+                  <FormLabel>{t("interviewNotes")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -512,7 +523,7 @@ function CandidateFormDialog({
               )}
             />
             <div className="space-y-1.5">
-              <FormLabel>Resume</FormLabel>
+              <FormLabel>{t("resume")}</FormLabel>
               <div className="flex items-center gap-2">
                 <Input
                   type="file"
@@ -528,14 +539,14 @@ function CandidateFormDialog({
                     onClick={handleViewResume}
                   >
                     <Download />
-                    View
+                    {t("view")}
                   </Button>
                 )}
               </div>
             </div>
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : candidate ? "Save changes" : "Add candidate"}
+                {isPending ? tc("saving") : candidate ? tc("saveChanges") : t("addCandidate")}
               </Button>
             </DialogFooter>
           </form>

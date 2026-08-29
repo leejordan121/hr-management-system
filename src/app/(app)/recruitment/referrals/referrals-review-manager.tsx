@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Share2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -33,7 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { EMPLOYEE_REFERRAL_STATUS_LABELS, type EmployeeReferralStatus } from "@/lib/types/referral";
+import type { EmployeeReferralStatus } from "@/lib/types/referral";
 import { referralReviewSchema, type ReferralReviewInput } from "@/lib/validations/referral";
 import type { VariantProps } from "class-variance-authority";
 
@@ -50,6 +51,9 @@ const STATUS_BADGE_VARIANT: Record<EmployeeReferralStatus, BadgeVariant> = {
 };
 
 export function ReferralsReviewManager({ referrals }: { referrals: ReviewReferralRow[] }) {
+  const t = useTranslations("modules.recruitment.referrals");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.employeeReferralStatus");
   const [reviewing, setReviewing] = useState<{
     referral: ReviewReferralRow;
     action: "convert" | "decline";
@@ -73,10 +77,10 @@ export function ReferralsReviewManager({ referrals }: { referrals: ReviewReferra
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Referrer</TableHead>
-              <TableHead>Candidate</TableHead>
-              <TableHead>Position</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("referrer")}</TableHead>
+              <TableHead>{t("candidate")}</TableHead>
+              <TableHead>{t("position")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-40" />
             </TableRow>
           </TableHeader>
@@ -86,8 +90,8 @@ export function ReferralsReviewManager({ referrals }: { referrals: ReviewReferra
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={Share2}
-                    title="No referrals yet"
-                    description="Submitted employee referrals will show up here."
+                    title={t("noReferralsTitle")}
+                    description={t("noReferralsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -105,7 +109,7 @@ export function ReferralsReviewManager({ referrals }: { referrals: ReviewReferra
                   </TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[referral.status]}>
-                      {EMPLOYEE_REFERRAL_STATUS_LABELS[referral.status]}
+                      {tStatus(referral.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -117,7 +121,7 @@ export function ReferralsReviewManager({ referrals }: { referrals: ReviewReferra
                           disabled={isPending}
                           onClick={() => handleViewResume(referral.id)}
                         >
-                          Resume
+                          {t("resume")}
                         </Button>
                       )}
                       {referral.status === "submitted" && (
@@ -168,6 +172,8 @@ function ReviewDialog({
   action: "convert" | "decline";
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.recruitment.referrals");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -185,7 +191,7 @@ function ReviewDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(action === "convert" ? "Referral converted to candidate" : "Referral declined");
+      toast.success(action === "convert" ? t("referralConverted") : t("referralDeclined"));
       onOpenChange(false);
     });
   }
@@ -195,17 +201,20 @@ function ReviewDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {action === "convert" ? "Convert to candidate" : "Decline"} referral
+            {action === "convert" ? t("convertToCandidate") : t("decline")} {t("referral")}
           </DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          {referral.referrer?.full_name ?? referral.referrer?.email} referred{" "}
-          {referral.candidate_name} for {referral.job_positions?.title ?? "a position"}.
+          {t("referredLine", {
+            referrer: referral.referrer?.full_name ?? referral.referrer?.email ?? "",
+            candidate: referral.candidate_name,
+            position: referral.job_positions?.title ?? t("aPosition"),
+          })}
         </p>
         {referral.notes && <p className="rounded-md bg-muted p-3 text-sm">{referral.notes}</p>}
         {action === "convert" && (
           <p className="text-sm text-muted-foreground">
-            This creates a new candidate in the {referral.job_positions?.title ?? "position"} pipeline.
+            {t("convertHint", { position: referral.job_positions?.title ?? t("genericPosition") })}
           </p>
         )}
         <Form {...form}>
@@ -215,7 +224,7 @@ function ReviewDialog({
               name="review_notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{t("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -229,7 +238,7 @@ function ReviewDialog({
                 variant={action === "decline" ? "destructive" : "default"}
                 disabled={isPending}
               >
-                {isPending ? "Saving..." : action === "convert" ? "Convert" : "Decline"}
+                {isPending ? tc("saving") : action === "convert" ? t("convert") : t("decline")}
               </Button>
             </DialogFooter>
           </form>
