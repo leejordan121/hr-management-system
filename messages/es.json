@@ -36,7 +36,8 @@
     "notesOptional": "Notas (opcional)",
     "notes": "Notas",
     "view": "Ver",
-    "title": "Título"
+    "title": "Título",
+    "descriptionOptional": "Descripción (opcional)"
   },
   "navGroups": {
     "employees": "Empleados",
@@ -358,6 +359,11 @@
       "hr": "RR. HH.",
       "manager": "Gerente",
       "employee": "Empleado"
+    },
+    "holidayType": {
+      "public": "Festivo público",
+      "company": "Festivo de la empresa",
+      "custom": "Personalizado"
     },
     "companyDocumentCategory": {
       "legal": "Legal",
@@ -682,6 +688,29 @@
       "postAnnouncement": "Publicar anuncio",
       "announcementUpdated": "Anuncio actualizado",
       "announcementPosted": "Anuncio publicado"
+    },
+    "holidays": {
+      "newHoliday": "Nuevo día festivo",
+      "appliesTo": "Aplica a",
+      "recurring": "Recurrente",
+      "everyYear": "Cada año",
+      "oneTime": "Único",
+      "noHolidays": "Aún no hay días festivos configurados",
+      "noHolidaysAdmin": "Añade festivos públicos y de la empresa para que aparezcan en el calendario de todos.",
+      "noHolidaysEmployee": "Tu empresa aún no ha configurado ningún día festivo.",
+      "deleteHolidayTitle": "Eliminar día festivo",
+      "deleteHolidayConfirm": "¿Eliminar {name}?",
+      "holidayDeleted": "Día festivo eliminado",
+      "editHoliday": "Editar día festivo",
+      "holidayName": "Nombre del día festivo",
+      "branchOptional": "Sucursal (opcional)",
+      "departmentOptional": "Departamento (opcional)",
+      "none": "Ninguno",
+      "leaveEmptyHint": "Deja tanto la sucursal como el departamento vacíos para un festivo de toda la empresa.",
+      "repeatsEveryYear": "Se repite cada año en esta fecha",
+      "createHoliday": "Crear día festivo",
+      "holidayUpdated": "Día festivo actualizado",
+      "holidayCreated": "Día festivo creado"
     }
   }
 }

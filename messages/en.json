@@ -36,7 +36,8 @@
     "notesOptional": "Notes (optional)",
     "notes": "Notes",
     "view": "View",
-    "title": "Title"
+    "title": "Title",
+    "descriptionOptional": "Description (optional)"
   },
   "navGroups": {
     "employees": "Employees",
@@ -358,6 +359,11 @@
       "hr": "HR",
       "manager": "Manager",
       "employee": "Employee"
+    },
+    "holidayType": {
+      "public": "Public holiday",
+      "company": "Company holiday",
+      "custom": "Custom"
     },
     "companyDocumentCategory": {
       "legal": "Legal",
@@ -682,6 +688,29 @@
       "postAnnouncement": "Post announcement",
       "announcementUpdated": "Announcement updated",
       "announcementPosted": "Announcement posted"
+    },
+    "holidays": {
+      "newHoliday": "New holiday",
+      "appliesTo": "Applies to",
+      "recurring": "Recurring",
+      "everyYear": "Every year",
+      "oneTime": "One-time",
+      "noHolidays": "No holidays set up yet",
+      "noHolidaysAdmin": "Add public and company holidays so they show up on everyone's calendar.",
+      "noHolidaysEmployee": "Your company hasn't set up any holidays yet.",
+      "deleteHolidayTitle": "Delete holiday",
+      "deleteHolidayConfirm": "Delete {name}?",
+      "holidayDeleted": "Holiday deleted",
+      "editHoliday": "Edit holiday",
+      "holidayName": "Holiday name",
+      "branchOptional": "Branch (optional)",
+      "departmentOptional": "Department (optional)",
+      "none": "None",
+      "leaveEmptyHint": "Leave both branch and department empty for a company-wide holiday.",
+      "repeatsEveryYear": "Repeats every year on this date",
+      "createHoliday": "Create holiday",
+      "holidayUpdated": "Holiday updated",
+      "holidayCreated": "Holiday created"
     }
   }
 }

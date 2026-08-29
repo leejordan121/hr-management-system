@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarDays, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -80,6 +81,10 @@ export function HolidaysManager({
   // Bumped on every "new" open so the form dialog fully remounts instead of
   // reusing the same "new" key from a previous creation this session.
   const [newFormNonce, setNewFormNonce] = useState(0);
+  const t = useTranslations("modules.holidays");
+  const tAnn = useTranslations("modules.announcements");
+  const tc = useTranslations("common");
+  const tsType = useTranslations("statusLabels.holidayType");
 
   const branchesById = useMemo(
     () => new Map(branches.map((b) => [b.id, b])),
@@ -102,9 +107,9 @@ export function HolidaysManager({
   }
 
   function scopeLabel(holiday: Holiday) {
-    if (holiday.branch_id) return branchesById.get(holiday.branch_id)?.name ?? "Branch";
-    if (holiday.department_id) return departmentsById.get(holiday.department_id)?.name ?? "Department";
-    return "Company-wide";
+    if (holiday.branch_id) return branchesById.get(holiday.branch_id)?.name ?? tAnn("branchScope");
+    if (holiday.department_id) return departmentsById.get(holiday.department_id)?.name ?? tAnn("departmentScope");
+    return tAnn("companyWide");
   }
 
   return (
@@ -113,7 +118,7 @@ export function HolidaysManager({
         <div className="flex justify-end">
           <Button onClick={openCreate}>
             <Plus />
-            New holiday
+            {t("newHoliday")}
           </Button>
         </div>
       )}
@@ -122,11 +127,11 @@ export function HolidaysManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Applies to</TableHead>
-              <TableHead>Recurring</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{tc("date")}</TableHead>
+              <TableHead>{tc("type")}</TableHead>
+              <TableHead>{t("appliesTo")}</TableHead>
+              <TableHead>{t("recurring")}</TableHead>
               {canManage && <TableHead className="w-10" />}
             </TableRow>
           </TableHeader>
@@ -136,11 +141,11 @@ export function HolidaysManager({
                 <TableCell colSpan={canManage ? 6 : 5}>
                   <EmptyState
                     icon={CalendarDays}
-                    title="No holidays set up yet"
+                    title={t("noHolidays")}
                     description={
                       canManage
-                        ? "Add public and company holidays so they show up on everyone's calendar."
-                        : "Your company hasn't set up any holidays yet."
+                        ? t("noHolidaysAdmin")
+                        : t("noHolidaysEmployee")
                     }
                   />
                 </TableCell>
@@ -157,16 +162,16 @@ export function HolidaysManager({
                     })}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {HOLIDAY_TYPE_LABELS[holiday.holiday_type]}
+                    {tsType(holiday.holiday_type)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {scopeLabel(holiday)}
                   </TableCell>
                   <TableCell>
                     {holiday.is_recurring ? (
-                      <Badge variant="secondary">Every year</Badge>
+                      <Badge variant="secondary">{t("everyYear")}</Badge>
                     ) : (
-                      <span className="text-sm text-muted-foreground">One-time</span>
+                      <span className="text-sm text-muted-foreground">{t("oneTime")}</span>
                     )}
                   </TableCell>
                   {canManage && (
@@ -179,13 +184,13 @@ export function HolidaysManager({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openEdit(holiday)}>
-                            Edit
+                            {tc("edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             variant="destructive"
                             onClick={() => setDeletingHoliday(holiday)}
                           >
-                            Delete
+                            {tc("delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -214,10 +219,10 @@ export function HolidaysManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete holiday</DialogTitle>
+            <DialogTitle>{t("deleteHolidayTitle")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingHoliday?.name}</strong>?
+            {t("deleteHolidayConfirm", { name: deletingHoliday?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button
@@ -225,7 +230,7 @@ export function HolidaysManager({
               onClick={() => setDeletingHoliday(null)}
               disabled={isPending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -237,13 +242,13 @@ export function HolidaysManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Holiday deleted");
+                    toast.success(t("holidayDeleted"));
                     setDeletingHoliday(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -268,6 +273,9 @@ function HolidayFormDialog({
   departments: Department[];
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.holidays");
+  const tc = useTranslations("common");
+  const tsType = useTranslations("statusLabels.holidayType");
 
   const form = useForm({
     resolver: zodResolver(holidaySchema),
@@ -284,17 +292,17 @@ function HolidayFormDialog({
 
   const branchItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(branches.map((b) => [b.id, b.name])),
     }),
-    [branches],
+    [branches, t],
   );
   const departmentItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(departments.map((d) => [d.id, d.name])),
     }),
-    [departments],
+    [departments, t],
   );
 
   function onSubmit(values: HolidayInput) {
@@ -307,7 +315,7 @@ function HolidayFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(holiday ? "Holiday updated" : "Holiday created");
+      toast.success(holiday ? t("holidayUpdated") : t("holidayCreated"));
       onOpenChange(false);
     });
   }
@@ -316,7 +324,7 @@ function HolidayFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{holiday ? "Edit holiday" : "New holiday"}</DialogTitle>
+          <DialogTitle>{holiday ? t("editHoliday") : t("newHoliday")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -326,7 +334,7 @@ function HolidayFormDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem className="sm:col-span-2">
-                    <FormLabel>Holiday name</FormLabel>
+                    <FormLabel>{t("holidayName")}</FormLabel>
                     <FormControl>
                       <Input placeholder="Christmas" {...field} />
                     </FormControl>
@@ -339,7 +347,7 @@ function HolidayFormDialog({
                 name="date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Date</FormLabel>
+                    <FormLabel>{tc("date")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -352,7 +360,7 @@ function HolidayFormDialog({
                 name="holiday_type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Type</FormLabel>
+                    <FormLabel>{tc("type")}</FormLabel>
                     <Select
                       items={HOLIDAY_TYPE_LABELS}
                       value={field.value}
@@ -366,7 +374,7 @@ function HolidayFormDialog({
                       <SelectContent>
                         {HOLIDAY_TYPE_VALUES.map((type) => (
                           <SelectItem key={type} value={type}>
-                            {HOLIDAY_TYPE_LABELS[type]}
+                            {tsType(type)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -380,7 +388,7 @@ function HolidayFormDialog({
                 name="branch_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Branch (optional)</FormLabel>
+                    <FormLabel>{t("branchOptional")}</FormLabel>
                     <Select
                       items={branchItems}
                       value={field.value || NONE}
@@ -392,7 +400,7 @@ function HolidayFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {branches.map((branch) => (
                           <SelectItem key={branch.id} value={branch.id}>
                             {branch.name}
@@ -409,7 +417,7 @@ function HolidayFormDialog({
                 name="department_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Department (optional)</FormLabel>
+                    <FormLabel>{t("departmentOptional")}</FormLabel>
                     <Select
                       items={departmentItems}
                       value={field.value || NONE}
@@ -421,7 +429,7 @@ function HolidayFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {departments.map((dept) => (
                           <SelectItem key={dept.id} value={dept.id}>
                             {dept.name}
@@ -435,7 +443,7 @@ function HolidayFormDialog({
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Leave both branch and department empty for a company-wide holiday.
+              {t("leaveEmptyHint")}
             </p>
             <FormField
               control={form.control}
@@ -449,7 +457,7 @@ function HolidayFormDialog({
                     />
                   </FormControl>
                   <FormLabel className="font-normal">
-                    Repeats every year on this date
+                    {t("repeatsEveryYear")}
                   </FormLabel>
                 </FormItem>
               )}
@@ -459,7 +467,7 @@ function HolidayFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <FormLabel>{tc("descriptionOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -470,10 +478,10 @@ function HolidayFormDialog({
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending
-                  ? "Saving..."
+                  ? tc("saving")
                   : holiday
-                    ? "Save changes"
-                    : "Create holiday"}
+                    ? tc("saveChanges")
+                    : t("createHoliday")}
               </Button>
             </DialogFooter>
           </form>

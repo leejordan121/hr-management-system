@@ -36,7 +36,8 @@
     "notesOptional": "ملاحظات (اختياري)",
     "notes": "ملاحظات",
     "view": "عرض",
-    "title": "العنوان"
+    "title": "العنوان",
+    "descriptionOptional": "الوصف (اختياري)"
   },
   "navGroups": {
     "employees": "الموظفون",
@@ -358,6 +359,11 @@
       "hr": "الموارد البشرية",
       "manager": "مدير",
       "employee": "موظف"
+    },
+    "holidayType": {
+      "public": "عطلة رسمية",
+      "company": "عطلة الشركة",
+      "custom": "مخصصة"
     },
     "companyDocumentCategory": {
       "legal": "قانوني",
@@ -682,6 +688,29 @@
       "postAnnouncement": "نشر الإعلان",
       "announcementUpdated": "تم تحديث الإعلان",
       "announcementPosted": "تم نشر الإعلان"
+    },
+    "holidays": {
+      "newHoliday": "عطلة جديدة",
+      "appliesTo": "تنطبق على",
+      "recurring": "متكررة",
+      "everyYear": "كل عام",
+      "oneTime": "لمرة واحدة",
+      "noHolidays": "لم يتم إعداد أي عطلات بعد",
+      "noHolidaysAdmin": "أضف العطلات الرسمية وعطلات الشركة لتظهر في تقويم الجميع.",
+      "noHolidaysEmployee": "لم تقم شركتك بإعداد أي عطلات بعد.",
+      "deleteHolidayTitle": "حذف العطلة",
+      "deleteHolidayConfirm": "هل تريد حذف {name}؟",
+      "holidayDeleted": "تم حذف العطلة",
+      "editHoliday": "تعديل العطلة",
+      "holidayName": "اسم العطلة",
+      "branchOptional": "الفرع (اختياري)",
+      "departmentOptional": "القسم (اختياري)",
+      "none": "بلا",
+      "leaveEmptyHint": "اترك الفرع والقسم فارغين لعطلة على مستوى الشركة بالكامل.",
+      "repeatsEveryYear": "تتكرر كل عام في هذا التاريخ",
+      "createHoliday": "إنشاء العطلة",
+      "holidayUpdated": "تم تحديث العطلة",
+      "holidayCreated": "تم إنشاء العطلة"
     }
   }
 }

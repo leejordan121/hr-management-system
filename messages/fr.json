@@ -36,7 +36,8 @@
     "notesOptional": "Notes (facultatif)",
     "notes": "Notes",
     "view": "Voir",
-    "title": "Titre"
+    "title": "Titre",
+    "descriptionOptional": "Description (facultatif)"
   },
   "navGroups": {
     "employees": "Employés",
@@ -358,6 +359,11 @@
       "hr": "RH",
       "manager": "Manager",
       "employee": "Employé"
+    },
+    "holidayType": {
+      "public": "Jour férié public",
+      "company": "Jour férié de l'entreprise",
+      "custom": "Personnalisé"
     },
     "companyDocumentCategory": {
       "legal": "Juridique",
@@ -682,6 +688,29 @@
       "postAnnouncement": "Publier l'annonce",
       "announcementUpdated": "Annonce mise à jour",
       "announcementPosted": "Annonce publiée"
+    },
+    "holidays": {
+      "newHoliday": "Nouveau jour férié",
+      "appliesTo": "S'applique à",
+      "recurring": "Récurrent",
+      "everyYear": "Chaque année",
+      "oneTime": "Unique",
+      "noHolidays": "Aucun jour férié configuré pour le moment",
+      "noHolidaysAdmin": "Ajoutez des jours fériés publics et d'entreprise pour qu'ils apparaissent dans le calendrier de tous.",
+      "noHolidaysEmployee": "Votre entreprise n'a pas encore configuré de jours fériés.",
+      "deleteHolidayTitle": "Supprimer le jour férié",
+      "deleteHolidayConfirm": "Supprimer {name} ?",
+      "holidayDeleted": "Jour férié supprimé",
+      "editHoliday": "Modifier le jour férié",
+      "holidayName": "Nom du jour férié",
+      "branchOptional": "Succursale (facultatif)",
+      "departmentOptional": "Département (facultatif)",
+      "none": "Aucun",
+      "leaveEmptyHint": "Laissez la succursale et le département vides pour un jour férié valable pour toute l'entreprise.",
+      "repeatsEveryYear": "Se répète chaque année à cette date",
+      "createHoliday": "Créer le jour férié",
+      "holidayUpdated": "Jour férié mis à jour",
+      "holidayCreated": "Jour férié créé"
     }
   }
 }
