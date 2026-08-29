@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Circle, DoorOpen } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -28,8 +29,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   CHECKLIST_ITEMS,
-  EXIT_TYPE_LABELS,
-  OFFBOARDING_STATUS_LABELS,
   type Offboarding,
   type OffboardingStatus,
 } from "@/lib/types/offboarding";
@@ -66,6 +65,15 @@ export function MyOffboardingManager({
 }) {
   const [formOpen, setFormOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.offboarding");
+  const tExit = useTranslations("statusLabels.exitType");
+  const tStatus = useTranslations("statusLabels.offboardingStatus");
+  const checklistLabel: Record<string, string> = {
+    assets_returned: t("checklistAssetsReturned"),
+    access_revoked: t("checklistAccessRevoked"),
+    final_settlement_processed: t("checklistFinalSettlementProcessed"),
+    exit_interview_completed: t("checklistExitInterviewCompleted"),
+  };
 
   const openCase = cases.find((c) => c.status === "requested" || c.status === "active");
   const history = cases.filter((c) => c !== openCase);
@@ -74,7 +82,7 @@ export function MyOffboardingManager({
     startTransition(async () => {
       const result = await withdrawOwnOffboarding(caseId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Request withdrawn");
+      else toast.success(t("requestWithdrawn"));
     });
   }
 
@@ -85,17 +93,17 @@ export function MyOffboardingManager({
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-medium">{EXIT_TYPE_LABELS[openCase.exit_type]}</h3>
+                <h3 className="font-medium">{tExit(openCase.exit_type)}</h3>
                 <Badge variant={STATUS_BADGE_VARIANT[openCase.status]}>
-                  {OFFBOARDING_STATUS_LABELS[openCase.status]}
+                  {tStatus(openCase.status)}
                 </Badge>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                Last working day: {formatDate(openCase.last_working_day)}
+                {t("lastWorkingDayColon", { date: formatDate(openCase.last_working_day) })}
               </p>
               {openCase.notice_date && (
                 <p className="text-sm text-muted-foreground">
-                  Notice given: {formatDate(openCase.notice_date)}
+                  {t("noticeGivenColon", { date: formatDate(openCase.notice_date) })}
                 </p>
               )}
               {openCase.reason && (
@@ -111,20 +119,20 @@ export function MyOffboardingManager({
                 disabled={isPending}
                 onClick={() => handleWithdraw(openCase.id)}
               >
-                Withdraw
+                {t("withdraw")}
               </Button>
             )}
           </div>
 
           {openCase.status === "requested" && openCase.initiated_by !== selfId && (
             <p className="mt-3 text-xs text-muted-foreground">
-              Submitted on your behalf by your manager, awaiting HR review.
+              {t("submittedByManager")}
             </p>
           )}
 
           {openCase.status === "active" && (
             <div className="mt-4 space-y-1.5 border-t pt-4">
-              <p className="text-xs font-medium text-muted-foreground">Exit checklist</p>
+              <p className="text-xs font-medium text-muted-foreground">{t("exitChecklist")}</p>
               {CHECKLIST_ITEMS.map((item) => (
                 <div key={item.key} className="flex items-center gap-2 text-sm">
                   {openCase.checklist[item.key] ? (
@@ -133,7 +141,7 @@ export function MyOffboardingManager({
                     <Circle className="size-4 text-muted-foreground" />
                   )}
                   <span className={openCase.checklist[item.key] ? "" : "text-muted-foreground"}>
-                    {item.label}
+                    {checklistLabel[item.key]}
                   </span>
                 </div>
               ))}
@@ -144,27 +152,27 @@ export function MyOffboardingManager({
         <div className="rounded-lg border bg-card p-4 shadow-sm">
           <EmptyState
             icon={DoorOpen}
-            title="No open offboarding case"
-            description="If you're planning to resign, you can submit your notice here."
+            title={t("noOpenCase")}
+            description={t("noOpenCaseDescription")}
           />
           <div className="mt-4 flex justify-center">
-            <Button onClick={() => setFormOpen(true)}>Submit resignation</Button>
+            <Button onClick={() => setFormOpen(true)}>{t("submitResignation")}</Button>
           </div>
         </div>
       )}
 
       {history.length > 0 && (
         <div>
-          <p className="mb-2 text-sm font-medium text-muted-foreground">History</p>
+          <p className="mb-2 text-sm font-medium text-muted-foreground">{t("history")}</p>
           <div className="space-y-2">
             {history.map((c) => (
               <div
                 key={c.id}
                 className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm shadow-sm"
               >
-                <span>{EXIT_TYPE_LABELS[c.exit_type]}</span>
+                <span>{tExit(c.exit_type)}</span>
                 <Badge variant={STATUS_BADGE_VARIANT[c.status]}>
-                  {OFFBOARDING_STATUS_LABELS[c.status]}
+                  {tStatus(c.status)}
                 </Badge>
               </div>
             ))}
@@ -185,6 +193,8 @@ function ResignationFormDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.offboarding");
+  const tc = useTranslations("common");
 
   const form = useForm({
     resolver: zodResolver(resignationSchema),
@@ -202,7 +212,7 @@ function ResignationFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Resignation submitted");
+      toast.success(t("resignationSubmitted"));
       form.reset();
       onOpenChange(false);
     });
@@ -212,7 +222,7 @@ function ResignationFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Submit resignation</DialogTitle>
+          <DialogTitle>{t("submitResignation")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -222,7 +232,7 @@ function ResignationFormDialog({
                 name="notice_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Notice date (optional)</FormLabel>
+                    <FormLabel>{t("noticeDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -235,7 +245,7 @@ function ResignationFormDialog({
                 name="last_working_day"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Last working day</FormLabel>
+                    <FormLabel>{t("lastWorkingDay")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -249,7 +259,7 @@ function ResignationFormDialog({
               name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reason (optional)</FormLabel>
+                  <FormLabel>{t("reasonOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -259,7 +269,7 @@ function ResignationFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Submitting..." : "Submit resignation"}
+                {isPending ? tc("submitting") : t("submitResignation")}
               </Button>
             </DialogFooter>
           </form>

@@ -365,6 +365,18 @@
       "company": "Festivo de la empresa",
       "custom": "Personalizado"
     },
+    "exitType": {
+      "resignation": "Renuncia",
+      "termination": "Despido",
+      "retirement": "Jubilación"
+    },
+    "offboardingStatus": {
+      "requested": "Solicitado",
+      "active": "En curso",
+      "completed": "Completado",
+      "rejected": "Rechazado",
+      "withdrawn": "Retirado"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "RR. HH.",
@@ -711,6 +723,44 @@
       "createHoliday": "Crear día festivo",
       "holidayUpdated": "Día festivo actualizado",
       "holidayCreated": "Día festivo creado"
+    },
+    "offboarding": {
+      "lastWorkingDayColon": "Último día de trabajo: {date}",
+      "noticeGivenColon": "Aviso dado: {date}",
+      "withdraw": "Retirar",
+      "submittedByManager": "Enviado en tu nombre por tu gerente, en espera de revisión de RR. HH.",
+      "exitChecklist": "Lista de verificación de salida",
+      "noOpenCase": "No hay ningún caso de baja abierto",
+      "noOpenCaseDescription": "Si planeas renunciar, puedes enviar tu aviso aquí.",
+      "submitResignation": "Enviar renuncia",
+      "history": "Historial",
+      "requestWithdrawn": "Solicitud retirada",
+      "resignationSubmitted": "Renuncia enviada",
+      "noticeDateOptional": "Fecha de aviso (opcional)",
+      "lastWorkingDay": "Último día de trabajo",
+      "reasonOptional": "Motivo (opcional)",
+      "newOffboarding": "Nueva baja",
+      "exitType": "Tipo de salida",
+      "noCases": "No hay casos de baja",
+      "noCasesDescription": "Las renuncias y bajas que inicies o que envíen tus subordinados aparecerán aquí.",
+      "manage": "Gestionar",
+      "caseApproved": "Caso aprobado",
+      "caseRejected": "Caso rechazado",
+      "caseWithdrawn": "Caso retirado",
+      "newOffboardingCase": "Nuevo caso de baja",
+      "chooseEmployee": "Elige un empleado",
+      "creating": "Creando...",
+      "createCase": "Crear caso",
+      "offboardingCaseCreated": "Caso de baja creado",
+      "manageOffboarding": "Gestionar baja · {name}",
+      "detailsUpdated": "Detalles actualizados",
+      "saveDetails": "Guardar detalles",
+      "offboardingCompleted": "Baja completada",
+      "markComplete": "Marcar como completado",
+      "checklistAssetsReturned": "Activos de la empresa devueltos",
+      "checklistAccessRevoked": "Acceso al sistema revocado",
+      "checklistFinalSettlementProcessed": "Liquidación final procesada",
+      "checklistExitInterviewCompleted": "Entrevista de salida completada"
     }
   }
 }

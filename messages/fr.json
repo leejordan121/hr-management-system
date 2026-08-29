@@ -365,6 +365,18 @@
       "company": "Jour férié de l'entreprise",
       "custom": "Personnalisé"
     },
+    "exitType": {
+      "resignation": "Démission",
+      "termination": "Licenciement",
+      "retirement": "Retraite"
+    },
+    "offboardingStatus": {
+      "requested": "Demandé",
+      "active": "En cours",
+      "completed": "Terminé",
+      "rejected": "Rejeté",
+      "withdrawn": "Retiré"
+    },
     "companyDocumentCategory": {
       "legal": "Juridique",
       "hr": "RH",
@@ -711,6 +723,44 @@
       "createHoliday": "Créer le jour férié",
       "holidayUpdated": "Jour férié mis à jour",
       "holidayCreated": "Jour férié créé"
+    },
+    "offboarding": {
+      "lastWorkingDayColon": "Dernier jour de travail : {date}",
+      "noticeGivenColon": "Préavis donné : {date}",
+      "withdraw": "Retirer",
+      "submittedByManager": "Soumis en votre nom par votre manager, en attente d'examen par les RH.",
+      "exitChecklist": "Liste de contrôle de départ",
+      "noOpenCase": "Aucun dossier de départ ouvert",
+      "noOpenCaseDescription": "Si vous prévoyez de démissionner, vous pouvez soumettre votre préavis ici.",
+      "submitResignation": "Soumettre la démission",
+      "history": "Historique",
+      "requestWithdrawn": "Demande retirée",
+      "resignationSubmitted": "Démission soumise",
+      "noticeDateOptional": "Date de préavis (facultatif)",
+      "lastWorkingDay": "Dernier jour de travail",
+      "reasonOptional": "Motif (facultatif)",
+      "newOffboarding": "Nouveau départ",
+      "exitType": "Type de départ",
+      "noCases": "Aucun dossier de départ",
+      "noCasesDescription": "Les démissions et départs que vous initiez ou que vos subordonnés soumettent apparaîtront ici.",
+      "manage": "Gérer",
+      "caseApproved": "Dossier approuvé",
+      "caseRejected": "Dossier rejeté",
+      "caseWithdrawn": "Dossier retiré",
+      "newOffboardingCase": "Nouveau dossier de départ",
+      "chooseEmployee": "Choisissez un employé",
+      "creating": "Création...",
+      "createCase": "Créer le dossier",
+      "offboardingCaseCreated": "Dossier de départ créé",
+      "manageOffboarding": "Gérer le départ · {name}",
+      "detailsUpdated": "Détails mis à jour",
+      "saveDetails": "Enregistrer les détails",
+      "offboardingCompleted": "Départ terminé",
+      "markComplete": "Marquer comme terminé",
+      "checklistAssetsReturned": "Biens de l'entreprise restitués",
+      "checklistAccessRevoked": "Accès système révoqué",
+      "checklistFinalSettlementProcessed": "Solde de tout compte traité",
+      "checklistExitInterviewCompleted": "Entretien de départ effectué"
     }
   }
 }

@@ -365,6 +365,18 @@
       "company": "عطلة الشركة",
       "custom": "مخصصة"
     },
+    "exitType": {
+      "resignation": "استقالة",
+      "termination": "إنهاء خدمة",
+      "retirement": "تقاعد"
+    },
+    "offboardingStatus": {
+      "requested": "مطلوبة",
+      "active": "قيد التنفيذ",
+      "completed": "مكتملة",
+      "rejected": "مرفوضة",
+      "withdrawn": "مسحوبة"
+    },
     "companyDocumentCategory": {
       "legal": "قانوني",
       "hr": "الموارد البشرية",
@@ -711,6 +723,44 @@
       "createHoliday": "إنشاء العطلة",
       "holidayUpdated": "تم تحديث العطلة",
       "holidayCreated": "تم إنشاء العطلة"
+    },
+    "offboarding": {
+      "lastWorkingDayColon": "آخر يوم عمل: {date}",
+      "noticeGivenColon": "تاريخ الإشعار: {date}",
+      "withdraw": "سحب",
+      "submittedByManager": "تم الإرسال نيابة عنك من قِبل مديرك، بانتظار مراجعة الموارد البشرية.",
+      "exitChecklist": "قائمة تحقق إنهاء الخدمة",
+      "noOpenCase": "لا توجد حالة إنهاء خدمة مفتوحة",
+      "noOpenCaseDescription": "إذا كنت تخطط للاستقالة، يمكنك إرسال إشعارك هنا.",
+      "submitResignation": "إرسال الاستقالة",
+      "history": "السجل",
+      "requestWithdrawn": "تم سحب الطلب",
+      "resignationSubmitted": "تم إرسال الاستقالة",
+      "noticeDateOptional": "تاريخ الإشعار (اختياري)",
+      "lastWorkingDay": "آخر يوم عمل",
+      "reasonOptional": "السبب (اختياري)",
+      "newOffboarding": "إنهاء خدمة جديد",
+      "exitType": "نوع الخروج",
+      "noCases": "لا توجد حالات إنهاء خدمة",
+      "noCasesDescription": "ستظهر هنا الاستقالات وحالات الخروج التي تبدؤها أو يرسلها مرؤوسوك.",
+      "manage": "إدارة",
+      "caseApproved": "تمت الموافقة على الحالة",
+      "caseRejected": "تم رفض الحالة",
+      "caseWithdrawn": "تم سحب الحالة",
+      "newOffboardingCase": "حالة إنهاء خدمة جديدة",
+      "chooseEmployee": "اختر موظفًا",
+      "creating": "جارٍ الإنشاء...",
+      "createCase": "إنشاء الحالة",
+      "offboardingCaseCreated": "تم إنشاء حالة إنهاء الخدمة",
+      "manageOffboarding": "إدارة إنهاء الخدمة · {name}",
+      "detailsUpdated": "تم تحديث التفاصيل",
+      "saveDetails": "حفظ التفاصيل",
+      "offboardingCompleted": "تم إكمال إنهاء الخدمة",
+      "markComplete": "تحديد كمكتمل",
+      "checklistAssetsReturned": "تم إرجاع ممتلكات الشركة",
+      "checklistAccessRevoked": "تم إلغاء صلاحيات الوصول للنظام",
+      "checklistFinalSettlementProcessed": "تمت معالجة التسوية النهائية",
+      "checklistExitInterviewCompleted": "تم إجراء مقابلة إنهاء الخدمة"
     }
   }
 }

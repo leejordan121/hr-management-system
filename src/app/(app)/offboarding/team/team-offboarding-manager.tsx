@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, DoorOpen, Plus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -45,7 +46,6 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   CHECKLIST_ITEMS,
   EXIT_TYPE_LABELS,
-  OFFBOARDING_STATUS_LABELS,
   type OffboardingChecklist,
   type OffboardingStatus,
 } from "@/lib/types/offboarding";
@@ -104,6 +104,10 @@ export function TeamOffboardingManager({
   const [newFormNonce, setNewFormNonce] = useState(0);
   const [managing, setManaging] = useState<TeamOffboardingRow | null>(null);
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.offboarding");
+  const tc = useTranslations("common");
+  const tExit = useTranslations("statusLabels.exitType");
+  const tStatus = useTranslations("statusLabels.offboardingStatus");
 
   function openCreate() {
     setNewFormNonce((n) => n + 1);
@@ -114,7 +118,7 @@ export function TeamOffboardingManager({
     startTransition(async () => {
       const result = await approveOffboarding(caseId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Case approved");
+      else toast.success(t("caseApproved"));
     });
   }
 
@@ -122,7 +126,7 @@ export function TeamOffboardingManager({
     startTransition(async () => {
       const result = await rejectOffboarding(caseId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Case rejected");
+      else toast.success(t("caseRejected"));
     });
   }
 
@@ -130,7 +134,7 @@ export function TeamOffboardingManager({
     startTransition(async () => {
       const result = await withdrawInitiatedOffboarding(caseId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Case withdrawn");
+      else toast.success(t("caseWithdrawn"));
     });
   }
 
@@ -139,7 +143,7 @@ export function TeamOffboardingManager({
       <div className="flex justify-end">
         <Button onClick={openCreate} disabled={assignableEmployees.length === 0}>
           <Plus />
-          New offboarding
+          {t("newOffboarding")}
         </Button>
       </div>
 
@@ -147,10 +151,10 @@ export function TeamOffboardingManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Exit type</TableHead>
-              <TableHead>Last working day</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("exitType")}</TableHead>
+              <TableHead>{t("lastWorkingDay")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-44" />
             </TableRow>
           </TableHeader>
@@ -160,8 +164,8 @@ export function TeamOffboardingManager({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={DoorOpen}
-                    title="No offboarding cases"
-                    description="Resignations and exits you initiate or your reports submit will show up here."
+                    title={t("noCases")}
+                    description={t("noCasesDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -171,13 +175,13 @@ export function TeamOffboardingManager({
                   <TableCell className="font-medium">
                     {c.employee?.full_name ?? c.employee?.email ?? "—"}
                   </TableCell>
-                  <TableCell>{EXIT_TYPE_LABELS[c.exit_type]}</TableCell>
+                  <TableCell>{tExit(c.exit_type)}</TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatDate(c.last_working_day)}
                   </TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[c.status]}>
-                      {OFFBOARDING_STATUS_LABELS[c.status]}
+                      {tStatus(c.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -209,12 +213,12 @@ export function TeamOffboardingManager({
                           disabled={isPending}
                           onClick={() => handleWithdraw(c.id)}
                         >
-                          Withdraw
+                          {t("withdraw")}
                         </Button>
                       )}
                       {c.status === "active" && canManage && (
                         <Button variant="outline" size="sm" onClick={() => setManaging(c)}>
-                          Manage
+                          {t("manage")}
                         </Button>
                       )}
                     </div>
@@ -254,6 +258,9 @@ function InitiateOffboardingDialog({
   assignableEmployees: AssignableEmployee[];
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.offboarding");
+  const tc = useTranslations("common");
+  const tExit = useTranslations("statusLabels.exitType");
 
   const employeeItems = Object.fromEntries(
     assignableEmployees.map((e) => [e.id, e.full_name ?? e.email]),
@@ -277,7 +284,7 @@ function InitiateOffboardingDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Offboarding case created");
+      toast.success(t("offboardingCaseCreated"));
       onOpenChange(false);
     });
   }
@@ -286,7 +293,7 @@ function InitiateOffboardingDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>New offboarding case</DialogTitle>
+          <DialogTitle>{t("newOffboardingCase")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -295,7 +302,7 @@ function InitiateOffboardingDialog({
               name="employee_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Employee</FormLabel>
+                  <FormLabel>{tc("employee")}</FormLabel>
                   <Select
                     items={employeeItems}
                     value={field.value}
@@ -303,7 +310,7 @@ function InitiateOffboardingDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose an employee" />
+                        <SelectValue placeholder={t("chooseEmployee")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -323,7 +330,7 @@ function InitiateOffboardingDialog({
               name="exit_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Exit type</FormLabel>
+                  <FormLabel>{t("exitType")}</FormLabel>
                   <Select
                     items={EXIT_TYPE_LABELS}
                     value={field.value}
@@ -335,9 +342,9 @@ function InitiateOffboardingDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="resignation">Resignation</SelectItem>
-                      <SelectItem value="termination">Termination</SelectItem>
-                      <SelectItem value="retirement">Retirement</SelectItem>
+                      <SelectItem value="resignation">{tExit("resignation")}</SelectItem>
+                      <SelectItem value="termination">{tExit("termination")}</SelectItem>
+                      <SelectItem value="retirement">{tExit("retirement")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -350,7 +357,7 @@ function InitiateOffboardingDialog({
                 name="notice_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Notice date (optional)</FormLabel>
+                    <FormLabel>{t("noticeDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -363,7 +370,7 @@ function InitiateOffboardingDialog({
                 name="last_working_day"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Last working day</FormLabel>
+                    <FormLabel>{t("lastWorkingDay")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -377,7 +384,7 @@ function InitiateOffboardingDialog({
               name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reason (optional)</FormLabel>
+                  <FormLabel>{t("reasonOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -387,7 +394,7 @@ function InitiateOffboardingDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Creating..." : "Create case"}
+                {isPending ? t("creating") : t("createCase")}
               </Button>
             </DialogFooter>
           </form>
@@ -407,6 +414,14 @@ function ManageCaseDialog({
   const [isPending, startTransition] = useTransition();
   const [checklist, setChecklist] = useState<OffboardingChecklist>(offboardingCase.checklist);
   const allChecked = Object.values(checklist).every(Boolean);
+  const t = useTranslations("modules.offboarding");
+  const tExit = useTranslations("statusLabels.exitType");
+  const checklistLabel: Record<string, string> = {
+    assets_returned: t("checklistAssetsReturned"),
+    access_revoked: t("checklistAccessRevoked"),
+    final_settlement_processed: t("checklistFinalSettlementProcessed"),
+    exit_interview_completed: t("checklistExitInterviewCompleted"),
+  };
 
   const form = useForm({
     resolver: zodResolver(offboardingDetailsSchema),
@@ -425,7 +440,7 @@ function ManageCaseDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Details updated");
+      toast.success(t("detailsUpdated"));
     });
   }
 
@@ -448,7 +463,7 @@ function ManageCaseDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Offboarding completed");
+      toast.success(t("offboardingCompleted"));
       onOpenChange(false);
     });
   }
@@ -459,7 +474,7 @@ function ManageCaseDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Manage offboarding · {employeeName}</DialogTitle>
+          <DialogTitle>{t("manageOffboarding", { name: employeeName ?? "" })}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -468,7 +483,7 @@ function ManageCaseDialog({
               name="exit_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Exit type</FormLabel>
+                  <FormLabel>{t("exitType")}</FormLabel>
                   <Select
                     items={EXIT_TYPE_LABELS}
                     value={field.value}
@@ -480,9 +495,9 @@ function ManageCaseDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="resignation">Resignation</SelectItem>
-                      <SelectItem value="termination">Termination</SelectItem>
-                      <SelectItem value="retirement">Retirement</SelectItem>
+                      <SelectItem value="resignation">{tExit("resignation")}</SelectItem>
+                      <SelectItem value="termination">{tExit("termination")}</SelectItem>
+                      <SelectItem value="retirement">{tExit("retirement")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -495,7 +510,7 @@ function ManageCaseDialog({
                 name="notice_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Notice date (optional)</FormLabel>
+                    <FormLabel>{t("noticeDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -508,7 +523,7 @@ function ManageCaseDialog({
                 name="last_working_day"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Last working day</FormLabel>
+                    <FormLabel>{t("lastWorkingDay")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -522,7 +537,7 @@ function ManageCaseDialog({
               name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reason (optional)</FormLabel>
+                  <FormLabel>{t("reasonOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -531,13 +546,13 @@ function ManageCaseDialog({
               )}
             />
             <Button type="submit" variant="outline" size="sm" disabled={isPending}>
-              Save details
+              {t("saveDetails")}
             </Button>
           </form>
         </Form>
 
         <div className="space-y-1.5 border-t pt-4">
-          <p className="text-xs font-medium text-muted-foreground">Exit checklist</p>
+          <p className="text-xs font-medium text-muted-foreground">{t("exitChecklist")}</p>
           {CHECKLIST_ITEMS.map((item) => (
             <label key={item.key} className="flex items-center gap-2 text-sm">
               <Checkbox
@@ -545,14 +560,14 @@ function ManageCaseDialog({
                 onCheckedChange={() => toggleChecklistItem(item.key)}
                 disabled={isPending}
               />
-              {item.label}
+              {checklistLabel[item.key]}
             </label>
           ))}
         </div>
 
         <DialogFooter>
           <Button disabled={isPending || !allChecked} onClick={handleComplete}>
-            Mark complete
+            {t("markComplete")}
           </Button>
         </DialogFooter>
       </DialogContent>

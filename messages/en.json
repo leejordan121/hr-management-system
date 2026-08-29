@@ -365,6 +365,18 @@
       "company": "Company holiday",
       "custom": "Custom"
     },
+    "exitType": {
+      "resignation": "Resignation",
+      "termination": "Termination",
+      "retirement": "Retirement"
+    },
+    "offboardingStatus": {
+      "requested": "Requested",
+      "active": "In progress",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "HR",
@@ -711,6 +723,44 @@
       "createHoliday": "Create holiday",
       "holidayUpdated": "Holiday updated",
       "holidayCreated": "Holiday created"
+    },
+    "offboarding": {
+      "lastWorkingDayColon": "Last working day: {date}",
+      "noticeGivenColon": "Notice given: {date}",
+      "withdraw": "Withdraw",
+      "submittedByManager": "Submitted on your behalf by your manager, awaiting HR review.",
+      "exitChecklist": "Exit checklist",
+      "noOpenCase": "No open offboarding case",
+      "noOpenCaseDescription": "If you're planning to resign, you can submit your notice here.",
+      "submitResignation": "Submit resignation",
+      "history": "History",
+      "requestWithdrawn": "Request withdrawn",
+      "resignationSubmitted": "Resignation submitted",
+      "noticeDateOptional": "Notice date (optional)",
+      "lastWorkingDay": "Last working day",
+      "reasonOptional": "Reason (optional)",
+      "newOffboarding": "New offboarding",
+      "exitType": "Exit type",
+      "noCases": "No offboarding cases",
+      "noCasesDescription": "Resignations and exits you initiate or your reports submit will show up here.",
+      "manage": "Manage",
+      "caseApproved": "Case approved",
+      "caseRejected": "Case rejected",
+      "caseWithdrawn": "Case withdrawn",
+      "newOffboardingCase": "New offboarding case",
+      "chooseEmployee": "Choose an employee",
+      "creating": "Creating...",
+      "createCase": "Create case",
+      "offboardingCaseCreated": "Offboarding case created",
+      "manageOffboarding": "Manage offboarding · {name}",
+      "detailsUpdated": "Details updated",
+      "saveDetails": "Save details",
+      "offboardingCompleted": "Offboarding completed",
+      "markComplete": "Mark complete",
+      "checklistAssetsReturned": "Company assets returned",
+      "checklistAccessRevoked": "System access revoked",
+      "checklistFinalSettlementProcessed": "Final settlement processed",
+      "checklistExitInterviewCompleted": "Exit interview completed"
     }
   }
 }
