@@ -34,6 +34,7 @@ import {
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { DashboardGreeting } from "@/components/dashboard/dashboard-greeting";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SiteHeader } from "@/components/site-header";
 import { appliesToEmployee } from "@/lib/holidays/resolve-holidays";
@@ -63,32 +64,6 @@ import {
   formatMinutes,
   type AttendanceRecord,
 } from "@/lib/types/attendance";
-
-async function greeting() {
-  const t = await getTranslations("dashboard");
-  const hour = new Date().getHours();
-  if (hour < 12) return t("goodMorning");
-  if (hour < 18) return t("goodAfternoon");
-  return t("goodEvening");
-}
-
-async function DashboardGreeting({
-  name,
-  subtitle,
-}: {
-  name: string;
-  subtitle: string;
-}) {
-  const greetingText = await greeting();
-  return (
-    <div>
-      <h1 className="text-2xl font-semibold">
-        {greetingText}, {name.split(" ")[0]}
-      </h1>
-      <p className="text-sm text-muted-foreground">{subtitle}</p>
-    </div>
-  );
-}
 
 function DashboardSection({
   title,
