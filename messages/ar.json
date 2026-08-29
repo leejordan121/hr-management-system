@@ -1443,6 +1443,34 @@
         "paidLeave": "إجازة مدفوعة",
         "requiresAttachmentHint": "يتطلب مرفقًا (مثل شهادة طبية)",
         "createLeaveType": "إنشاء نوع الإجازة"
+      },
+      "expenseCategories": {
+        "newCategory": "فئة جديدة",
+        "noCategoriesTitle": "لا توجد فئات مصروفات بعد",
+        "noCategoriesDescriptionManage": "أنشئ فئات مثل السفر أو الوجبات ليتمكن الموظفون من تصنيف مصروفاتهم.",
+        "noCategoriesDescriptionView": "لم تقم شركتك بإعداد أي فئات مصروفات بعد.",
+        "deleteCategory": "حذف الفئة",
+        "deleteConfirm": "هل تريد حذف {name}؟ إذا كان لديها مصروفات مسجّلة، سيفشل الحذف — قم بإلغاء تفعيلها بدلاً من ذلك.",
+        "categoryDeleted": "تم حذف الفئة",
+        "editCategory": "تعديل الفئة",
+        "namePlaceholder": "السفر",
+        "categoryUpdated": "تم تحديث الفئة",
+        "categoryCreated": "تم إنشاء الفئة",
+        "createCategory": "إنشاء الفئة"
+      },
+      "salaryComponents": {
+        "newComponent": "بند جديد",
+        "calculation": "طريقة الحساب",
+        "noComponentsTitle": "لا توجد بنود راتب بعد",
+        "noComponentsDescription": "أنشئ إيرادات مثل بدل السكن أو بدل النقل، وخصومات مثل الضرائب أو التأمين، لبناء هياكل الرواتب.",
+        "deleteComponent": "حذف البند",
+        "deleteConfirm": "هل تريد حذف {name}؟ إذا كان مستخدمًا في هيكل راتب، سيفشل الحذف — قم بإلغاء تفعيله بدلاً من ذلك.",
+        "componentDeleted": "تم حذف البند",
+        "editComponent": "تعديل البند",
+        "namePlaceholder": "بدل السكن",
+        "componentUpdated": "تم تحديث البند",
+        "componentCreated": "تم إنشاء البند",
+        "createComponent": "إنشاء البند"
       }
     }
   }

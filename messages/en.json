@@ -1443,6 +1443,34 @@
         "paidLeave": "Paid leave",
         "requiresAttachmentHint": "Requires an attachment (e.g. medical certificate)",
         "createLeaveType": "Create leave type"
+      },
+      "expenseCategories": {
+        "newCategory": "New category",
+        "noCategoriesTitle": "No expense categories yet",
+        "noCategoriesDescriptionManage": "Create categories like Travel or Meals so employees can classify expenses.",
+        "noCategoriesDescriptionView": "Your company hasn't set up any expense categories yet.",
+        "deleteCategory": "Delete category",
+        "deleteConfirm": "Delete {name}? If it has expenses on record, deleting will fail — deactivate it instead.",
+        "categoryDeleted": "Category deleted",
+        "editCategory": "Edit category",
+        "namePlaceholder": "Travel",
+        "categoryUpdated": "Category updated",
+        "categoryCreated": "Category created",
+        "createCategory": "Create category"
+      },
+      "salaryComponents": {
+        "newComponent": "New component",
+        "calculation": "Calculation",
+        "noComponentsTitle": "No salary components yet",
+        "noComponentsDescription": "Create earnings like HRA or Transport Allowance, and deductions like Tax or Insurance, to build salary structures from.",
+        "deleteComponent": "Delete component",
+        "deleteConfirm": "Delete {name}? If it's used in a salary structure, deleting will fail — deactivate it instead.",
+        "componentDeleted": "Component deleted",
+        "editComponent": "Edit component",
+        "namePlaceholder": "House Rent Allowance",
+        "componentUpdated": "Component updated",
+        "componentCreated": "Component created",
+        "createComponent": "Create component"
       }
     }
   }

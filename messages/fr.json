@@ -1443,6 +1443,34 @@
         "paidLeave": "Congé payé",
         "requiresAttachmentHint": "Nécessite une pièce jointe (ex. certificat médical)",
         "createLeaveType": "Créer le type de congé"
+      },
+      "expenseCategories": {
+        "newCategory": "Nouvelle catégorie",
+        "noCategoriesTitle": "Aucune catégorie de dépenses pour le moment",
+        "noCategoriesDescriptionManage": "Créez des catégories comme Voyage ou Repas pour que les employés puissent classer leurs dépenses.",
+        "noCategoriesDescriptionView": "Votre entreprise n'a pas encore configuré de catégorie de dépenses.",
+        "deleteCategory": "Supprimer la catégorie",
+        "deleteConfirm": "Supprimer {name} ? Si elle a des dépenses enregistrées, la suppression échouera — désactivez-la à la place.",
+        "categoryDeleted": "Catégorie supprimée",
+        "editCategory": "Modifier la catégorie",
+        "namePlaceholder": "Voyage",
+        "categoryUpdated": "Catégorie mise à jour",
+        "categoryCreated": "Catégorie créée",
+        "createCategory": "Créer la catégorie"
+      },
+      "salaryComponents": {
+        "newComponent": "Nouvel élément",
+        "calculation": "Calcul",
+        "noComponentsTitle": "Aucun élément de salaire pour le moment",
+        "noComponentsDescription": "Créez des gains comme l'indemnité de logement ou de transport, et des déductions comme les impôts ou l'assurance, pour construire des structures salariales.",
+        "deleteComponent": "Supprimer l'élément",
+        "deleteConfirm": "Supprimer {name} ? S'il est utilisé dans une structure salariale, la suppression échouera — désactivez-le à la place.",
+        "componentDeleted": "Élément supprimé",
+        "editComponent": "Modifier l'élément",
+        "namePlaceholder": "Indemnité de logement",
+        "componentUpdated": "Élément mis à jour",
+        "componentCreated": "Élément créé",
+        "createComponent": "Créer l'élément"
       }
     }
   }

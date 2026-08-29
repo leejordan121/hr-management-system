@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Coins, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -47,11 +48,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  SALARY_CALCULATION_TYPE_LABELS,
-  SALARY_COMPONENT_TYPE_LABELS,
-  type SalaryComponent,
-} from "@/lib/types/payroll";
+import type { SalaryComponent } from "@/lib/types/payroll";
 import {
   salaryComponentSchema,
   type SalaryComponentInput,
@@ -68,6 +65,9 @@ export function SalaryComponentsManager({
 }: {
   components: SalaryComponent[];
 }) {
+  const t = useTranslations("modules.company.salaryComponents");
+  const tc = useTranslations("common");
+  const tType = useTranslations("modules.payroll.salaryStructures");
   const [formOpen, setFormOpen] = useState(false);
   const [editingComponent, setEditingComponent] = useState<SalaryComponent | null>(null);
   const [deletingComponent, setDeletingComponent] = useState<SalaryComponent | null>(null);
@@ -92,7 +92,7 @@ export function SalaryComponentsManager({
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New component
+          {t("newComponent")}
         </Button>
       </div>
 
@@ -100,10 +100,10 @@ export function SalaryComponentsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Calculation</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{tc("type")}</TableHead>
+              <TableHead>{t("calculation")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -113,8 +113,8 @@ export function SalaryComponentsManager({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={Coins}
-                    title="No salary components yet"
-                    description="Create earnings like HRA or Transport Allowance, and deductions like Tax or Insurance, to build salary structures from."
+                    title={t("noComponentsTitle")}
+                    description={t("noComponentsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -124,15 +124,15 @@ export function SalaryComponentsManager({
                   <TableCell className="font-medium">{component.name}</TableCell>
                   <TableCell>
                     <Badge variant={component.component_type === "earning" ? "success" : "outline"}>
-                      {SALARY_COMPONENT_TYPE_LABELS[component.component_type]}
+                      {tType(component.component_type)}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {SALARY_CALCULATION_TYPE_LABELS[component.calculation_type]}
+                    {component.calculation_type === "fixed" ? tType("fixedAmount") : tType("percentOfBasic")}
                   </TableCell>
                   <TableCell>
                     <Badge variant={component.is_active ? "success" : "outline"}>
-                      {component.is_active ? "Active" : "Inactive"}
+                      {component.is_active ? tc("active") : tc("inactive")}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -142,13 +142,13 @@ export function SalaryComponentsManager({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => openEdit(component)}>
-                          Edit
+                          {tc("edit")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => setDeletingComponent(component)}
                         >
-                          Delete
+                          {tc("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -173,11 +173,10 @@ export function SalaryComponentsManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete component</DialogTitle>
+            <DialogTitle>{t("deleteComponent")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingComponent?.name}</strong>? If it&apos;s used
-            in a salary structure, deleting will fail — deactivate it instead.
+            {t("deleteConfirm", { name: deletingComponent?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button
@@ -185,7 +184,7 @@ export function SalaryComponentsManager({
               onClick={() => setDeletingComponent(null)}
               disabled={isPending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -197,13 +196,13 @@ export function SalaryComponentsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Component deleted");
+                    toast.success(t("componentDeleted"));
                     setDeletingComponent(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -221,6 +220,9 @@ function ComponentFormDialog({
   onOpenChange: (open: boolean) => void;
   component: SalaryComponent | null;
 }) {
+  const t = useTranslations("modules.company.salaryComponents");
+  const tc = useTranslations("common");
+  const tType = useTranslations("modules.payroll.salaryStructures");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -243,7 +245,7 @@ function ComponentFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(component ? "Component updated" : "Component created");
+      toast.success(component ? t("componentUpdated") : t("componentCreated"));
       onOpenChange(false);
     });
   }
@@ -252,7 +254,7 @@ function ComponentFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{component ? "Edit component" : "New component"}</DialogTitle>
+          <DialogTitle>{component ? t("editComponent") : t("newComponent")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -261,9 +263,9 @@ function ComponentFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{tc("name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="House Rent Allowance" {...field} />
+                    <Input placeholder={t("namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -274,9 +276,9 @@ function ComponentFormDialog({
               name="component_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Type</FormLabel>
+                  <FormLabel>{tc("type")}</FormLabel>
                   <Select
-                    items={SALARY_COMPONENT_TYPE_LABELS}
+                    items={{ earning: tType("earning"), deduction: tType("deduction") }}
                     value={field.value}
                     onValueChange={field.onChange}
                   >
@@ -286,8 +288,8 @@ function ComponentFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="earning">Earning</SelectItem>
-                      <SelectItem value="deduction">Deduction</SelectItem>
+                      <SelectItem value="earning">{tType("earning")}</SelectItem>
+                      <SelectItem value="deduction">{tType("deduction")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -299,9 +301,9 @@ function ComponentFormDialog({
               name="calculation_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Calculation</FormLabel>
+                  <FormLabel>{t("calculation")}</FormLabel>
                   <Select
-                    items={SALARY_CALCULATION_TYPE_LABELS}
+                    items={{ fixed: tType("fixedAmount"), percent_of_basic: tType("percentOfBasic") }}
                     value={field.value}
                     onValueChange={field.onChange}
                   >
@@ -311,8 +313,8 @@ function ComponentFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="fixed">Fixed amount</SelectItem>
-                      <SelectItem value="percent_of_basic">% of basic</SelectItem>
+                      <SelectItem value="fixed">{tType("fixedAmount")}</SelectItem>
+                      <SelectItem value="percent_of_basic">{tType("percentOfBasic")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -327,13 +329,13 @@ function ComponentFormDialog({
                   <FormControl>
                     <Checkbox checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
-                  <FormLabel className="font-normal">Active</FormLabel>
+                  <FormLabel className="font-normal">{tc("active")}</FormLabel>
                 </FormItem>
               )}
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : component ? "Save changes" : "Create component"}
+                {isPending ? tc("saving") : component ? tc("saveChanges") : t("createComponent")}
               </Button>
             </DialogFooter>
           </form>

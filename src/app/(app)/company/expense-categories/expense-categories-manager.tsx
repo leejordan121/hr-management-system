@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MoreHorizontal, Plus, Receipt } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -59,6 +60,8 @@ export function ExpenseCategoriesManager({
   categories: ExpenseCategory[];
   canManage: boolean;
 }) {
+  const t = useTranslations("modules.company.expenseCategories");
+  const tc = useTranslations("common");
   const [formOpen, setFormOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<ExpenseCategory | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<ExpenseCategory | null>(null);
@@ -84,7 +87,7 @@ export function ExpenseCategoriesManager({
         <div className="flex justify-end">
           <Button onClick={openCreate}>
             <Plus />
-            New category
+            {t("newCategory")}
           </Button>
         </div>
       )}
@@ -93,8 +96,8 @@ export function ExpenseCategoriesManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               {canManage && <TableHead className="w-10" />}
             </TableRow>
           </TableHeader>
@@ -104,11 +107,11 @@ export function ExpenseCategoriesManager({
                 <TableCell colSpan={canManage ? 3 : 2}>
                   <EmptyState
                     icon={Receipt}
-                    title="No expense categories yet"
+                    title={t("noCategoriesTitle")}
                     description={
                       canManage
-                        ? "Create categories like Travel or Meals so employees can classify expenses."
-                        : "Your company hasn't set up any expense categories yet."
+                        ? t("noCategoriesDescriptionManage")
+                        : t("noCategoriesDescriptionView")
                     }
                   />
                 </TableCell>
@@ -119,7 +122,7 @@ export function ExpenseCategoriesManager({
                   <TableCell className="font-medium">{category.name}</TableCell>
                   <TableCell>
                     <Badge variant={category.is_active ? "success" : "outline"}>
-                      {category.is_active ? "Active" : "Inactive"}
+                      {category.is_active ? tc("active") : tc("inactive")}
                     </Badge>
                   </TableCell>
                   {canManage && (
@@ -132,13 +135,13 @@ export function ExpenseCategoriesManager({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openEdit(category)}>
-                            Edit
+                            {tc("edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             variant="destructive"
                             onClick={() => setDeletingCategory(category)}
                           >
-                            Delete
+                            {tc("delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -164,11 +167,10 @@ export function ExpenseCategoriesManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete category</DialogTitle>
+            <DialogTitle>{t("deleteCategory")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingCategory?.name}</strong>? If it has
-            expenses on record, deleting will fail — deactivate it instead.
+            {t("deleteConfirm", { name: deletingCategory?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button
@@ -176,7 +178,7 @@ export function ExpenseCategoriesManager({
               onClick={() => setDeletingCategory(null)}
               disabled={isPending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -188,13 +190,13 @@ export function ExpenseCategoriesManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Category deleted");
+                    toast.success(t("categoryDeleted"));
                     setDeletingCategory(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -212,6 +214,8 @@ function CategoryFormDialog({
   onOpenChange: (open: boolean) => void;
   category: ExpenseCategory | null;
 }) {
+  const t = useTranslations("modules.company.expenseCategories");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -232,7 +236,7 @@ function CategoryFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(category ? "Category updated" : "Category created");
+      toast.success(category ? t("categoryUpdated") : t("categoryCreated"));
       onOpenChange(false);
     });
   }
@@ -241,7 +245,7 @@ function CategoryFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{category ? "Edit category" : "New category"}</DialogTitle>
+          <DialogTitle>{category ? t("editCategory") : t("newCategory")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -250,9 +254,9 @@ function CategoryFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{tc("name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Travel" {...field} />
+                    <Input placeholder={t("namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -269,17 +273,17 @@ function CategoryFormDialog({
                       onCheckedChange={field.onChange}
                     />
                   </FormControl>
-                  <FormLabel className="font-normal">Active</FormLabel>
+                  <FormLabel className="font-normal">{tc("active")}</FormLabel>
                 </FormItem>
               )}
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending
-                  ? "Saving..."
+                  ? tc("saving")
                   : category
-                    ? "Save changes"
-                    : "Create category"}
+                    ? tc("saveChanges")
+                    : t("createCategory")}
               </Button>
             </DialogFooter>
           </form>

@@ -1443,6 +1443,34 @@
         "paidLeave": "Ausencia remunerada",
         "requiresAttachmentHint": "Requiere un adjunto (p. ej. certificado médico)",
         "createLeaveType": "Crear tipo de ausencia"
+      },
+      "expenseCategories": {
+        "newCategory": "Nueva categoría",
+        "noCategoriesTitle": "Aún no hay categorías de gastos",
+        "noCategoriesDescriptionManage": "Crea categorías como Viajes o Comidas para que los empleados clasifiquen sus gastos.",
+        "noCategoriesDescriptionView": "Tu empresa aún no ha configurado ninguna categoría de gastos.",
+        "deleteCategory": "Eliminar categoría",
+        "deleteConfirm": "¿Eliminar {name}? Si tiene gastos registrados, la eliminación fallará; desactívala en su lugar.",
+        "categoryDeleted": "Categoría eliminada",
+        "editCategory": "Editar categoría",
+        "namePlaceholder": "Viajes",
+        "categoryUpdated": "Categoría actualizada",
+        "categoryCreated": "Categoría creada",
+        "createCategory": "Crear categoría"
+      },
+      "salaryComponents": {
+        "newComponent": "Nuevo componente",
+        "calculation": "Cálculo",
+        "noComponentsTitle": "Aún no hay componentes salariales",
+        "noComponentsDescription": "Crea ingresos como HRA o Asignación de Transporte, y deducciones como Impuestos o Seguro, para construir estructuras salariales.",
+        "deleteComponent": "Eliminar componente",
+        "deleteConfirm": "¿Eliminar {name}? Si se usa en una estructura salarial, la eliminación fallará; desactívalo en su lugar.",
+        "componentDeleted": "Componente eliminado",
+        "editComponent": "Editar componente",
+        "namePlaceholder": "Asignación de Vivienda",
+        "componentUpdated": "Componente actualizado",
+        "componentCreated": "Componente creado",
+        "createComponent": "Crear componente"
       }
     }
   }
