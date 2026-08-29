@@ -377,6 +377,15 @@
       "rejected": "Rejected",
       "withdrawn": "Withdrawn"
     },
+    "approvalSubjectType": {
+      "leave_request": "Leave",
+      "expense": "Expenses",
+      "offboarding": "Offboarding",
+      "time_entry": "Time Entries",
+      "profile_change": "Profile Changes",
+      "employee_request": "Employee Requests",
+      "benefit_claim": "Benefit Claims"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "HR",
@@ -761,6 +770,20 @@
       "checklistAccessRevoked": "System access revoked",
       "checklistFinalSettlementProcessed": "Final settlement processed",
       "checklistExitInterviewCompleted": "Exit interview completed"
+    },
+    "onboarding": {
+      "joiningDate": "Joining date",
+      "progress": "Progress",
+      "noOnboarding": "No onboarding in progress",
+      "noOnboardingDescription": "Newly hired employees show up here automatically until their checklist is complete.",
+      "completeOf": "{done} of {total} complete"
+    },
+    "approvals": {
+      "details": "Details",
+      "nothingAwaiting": "Nothing awaiting your approval",
+      "nothingAwaitingDescription": "Requests that need your sign-off across Leave, Expenses, Offboarding, and Time Entries show up here.",
+      "decisionApproved": "Approved",
+      "decisionRejected": "Rejected"
     }
   }
 }

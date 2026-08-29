@@ -377,6 +377,15 @@
       "rejected": "Rechazado",
       "withdrawn": "Retirado"
     },
+    "approvalSubjectType": {
+      "leave_request": "Permisos",
+      "expense": "Gastos",
+      "offboarding": "Bajas",
+      "time_entry": "Registros de horas",
+      "profile_change": "Cambios de perfil",
+      "employee_request": "Solicitudes de empleados",
+      "benefit_claim": "Reclamaciones de beneficios"
+    },
     "companyDocumentCategory": {
       "legal": "Legal",
       "hr": "RR. HH.",
@@ -761,6 +770,20 @@
       "checklistAccessRevoked": "Acceso al sistema revocado",
       "checklistFinalSettlementProcessed": "Liquidación final procesada",
       "checklistExitInterviewCompleted": "Entrevista de salida completada"
+    },
+    "onboarding": {
+      "joiningDate": "Fecha de incorporación",
+      "progress": "Progreso",
+      "noOnboarding": "No hay incorporaciones en curso",
+      "noOnboardingDescription": "Los empleados recién contratados aparecerán aquí automáticamente hasta que completen su lista de verificación.",
+      "completeOf": "{done} de {total} completados"
+    },
+    "approvals": {
+      "details": "Detalles",
+      "nothingAwaiting": "Nada pendiente de tu aprobación",
+      "nothingAwaitingDescription": "Las solicitudes que requieren tu aprobación en Permisos, Gastos, Bajas y Registros de horas aparecerán aquí.",
+      "decisionApproved": "Aprobado",
+      "decisionRejected": "Rechazado"
     }
   }
 }

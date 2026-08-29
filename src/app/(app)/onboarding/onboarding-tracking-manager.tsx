@@ -1,6 +1,7 @@
 "use client";
 
 import { UserPlus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/empty-state";
@@ -26,14 +27,17 @@ function formatDate(d: string | null): string {
 }
 
 export function OnboardingTrackingManager({ rows }: { rows: OnboardingListRow[] }) {
+  const t = useTranslations("modules.onboarding");
+  const tc = useTranslations("common");
+
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Employee</TableHead>
-            <TableHead>Joining date</TableHead>
-            <TableHead>Progress</TableHead>
+            <TableHead>{tc("employee")}</TableHead>
+            <TableHead>{t("joiningDate")}</TableHead>
+            <TableHead>{t("progress")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -42,8 +46,8 @@ export function OnboardingTrackingManager({ rows }: { rows: OnboardingListRow[] 
               <TableCell colSpan={3}>
                 <EmptyState
                   icon={UserPlus}
-                  title="No onboarding in progress"
-                  description="Newly hired employees show up here automatically until their checklist is complete."
+                  title={t("noOnboarding")}
+                  description={t("noOnboardingDescription")}
                 />
               </TableCell>
             </TableRow>
@@ -65,7 +69,7 @@ export function OnboardingTrackingManager({ rows }: { rows: OnboardingListRow[] 
                     {formatDate(row.employee?.joining_date ?? null)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {done} of {total} complete
+                    {t("completeOf", { done, total })}
                   </TableCell>
                 </TableRow>
               );

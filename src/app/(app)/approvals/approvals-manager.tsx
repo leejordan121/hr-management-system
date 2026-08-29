@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ClipboardCheck, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -33,7 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { APPROVAL_SUBJECT_TYPE_LABELS, type ApprovalSubjectType } from "@/lib/types/approval";
+import type { ApprovalSubjectType } from "@/lib/types/approval";
 import { approvalDecisionSchema, type ApprovalDecisionInput } from "@/lib/validations/approval";
 
 import { decideFromInbox } from "./actions";
@@ -50,6 +51,9 @@ export function ApprovalsManager({ rows }: { rows: PendingApprovalRow[] }) {
     row: PendingApprovalRow;
     action: "approved" | "rejected";
   } | null>(null);
+  const t = useTranslations("modules.approvals");
+  const tc = useTranslations("common");
+  const tsType = useTranslations("statusLabels.approvalSubjectType");
 
   return (
     <div className="space-y-4">
@@ -57,9 +61,9 @@ export function ApprovalsManager({ rows }: { rows: PendingApprovalRow[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Type</TableHead>
-              <TableHead>Employee</TableHead>
-              <TableHead>Details</TableHead>
+              <TableHead>{tc("type")}</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("details")}</TableHead>
               <TableHead className="w-24" />
             </TableRow>
           </TableHeader>
@@ -69,8 +73,8 @@ export function ApprovalsManager({ rows }: { rows: PendingApprovalRow[] }) {
                 <TableCell colSpan={4}>
                   <EmptyState
                     icon={ClipboardCheck}
-                    title="Nothing awaiting your approval"
-                    description="Requests that need your sign-off across Leave, Expenses, Offboarding, and Time Entries show up here."
+                    title={t("nothingAwaiting")}
+                    description={t("nothingAwaitingDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -78,7 +82,7 @@ export function ApprovalsManager({ rows }: { rows: PendingApprovalRow[] }) {
               rows.map((row) => (
                 <TableRow key={`${row.subjectType}-${row.subjectId}`}>
                   <TableCell>
-                    <Badge variant="secondary">{APPROVAL_SUBJECT_TYPE_LABELS[row.subjectType]}</Badge>
+                    <Badge variant="secondary">{tsType(row.subjectType)}</Badge>
                   </TableCell>
                   <TableCell className="font-medium">{row.employeeName}</TableCell>
                   <TableCell className="text-muted-foreground">{row.summary}</TableCell>
@@ -129,6 +133,9 @@ function ReviewDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.approvals");
+  const tc = useTranslations("common");
+  const tsType = useTranslations("statusLabels.approvalSubjectType");
 
   const form = useForm({
     resolver: zodResolver(approvalDecisionSchema),
@@ -147,7 +154,7 @@ function ReviewDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(action === "approved" ? "Approved" : "Rejected");
+      toast.success(action === "approved" ? t("decisionApproved") : t("decisionRejected"));
       onOpenChange(false);
     });
   }
@@ -157,7 +164,7 @@ function ReviewDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {action === "approved" ? "Approve" : "Reject"} {APPROVAL_SUBJECT_TYPE_LABELS[row.subjectType].toLowerCase()}
+            {action === "approved" ? tc("approve") : tc("reject")} {tsType(row.subjectType).toLowerCase()}
           </DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
@@ -170,7 +177,7 @@ function ReviewDialog({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{tc("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -184,7 +191,7 @@ function ReviewDialog({
                 variant={action === "rejected" ? "destructive" : "default"}
                 disabled={isPending}
               >
-                {isPending ? "Saving..." : action === "approved" ? "Approve" : "Reject"}
+                {isPending ? tc("saving") : action === "approved" ? tc("approve") : tc("reject")}
               </Button>
             </DialogFooter>
           </form>

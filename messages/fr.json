@@ -377,6 +377,15 @@
       "rejected": "Rejeté",
       "withdrawn": "Retiré"
     },
+    "approvalSubjectType": {
+      "leave_request": "Congés",
+      "expense": "Dépenses",
+      "offboarding": "Départs",
+      "time_entry": "Relevés de temps",
+      "profile_change": "Modifications de profil",
+      "employee_request": "Demandes des employés",
+      "benefit_claim": "Demandes d'avantages"
+    },
     "companyDocumentCategory": {
       "legal": "Juridique",
       "hr": "RH",
@@ -761,6 +770,20 @@
       "checklistAccessRevoked": "Accès système révoqué",
       "checklistFinalSettlementProcessed": "Solde de tout compte traité",
       "checklistExitInterviewCompleted": "Entretien de départ effectué"
+    },
+    "onboarding": {
+      "joiningDate": "Date d'entrée",
+      "progress": "Progression",
+      "noOnboarding": "Aucune intégration en cours",
+      "noOnboardingDescription": "Les employés nouvellement embauchés apparaissent ici automatiquement jusqu'à ce que leur liste de contrôle soit terminée.",
+      "completeOf": "{done} sur {total} terminés"
+    },
+    "approvals": {
+      "details": "Détails",
+      "nothingAwaiting": "Rien n'attend votre approbation",
+      "nothingAwaitingDescription": "Les demandes nécessitant votre validation pour les congés, dépenses, départs et relevés de temps apparaîtront ici.",
+      "decisionApproved": "Approuvé",
+      "decisionRejected": "Rejeté"
     }
   }
 }
