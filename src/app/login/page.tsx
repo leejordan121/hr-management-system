@@ -19,14 +19,15 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { createClient } from "@/lib/supabase/client";
-import { loginSchema, type LoginInput } from "@/lib/validations/auth";
+import { loginSchema, mfaCodeSchema, type LoginInput, type MfaCodeInput } from "@/lib/validations/auth";
+
+import { signIn, verifyLoginMfa } from "./actions";
 
 export default function LoginPage() {
   const router = useRouter();
-  const supabase = createClient();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [mfaRequired, setMfaRequired] = useState(false);
   const t = useTranslations("auth.login");
 
   const form = useForm({
@@ -34,14 +35,44 @@ export default function LoginPage() {
     defaultValues: { email: "", password: "" },
   });
 
+  const mfaForm = useForm({
+    resolver: zodResolver(mfaCodeSchema),
+    defaultValues: { code: "" },
+  });
+
   async function onSubmit(values: LoginInput) {
     setLoading(true);
     setError(null);
 
-    const { error } = await supabase.auth.signInWithPassword(values);
+    const result = await signIn(values);
+    handleResult(result);
+  }
 
-    if (error) {
-      setError(error.message);
+  async function onSubmitMfa(values: MfaCodeInput) {
+    setLoading(true);
+    setError(null);
+
+    const result = await verifyLoginMfa(values);
+    handleResult(result);
+  }
+
+  function handleResult(result: Awaited<ReturnType<typeof signIn>>) {
+    if (result.status === "error") {
+      setError(result.message);
+      setLoading(false);
+      return;
+    }
+    if (result.status === "locked_out") {
+      const retryAt = new Date(result.lockedUntil).toLocaleTimeString(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      setError(t("lockedOut", { time: retryAt }));
+      setLoading(false);
+      return;
+    }
+    if (result.status === "mfa_required") {
+      setMfaRequired(true);
       setLoading(false);
       return;
     }
@@ -94,60 +125,110 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("email")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        autoComplete="email"
-                        placeholder="you@company.com"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("password")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        autoComplete="current-password"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+          {mfaRequired ? (
+            <Form {...mfaForm}>
+              <form onSubmit={mfaForm.handleSubmit(onSubmitMfa)} className="space-y-4">
+                <p className="text-sm text-muted-foreground">{t("mfaPrompt")}</p>
+                <FormField
+                  control={mfaForm.control}
+                  name="code"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("mfaCode")}</FormLabel>
+                      <FormControl>
+                        <Input
+                          inputMode="numeric"
+                          maxLength={6}
+                          autoComplete="one-time-code"
+                          autoFocus
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              {error && (
-                <Alert variant="destructive">
-                  <OctagonAlert />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
+                {error && (
+                  <Alert variant="destructive">
+                    <OctagonAlert />
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                )}
 
-              <Button
-                type="submit"
-                className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/25 hover:from-indigo-500 hover:to-violet-500"
-                disabled={loading}
-              >
-                {loading ? t("submitting") : t("submit")}
-              </Button>
-            </form>
-          </Form>
+                <Button
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/25 hover:from-indigo-500 hover:to-violet-500"
+                  disabled={loading}
+                >
+                  {loading ? t("submitting") : t("mfaVerify")}
+                </Button>
+              </form>
+            </Form>
+          ) : (
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("email")}</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="email"
+                          autoComplete="email"
+                          placeholder="you@company.com"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="flex items-center justify-between">
+                        <FormLabel>{t("password")}</FormLabel>
+                        <Link
+                          href="/forgot-password"
+                          className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                        >
+                          {t("forgotPassword")}
+                        </Link>
+                      </div>
+                      <FormControl>
+                        <Input
+                          type="password"
+                          autoComplete="current-password"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {error && (
+                  <Alert variant="destructive">
+                    <OctagonAlert />
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                )}
+
+                <Button
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-violet-500/25 hover:from-indigo-500 hover:to-violet-500"
+                  disabled={loading}
+                >
+                  {loading ? t("submitting") : t("submit")}
+                </Button>
+              </form>
+            </Form>
+          )}
         </div>
       </div>
     </main>

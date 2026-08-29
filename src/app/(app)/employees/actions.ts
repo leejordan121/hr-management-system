@@ -111,9 +111,11 @@ export async function inviteEmployee(input: unknown): Promise<ActionResult> {
   }
   const data = parsed.data;
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const { data: invited, error: inviteError } =
     await adminClient.auth.admin.inviteUserByEmail(data.email, {
       data: { full_name: data.full_name },
+      redirectTo: `${siteUrl}/auth/confirm?next=/accept-invite`,
     });
 
   if (inviteError) {

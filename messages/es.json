@@ -151,7 +151,12 @@
       "email": "Correo electrónico",
       "password": "Contraseña",
       "submit": "Iniciar sesión",
-      "submitting": "Iniciando sesión..."
+      "submitting": "Iniciando sesión...",
+      "lockedOut": "Demasiados intentos. Vuelve a intentarlo después de las {time}.",
+      "mfaPrompt": "Introduce el código de 6 dígitos de tu aplicación de autenticación.",
+      "mfaCode": "Código de verificación",
+      "mfaVerify": "Verificar",
+      "forgotPassword": "¿Olvidaste tu contraseña?"
     },
     "signup": {
       "heroTitle": "Configura el espacio de trabajo de tu empresa en menos de un minuto.",
@@ -165,6 +170,43 @@
       "password": "Contraseña",
       "submit": "Crear espacio de trabajo",
       "submitting": "Creando tu espacio de trabajo..."
+    },
+    "authCodeError": {
+      "heading": "Enlace caducado o no válido",
+      "description": "Este enlace puede haber caducado o ya haber sido utilizado. Inténtalo de nuevo.",
+      "backToLogin": "Volver a iniciar sesión"
+    },
+    "checkEmail": {
+      "heading": "Revisa tu correo",
+      "description": "Te hemos enviado un enlace de confirmación. Revisa tu bandeja de entrada para activar tu cuenta.",
+      "descriptionWithEmail": "Hemos enviado un enlace de confirmación a {email}. Revisa tu bandeja de entrada para activar tu cuenta.",
+      "resend": "Reenviar correo",
+      "resending": "Enviando...",
+      "resendSuccess": "Correo de confirmación enviado.",
+      "backToLogin": "Volver a iniciar sesión"
+    },
+    "forgotPassword": {
+      "heading": "¿Olvidaste tu contraseña?",
+      "subheading": "Introduce tu correo y te enviaremos un enlace para restablecerla.",
+      "email": "Correo electrónico",
+      "submit": "Enviar enlace de restablecimiento",
+      "submitting": "Enviando...",
+      "sentMessage": "Si ese correo está registrado, te hemos enviado un enlace para restablecer la contraseña. Revisa tu bandeja de entrada.",
+      "backToLogin": "Volver a iniciar sesión"
+    },
+    "resetPassword": {
+      "heading": "Establece una nueva contraseña",
+      "subheading": "Elige una nueva contraseña para tu cuenta.",
+      "newPassword": "Nueva contraseña",
+      "submit": "Actualizar contraseña",
+      "submitting": "Actualizando..."
+    },
+    "acceptInvite": {
+      "heading": "Te damos la bienvenida",
+      "subheading": "Establece una contraseña para terminar de crear tu cuenta.",
+      "password": "Contraseña",
+      "submit": "Establecer contraseña y continuar",
+      "submitting": "Estableciendo contraseña..."
     }
   },
   "dashboard": {
@@ -327,7 +369,8 @@
     "/tasks/team": "Tareas del equipo",
     "/time-entries": "Registros de horas",
     "/time-entries/review": "Revisión de registros de horas",
-    "/training": "Mi capacitación"
+    "/training": "Mi capacitación",
+    "/profile/security": "Seguridad"
   },
   "statusLabels": {
     "attendance": {
@@ -1090,7 +1133,10 @@
       "profileUpdated": "Perfil actualizado",
       "pendingApprovalMessage": "Guardado. Tu cambio de fecha de nacimiento está pendiente de aprobación de RR. HH.",
       "changeRequestWithdrawn": "Solicitud de cambio retirada",
-      "withdraw": "Retirar"
+      "withdraw": "Retirar",
+      "securityTitle": "Seguridad",
+      "securityDescription": "Autenticación en dos pasos, sesiones e historial de inicio de sesión.",
+      "manageSecurity": "Gestionar seguridad"
     },
     "payroll": {
       "salaryStructures": {
@@ -2268,6 +2314,41 @@
         "approvingWouldBring": "Aprobar llevaría el uso a {used} de {limit}",
         "overLimit": " — por encima del límite anual del plan.",
         "benefit": "Beneficio"
+      }
+    },
+    "security": {
+      "twoFactorAuth": "Autenticación en dos pasos",
+      "twoFactorEnabledLabel": "La verificación en dos pasos está activada",
+      "twoFactorEnabledDescription": "Tu cuenta está protegida con una aplicación de autenticación.",
+      "disableTwoFactor": "Desactivar verificación en dos pasos",
+      "twoFactorDisabledLabel": "La verificación en dos pasos no está activada",
+      "noBackupCodesNotice": "Nota: no hay códigos de respaldo. Si pierdes el acceso a tu aplicación de autenticación, contacta con tu administrador.",
+      "enableTwoFactor": "Activar verificación en dos pasos",
+      "scanQrCode": "Escanea este código QR con tu aplicación de autenticación, o introduce el código manualmente.",
+      "qrCodeAlt": "Código QR de verificación en dos pasos",
+      "enterCodeToConfirm": "Introduce el código para confirmar",
+      "confirm": "Confirmar",
+      "invalidCode": "Código no válido. Inténtalo de nuevo.",
+      "twoFactorEnabled": "Verificación en dos pasos activada.",
+      "twoFactorDisabled": "Verificación en dos pasos desactivada.",
+      "incorrectPassword": "Contraseña incorrecta.",
+      "confirmPasswordToDisable": "Introduce tu contraseña actual para desactivar la verificación en dos pasos.",
+      "currentPassword": "Contraseña actual",
+      "sessions": "Sesiones",
+      "signOutOthersDescription": "Cierra la sesión de esta cuenta en cualquier otro dispositivo o navegador.",
+      "signOutOthers": "Cerrar otras sesiones",
+      "signedOutOthers": "Se cerraron todas las demás sesiones.",
+      "loginHistory": "Historial de inicio de sesión",
+      "when": "Cuándo",
+      "device": "Dispositivo",
+      "ipAddress": "Dirección IP",
+      "succeeded": "Correcto",
+      "noLoginHistory": "Aún no hay actividad de inicio de sesión.",
+      "failureReason": {
+        "invalid_credentials": "Contraseña incorrecta",
+        "locked_out": "Cuenta bloqueada",
+        "mfa_failed": "Código de verificación incorrecto",
+        "email_not_confirmed": "Correo no confirmado"
       }
     }
   },

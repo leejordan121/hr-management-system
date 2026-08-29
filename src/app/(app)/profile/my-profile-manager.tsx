@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -309,6 +311,27 @@ export function MyProfileManager({
                 </FormItem>
               )}
             />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="size-5 text-muted-foreground" />
+              <div>
+                <p className="text-sm font-medium">{t("securityTitle")}</p>
+                <p className="text-xs text-muted-foreground">{t("securityDescription")}</p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/profile/security" />}
+            >
+              {t("manageSecurity")}
+            </Button>
           </CardContent>
         </Card>
 

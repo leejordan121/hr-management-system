@@ -7,14 +7,26 @@ import { signupSchema } from "@/lib/validations/auth";
 
 export type SignupResult = { error: string } | { success: true };
 
+function siteUrl() {
+  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+}
+
 // Public self-serve signup: creates a brand-new company plus its first
-// company_admin, then signs that user straight in. Every write here needs
-// the service-role client -- an anonymous actor has no RLS grant to insert
-// into companies or profiles (see admin_hr_can_insert_profiles /
-// super_admin_full_access_companies) -- mirroring how inviteEmployee
-// (src/app/(app)/employees/actions.ts) creates an auth user then fills in
-// their profile as a second step, since handle_new_user only ever creates
-// a bare, company-less 'employee' row.
+// company_admin. The auth user itself is created via the plain (anon)
+// client's signUp() rather than admin.createUser(), specifically because
+// admin.createUser() never sends any email at all -- it's a pure
+// admin-provisioning call -- while signUp() triggers Supabase's real
+// confirmation email as part of the same call (Module 41). The
+// service-role client is still needed for what only it can do: an
+// anonymous actor has no RLS grant to insert into companies or profiles
+// (see admin_hr_can_insert_profiles / super_admin_full_access_companies) --
+// mirroring how inviteEmployee (src/app/(app)/employees/actions.ts)
+// creates an auth user then fills in their profile as a second step, since
+// handle_new_user only ever creates a bare, company-less 'employee' row.
+//
+// The account is unconfirmed at this point, so there is no session to sign
+// into yet -- the caller redirects to /signup/check-email instead of the
+// app.
 export async function signUpCompany(input: unknown): Promise<SignupResult> {
   const parsed = signupSchema.safeParse(input);
   if (!parsed.success) {
@@ -33,14 +45,18 @@ export async function signUpCompany(input: unknown): Promise<SignupResult> {
     slug = `${baseSlug}-${suffix}`;
   }
 
-  const { data: created, error: createUserError } = await adminClient.auth.admin.createUser({
+  const supabase = await createClient();
+  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email,
     password,
-    email_confirm: true,
-    user_metadata: { full_name: fullName },
+    options: {
+      data: { full_name: fullName },
+      emailRedirectTo: `${siteUrl()}/auth/confirm?next=/`,
+    },
   });
-  if (createUserError) return { error: createUserError.message };
-  const userId = created.user.id;
+  if (signUpError) return { error: signUpError.message };
+  const userId = signUpData.user?.id;
+  if (!userId) return { error: "Could not create your account. Please try again." };
 
   const { data: company, error: companyError } = await adminClient
     .from("companies")
@@ -61,12 +77,6 @@ export async function signUpCompany(input: unknown): Promise<SignupResult> {
     await adminClient.from("companies").delete().eq("id", company.id);
     return { error: profileError.message };
   }
-
-  // Sign in via the cookie-bound server client so the browser leaves this
-  // action with a real session, same end state as /login.
-  const supabase = await createClient();
-  const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-  if (signInError) return { error: signInError.message };
 
   return { success: true };
 }

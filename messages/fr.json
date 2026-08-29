@@ -151,7 +151,12 @@
       "email": "E-mail",
       "password": "Mot de passe",
       "submit": "Se connecter",
-      "submitting": "Connexion en cours..."
+      "submitting": "Connexion en cours...",
+      "lockedOut": "Trop de tentatives. Réessayez après {time}.",
+      "mfaPrompt": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+      "mfaCode": "Code de vérification",
+      "mfaVerify": "Vérifier",
+      "forgotPassword": "Mot de passe oublié ?"
     },
     "signup": {
       "heroTitle": "Configurez l'espace de travail de votre entreprise en moins d'une minute.",
@@ -165,6 +170,43 @@
       "password": "Mot de passe",
       "submit": "Créer l'espace de travail",
       "submitting": "Création de votre espace de travail..."
+    },
+    "authCodeError": {
+      "heading": "Lien expiré ou invalide",
+      "description": "Ce lien a peut-être expiré ou déjà été utilisé. Veuillez réessayer.",
+      "backToLogin": "Retour à la connexion"
+    },
+    "checkEmail": {
+      "heading": "Vérifiez votre e-mail",
+      "description": "Nous vous avons envoyé un lien de confirmation. Consultez votre boîte de réception pour activer votre compte.",
+      "descriptionWithEmail": "Nous avons envoyé un lien de confirmation à {email}. Consultez votre boîte de réception pour activer votre compte.",
+      "resend": "Renvoyer l'e-mail",
+      "resending": "Envoi en cours...",
+      "resendSuccess": "E-mail de confirmation envoyé.",
+      "backToLogin": "Retour à la connexion"
+    },
+    "forgotPassword": {
+      "heading": "Mot de passe oublié ?",
+      "subheading": "Saisissez votre e-mail et nous vous enverrons un lien pour le réinitialiser.",
+      "email": "E-mail",
+      "submit": "Envoyer le lien de réinitialisation",
+      "submitting": "Envoi en cours...",
+      "sentMessage": "Si cet e-mail est enregistré, nous avons envoyé un lien de réinitialisation du mot de passe. Consultez votre boîte de réception.",
+      "backToLogin": "Retour à la connexion"
+    },
+    "resetPassword": {
+      "heading": "Définir un nouveau mot de passe",
+      "subheading": "Choisissez un nouveau mot de passe pour votre compte.",
+      "newPassword": "Nouveau mot de passe",
+      "submit": "Mettre à jour le mot de passe",
+      "submitting": "Mise à jour..."
+    },
+    "acceptInvite": {
+      "heading": "Bienvenue",
+      "subheading": "Définissez un mot de passe pour terminer la création de votre compte.",
+      "password": "Mot de passe",
+      "submit": "Définir le mot de passe et continuer",
+      "submitting": "Définition du mot de passe..."
     }
   },
   "dashboard": {
@@ -327,7 +369,8 @@
     "/tasks/team": "Tâches de l'équipe",
     "/time-entries": "Relevés de temps",
     "/time-entries/review": "Examen des relevés de temps",
-    "/training": "Ma formation"
+    "/training": "Ma formation",
+    "/profile/security": "Sécurité"
   },
   "statusLabels": {
     "attendance": {
@@ -1090,7 +1133,10 @@
       "profileUpdated": "Profil mis à jour",
       "pendingApprovalMessage": "Enregistré. Votre changement de date de naissance est en attente d'approbation des RH.",
       "changeRequestWithdrawn": "Demande de changement retirée",
-      "withdraw": "Retirer"
+      "withdraw": "Retirer",
+      "securityTitle": "Sécurité",
+      "securityDescription": "Authentification à deux facteurs, sessions et historique de connexion.",
+      "manageSecurity": "Gérer la sécurité"
     },
     "payroll": {
       "salaryStructures": {
@@ -2268,6 +2314,41 @@
         "approvingWouldBring": "L'approbation porterait l'utilisation à {used} sur {limit}",
         "overLimit": " — au-delà du plafond annuel du plan.",
         "benefit": "Avantage"
+      }
+    },
+    "security": {
+      "twoFactorAuth": "Authentification à deux facteurs",
+      "twoFactorEnabledLabel": "L'authentification à deux facteurs est activée",
+      "twoFactorEnabledDescription": "Votre compte est protégé par une application d'authentification.",
+      "disableTwoFactor": "Désactiver l'authentification à deux facteurs",
+      "twoFactorDisabledLabel": "L'authentification à deux facteurs n'est pas activée",
+      "noBackupCodesNotice": "Remarque : il n'y a pas de codes de secours. Si vous perdez l'accès à votre application d'authentification, contactez votre administrateur.",
+      "enableTwoFactor": "Activer l'authentification à deux facteurs",
+      "scanQrCode": "Scannez ce code QR avec votre application d'authentification, ou saisissez le code manuellement.",
+      "qrCodeAlt": "Code QR d'authentification à deux facteurs",
+      "enterCodeToConfirm": "Saisissez le code pour confirmer",
+      "confirm": "Confirmer",
+      "invalidCode": "Code invalide. Veuillez réessayer.",
+      "twoFactorEnabled": "Authentification à deux facteurs activée.",
+      "twoFactorDisabled": "Authentification à deux facteurs désactivée.",
+      "incorrectPassword": "Mot de passe incorrect.",
+      "confirmPasswordToDisable": "Saisissez votre mot de passe actuel pour désactiver l'authentification à deux facteurs.",
+      "currentPassword": "Mot de passe actuel",
+      "sessions": "Sessions",
+      "signOutOthersDescription": "Déconnectez ce compte de tous les autres appareils ou navigateurs.",
+      "signOutOthers": "Déconnecter les autres sessions",
+      "signedOutOthers": "Toutes les autres sessions ont été déconnectées.",
+      "loginHistory": "Historique de connexion",
+      "when": "Quand",
+      "device": "Appareil",
+      "ipAddress": "Adresse IP",
+      "succeeded": "Réussi",
+      "noLoginHistory": "Aucune activité de connexion pour l'instant.",
+      "failureReason": {
+        "invalid_credentials": "Mot de passe incorrect",
+        "locked_out": "Compte verrouillé",
+        "mfa_failed": "Code de vérification incorrect",
+        "email_not_confirmed": "E-mail non confirmé"
       }
     }
   },

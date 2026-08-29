@@ -151,7 +151,12 @@
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
-      "submitting": "Signing in..."
+      "submitting": "Signing in...",
+      "lockedOut": "Too many attempts. Try again after {time}.",
+      "mfaPrompt": "Enter the 6-digit code from your authenticator app.",
+      "mfaCode": "Verification code",
+      "mfaVerify": "Verify",
+      "forgotPassword": "Forgot password?"
     },
     "signup": {
       "heroTitle": "Set up your company's workspace in under a minute.",
@@ -165,6 +170,43 @@
       "password": "Password",
       "submit": "Create workspace",
       "submitting": "Creating your workspace..."
+    },
+    "authCodeError": {
+      "heading": "Link expired or invalid",
+      "description": "This link may have expired or already been used. Please try again.",
+      "backToLogin": "Back to sign in"
+    },
+    "checkEmail": {
+      "heading": "Check your email",
+      "description": "We've sent you a confirmation link. Check your inbox to activate your account.",
+      "descriptionWithEmail": "We've sent a confirmation link to {email}. Check your inbox to activate your account.",
+      "resend": "Resend email",
+      "resending": "Sending...",
+      "resendSuccess": "Confirmation email sent.",
+      "backToLogin": "Back to sign in"
+    },
+    "forgotPassword": {
+      "heading": "Forgot your password?",
+      "subheading": "Enter your email and we'll send you a link to reset it.",
+      "email": "Email",
+      "submit": "Send reset link",
+      "submitting": "Sending...",
+      "sentMessage": "If that email is registered, we've sent a password reset link. Check your inbox.",
+      "backToLogin": "Back to sign in"
+    },
+    "resetPassword": {
+      "heading": "Set a new password",
+      "subheading": "Choose a new password for your account.",
+      "newPassword": "New password",
+      "submit": "Update password",
+      "submitting": "Updating..."
+    },
+    "acceptInvite": {
+      "heading": "Welcome aboard",
+      "subheading": "Set a password to finish creating your account.",
+      "password": "Password",
+      "submit": "Set password & continue",
+      "submitting": "Setting password..."
     }
   },
   "dashboard": {
@@ -327,7 +369,8 @@
     "/tasks/team": "Team Tasks",
     "/time-entries": "Time Entries",
     "/time-entries/review": "Time Entries Review",
-    "/training": "My Training"
+    "/training": "My Training",
+    "/profile/security": "Security"
   },
   "statusLabels": {
     "attendance": {
@@ -1090,7 +1133,10 @@
       "profileUpdated": "Profile updated",
       "pendingApprovalMessage": "Saved. Your date of birth change is pending HR approval.",
       "changeRequestWithdrawn": "Change request withdrawn",
-      "withdraw": "Withdraw"
+      "withdraw": "Withdraw",
+      "securityTitle": "Security",
+      "securityDescription": "Two-factor authentication, sessions, and login history.",
+      "manageSecurity": "Manage security"
     },
     "payroll": {
       "salaryStructures": {
@@ -2268,6 +2314,41 @@
         "approvingWouldBring": "Approving would bring usage to {used} of {limit}",
         "overLimit": " — over the plan's annual limit.",
         "benefit": "Benefit"
+      }
+    },
+    "security": {
+      "twoFactorAuth": "Two-factor authentication",
+      "twoFactorEnabledLabel": "2FA is enabled",
+      "twoFactorEnabledDescription": "Your account is protected with an authenticator app.",
+      "disableTwoFactor": "Disable 2FA",
+      "twoFactorDisabledLabel": "2FA is not enabled",
+      "noBackupCodesNotice": "Note: there are no backup codes. If you lose access to your authenticator app, contact your administrator.",
+      "enableTwoFactor": "Enable 2FA",
+      "scanQrCode": "Scan this QR code with your authenticator app, or enter the code manually.",
+      "qrCodeAlt": "2FA QR code",
+      "enterCodeToConfirm": "Enter the code to confirm",
+      "confirm": "Confirm",
+      "invalidCode": "Invalid code. Please try again.",
+      "twoFactorEnabled": "Two-factor authentication enabled.",
+      "twoFactorDisabled": "Two-factor authentication disabled.",
+      "incorrectPassword": "Incorrect password.",
+      "confirmPasswordToDisable": "Enter your current password to disable two-factor authentication.",
+      "currentPassword": "Current password",
+      "sessions": "Sessions",
+      "signOutOthersDescription": "Sign out of this account on every other device or browser.",
+      "signOutOthers": "Sign out of other sessions",
+      "signedOutOthers": "Signed out of all other sessions.",
+      "loginHistory": "Login history",
+      "when": "When",
+      "device": "Device",
+      "ipAddress": "IP address",
+      "succeeded": "Succeeded",
+      "noLoginHistory": "No login activity yet.",
+      "failureReason": {
+        "invalid_credentials": "Wrong password",
+        "locked_out": "Account locked",
+        "mfa_failed": "Wrong 2FA code",
+        "email_not_confirmed": "Email not confirmed"
       }
     }
   },

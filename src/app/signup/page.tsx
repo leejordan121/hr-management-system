@@ -46,8 +46,7 @@ export default function SignupPage() {
       return;
     }
 
-    router.push("/");
-    router.refresh();
+    router.push(`/signup/check-email?email=${encodeURIComponent(values.email)}`);
   }
 
   return (

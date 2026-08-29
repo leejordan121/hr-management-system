@@ -151,7 +151,12 @@
       "email": "البريد الإلكتروني",
       "password": "كلمة المرور",
       "submit": "تسجيل الدخول",
-      "submitting": "جارٍ تسجيل الدخول..."
+      "submitting": "جارٍ تسجيل الدخول...",
+      "lockedOut": "عدد كبير جدًا من المحاولات. أعد المحاولة بعد {time}.",
+      "mfaPrompt": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة الخاص بك.",
+      "mfaCode": "رمز التحقق",
+      "mfaVerify": "تحقق",
+      "forgotPassword": "هل نسيت كلمة المرور؟"
     },
     "signup": {
       "heroTitle": "أنشئ مساحة عمل شركتك في أقل من دقيقة.",
@@ -165,6 +170,43 @@
       "password": "كلمة المرور",
       "submit": "إنشاء مساحة العمل",
       "submitting": "جارٍ إنشاء مساحة عملك..."
+    },
+    "authCodeError": {
+      "heading": "الرابط منتهي الصلاحية أو غير صالح",
+      "description": "قد يكون هذا الرابط منتهي الصلاحية أو تم استخدامه بالفعل. يرجى المحاولة مرة أخرى.",
+      "backToLogin": "العودة إلى تسجيل الدخول"
+    },
+    "checkEmail": {
+      "heading": "تحقق من بريدك الإلكتروني",
+      "description": "لقد أرسلنا لك رابط تأكيد. تحقق من بريدك الوارد لتفعيل حسابك.",
+      "descriptionWithEmail": "لقد أرسلنا رابط تأكيد إلى {email}. تحقق من بريدك الوارد لتفعيل حسابك.",
+      "resend": "إعادة إرسال البريد الإلكتروني",
+      "resending": "جارٍ الإرسال...",
+      "resendSuccess": "تم إرسال بريد التأكيد.",
+      "backToLogin": "العودة إلى تسجيل الدخول"
+    },
+    "forgotPassword": {
+      "heading": "هل نسيت كلمة المرور؟",
+      "subheading": "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيينها.",
+      "email": "البريد الإلكتروني",
+      "submit": "إرسال رابط إعادة التعيين",
+      "submitting": "جارٍ الإرسال...",
+      "sentMessage": "إذا كان هذا البريد الإلكتروني مسجلاً، فقد أرسلنا رابط إعادة تعيين كلمة المرور. تحقق من بريدك الوارد.",
+      "backToLogin": "العودة إلى تسجيل الدخول"
+    },
+    "resetPassword": {
+      "heading": "تعيين كلمة مرور جديدة",
+      "subheading": "اختر كلمة مرور جديدة لحسابك.",
+      "newPassword": "كلمة المرور الجديدة",
+      "submit": "تحديث كلمة المرور",
+      "submitting": "جارٍ التحديث..."
+    },
+    "acceptInvite": {
+      "heading": "مرحبًا بك",
+      "subheading": "قم بتعيين كلمة مرور لإنهاء إنشاء حسابك.",
+      "password": "كلمة المرور",
+      "submit": "تعيين كلمة المرور والمتابعة",
+      "submitting": "جارٍ تعيين كلمة المرور..."
     }
   },
   "dashboard": {
@@ -327,7 +369,8 @@
     "/tasks/team": "مهام الفريق",
     "/time-entries": "سجلات الوقت",
     "/time-entries/review": "مراجعة سجلات الوقت",
-    "/training": "تدريبي"
+    "/training": "تدريبي",
+    "/profile/security": "الأمان"
   },
   "statusLabels": {
     "attendance": {
@@ -1090,7 +1133,10 @@
       "profileUpdated": "تم تحديث الملف الشخصي",
       "pendingApprovalMessage": "تم الحفظ. تغيير تاريخ ميلادك بانتظار موافقة الموارد البشرية.",
       "changeRequestWithdrawn": "تم سحب طلب التغيير",
-      "withdraw": "سحب"
+      "withdraw": "سحب",
+      "securityTitle": "الأمان",
+      "securityDescription": "المصادقة الثنائية، الجلسات، وسجل تسجيل الدخول.",
+      "manageSecurity": "إدارة الأمان"
     },
     "payroll": {
       "salaryStructures": {
@@ -2268,6 +2314,41 @@
         "approvingWouldBring": "ستؤدي الموافقة إلى رفع الاستخدام إلى {used} من {limit}",
         "overLimit": " — يتجاوز الحد السنوي للخطة.",
         "benefit": "الميزة"
+      }
+    },
+    "security": {
+      "twoFactorAuth": "المصادقة الثنائية",
+      "twoFactorEnabledLabel": "المصادقة الثنائية مفعّلة",
+      "twoFactorEnabledDescription": "حسابك محمي بتطبيق مصادقة.",
+      "disableTwoFactor": "تعطيل المصادقة الثنائية",
+      "twoFactorDisabledLabel": "المصادقة الثنائية غير مفعّلة",
+      "noBackupCodesNotice": "ملاحظة: لا توجد رموز احتياطية. إذا فقدت الوصول إلى تطبيق المصادقة الخاص بك، تواصل مع مسؤول النظام.",
+      "enableTwoFactor": "تفعيل المصادقة الثنائية",
+      "scanQrCode": "امسح رمز QR هذا باستخدام تطبيق المصادقة الخاص بك، أو أدخل الرمز يدويًا.",
+      "qrCodeAlt": "رمز QR للمصادقة الثنائية",
+      "enterCodeToConfirm": "أدخل الرمز للتأكيد",
+      "confirm": "تأكيد",
+      "invalidCode": "رمز غير صالح. يرجى المحاولة مرة أخرى.",
+      "twoFactorEnabled": "تم تفعيل المصادقة الثنائية.",
+      "twoFactorDisabled": "تم تعطيل المصادقة الثنائية.",
+      "incorrectPassword": "كلمة مرور غير صحيحة.",
+      "confirmPasswordToDisable": "أدخل كلمة مرورك الحالية لتعطيل المصادقة الثنائية.",
+      "currentPassword": "كلمة المرور الحالية",
+      "sessions": "الجلسات",
+      "signOutOthersDescription": "سجّل الخروج من هذا الحساب على أي جهاز أو متصفح آخر.",
+      "signOutOthers": "تسجيل الخروج من الجلسات الأخرى",
+      "signedOutOthers": "تم تسجيل الخروج من جميع الجلسات الأخرى.",
+      "loginHistory": "سجل تسجيل الدخول",
+      "when": "الوقت",
+      "device": "الجهاز",
+      "ipAddress": "عنوان IP",
+      "succeeded": "نجح",
+      "noLoginHistory": "لا يوجد نشاط تسجيل دخول بعد.",
+      "failureReason": {
+        "invalid_credentials": "كلمة مرور خاطئة",
+        "locked_out": "الحساب مقفل",
+        "mfa_failed": "رمز تحقق خاطئ",
+        "email_not_confirmed": "البريد الإلكتروني غير مؤكد"
       }
     }
   },
