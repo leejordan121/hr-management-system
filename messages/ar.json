@@ -1253,6 +1253,112 @@
           "hr_forms_completed": "تم إكمال نماذج الموارد البشرية"
         }
       }
+    },
+    "reports": {
+      "tabs": {
+        "employee": "الموظفون",
+        "attendance": "الحضور",
+        "leave": "الإجازات",
+        "payroll": "الرواتب",
+        "recruitment": "التوظيف"
+      },
+      "windowOptions": {
+        "30": "آخر 30 يومًا",
+        "90": "آخر 90 يومًا",
+        "365": "آخر 12 شهرًا"
+      },
+      "selectPayRun": "اختر دورة رواتب",
+      "employee": {
+        "totalEmployees": "إجمالي الموظفين",
+        "newHires": "التوظيفات الجديدة",
+        "terminations": "حالات الفصل",
+        "resignations": "الاستقالات",
+        "inSelectedPeriod": "في الفترة المحددة",
+        "turnoverRate": "معدل الدوران الوظيفي",
+        "separationsInPeriod": "{count} حالة انفصال في الفترة المحددة",
+        "employeeStatus": "حالة الموظف",
+        "employmentTypes": "أنواع التوظيف",
+        "departmentHeadcount": "عدد الموظفين حسب القسم",
+        "demographicsGender": "التركيبة السكانية (الجنس)"
+      },
+      "attendance": {
+        "attendanceRecords": "سجلات الحضور",
+        "inSelectedPeriod": "في الفترة المحددة",
+        "presentRate": "معدل الحضور",
+        "totalWorkedHours": "إجمالي ساعات العمل",
+        "sumAcrossEmployees": "المجموع عبر جميع الموظفين",
+        "today": "اليوم",
+        "presentToday": "حاضرون اليوم",
+        "statusBreakdown": "التوزيع حسب الحالة",
+        "status": "الحالة",
+        "count": "العدد",
+        "percent": "%",
+        "noAttendanceRecords": "لا توجد سجلات حضور في هذه الفترة.",
+        "todaysBreakdown": "توزيع اليوم",
+        "absenceLateTop10": "الغياب والتأخير — أعلى 10",
+        "employee": "الموظف",
+        "absentDays": "أيام الغياب",
+        "lateDays": "أيام التأخير",
+        "noAbsences": "لا توجد حالات غياب أو تأخير في هذه الفترة."
+      },
+      "leave": {
+        "leaveUsageByType": "استخدام الإجازات حسب النوع",
+        "daysUsed": "الأيام المستخدمة",
+        "departmentLeave": "إجازات الأقسام",
+        "absenceTrend": "اتجاه الغياب — آخر 6 أشهر",
+        "month": "الشهر",
+        "totalLeaveDays": "إجمالي أيام الإجازة",
+        "noApprovedLeave": "لا توجد إجازات معتمدة خلال آخر 6 أشهر.",
+        "leaveBalancesYear": "أرصدة الإجازات — {year}",
+        "employee": "الموظف",
+        "leaveType": "نوع الإجازة",
+        "allocated": "المخصص",
+        "used": "المستخدم",
+        "remaining": "المتبقي",
+        "noBalances": "لا توجد أرصدة إجازات مُعدة لعام {year}."
+      },
+      "payroll": {
+        "grossEarnings": "إجمالي الإيرادات",
+        "totalDeductions": "إجمالي الخصومات",
+        "netPay": "صافي الراتب",
+        "payslips": "قسائم الرواتب",
+        "earningsBreakdown": "توزيع الإيرادات (تشمل البدلات والمكافآت)",
+        "component": "البند",
+        "total": "الإجمالي",
+        "noEarnings": "لا توجد بنود إيراد لدورة الرواتب هذه.",
+        "deductionsBreakdown": "توزيع الخصومات (تشمل الضرائب)",
+        "noDeductions": "لا توجد بنود خصم لدورة الرواتب هذه.",
+        "departmentPayroll": "رواتب الأقسام",
+        "salaryExpenseTrend": "اتجاه نفقات الرواتب",
+        "period": "الفترة",
+        "status": "الحالة",
+        "noPayRunsTitle": "لا توجد دورات رواتب بعد",
+        "noPayRunsDescription": "ستظهر تقارير الرواتب بمجرد إنشاء دورة رواتب واحدة على الأقل."
+      },
+      "recruitment": {
+        "openPositions": "الوظائف الشاغرة",
+        "totalCandidates": "إجمالي المرشحين",
+        "hired": "تم التوظيف",
+        "hiringRate": "معدل التوظيف",
+        "avgTimeToHire": "متوسط وقت التوظيف",
+        "avgTimeToHireValue": "{days} يوم",
+        "approxBasedOnLastUpdate": "تقريبي — بناءً على آخر تحديث للحالة، وليس السجل الكامل",
+        "openPositionsCard": "الوظائف الشاغرة",
+        "noOpenPositionsTitle": "لا توجد وظائف شاغرة",
+        "noOpenPositionsDescription": "جميع الوظائف مغلقة حاليًا.",
+        "title": "المسمى الوظيفي",
+        "department": "القسم",
+        "location": "الموقع",
+        "type": "النوع",
+        "hiringManager": "مدير التوظيف",
+        "candidatePipeline": "مسار المرشحين",
+        "recruitmentSource": "مصدر التوظيف"
+      },
+      "shared": {
+        "count": "العدد",
+        "name": "الاسم",
+        "noDataYet": "لا توجد بيانات بعد."
+      }
     }
   }
 }

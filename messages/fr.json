@@ -1253,6 +1253,112 @@
           "hr_forms_completed": "Formulaires RH complétés"
         }
       }
+    },
+    "reports": {
+      "tabs": {
+        "employee": "Employés",
+        "attendance": "Présence",
+        "leave": "Congés",
+        "payroll": "Paie",
+        "recruitment": "Recrutement"
+      },
+      "windowOptions": {
+        "30": "30 derniers jours",
+        "90": "90 derniers jours",
+        "365": "12 derniers mois"
+      },
+      "selectPayRun": "Sélectionner une paie",
+      "employee": {
+        "totalEmployees": "Total des employés",
+        "newHires": "Nouvelles embauches",
+        "terminations": "Licenciements",
+        "resignations": "Démissions",
+        "inSelectedPeriod": "Sur la période sélectionnée",
+        "turnoverRate": "Taux de rotation",
+        "separationsInPeriod": "{count} départ(s) sur la période sélectionnée",
+        "employeeStatus": "Statut des employés",
+        "employmentTypes": "Types de contrat",
+        "departmentHeadcount": "Effectif par département",
+        "demographicsGender": "Démographie (genre)"
+      },
+      "attendance": {
+        "attendanceRecords": "Registres de présence",
+        "inSelectedPeriod": "Sur la période sélectionnée",
+        "presentRate": "Taux de présence",
+        "totalWorkedHours": "Total des heures travaillées",
+        "sumAcrossEmployees": "Somme sur tous les employés",
+        "today": "Aujourd'hui",
+        "presentToday": "Présents aujourd'hui",
+        "statusBreakdown": "Répartition par statut",
+        "status": "Statut",
+        "count": "Nombre",
+        "percent": "%",
+        "noAttendanceRecords": "Aucun registre de présence sur cette période.",
+        "todaysBreakdown": "Répartition du jour",
+        "absenceLateTop10": "Absences et retards — top 10",
+        "employee": "Employé",
+        "absentDays": "Jours d'absence",
+        "lateDays": "Jours de retard",
+        "noAbsences": "Aucune absence ni retard sur cette période."
+      },
+      "leave": {
+        "leaveUsageByType": "Utilisation des congés par type",
+        "daysUsed": "Jours utilisés",
+        "departmentLeave": "Congés par département",
+        "absenceTrend": "Tendance des absences — 6 derniers mois",
+        "month": "Mois",
+        "totalLeaveDays": "Total des jours de congé",
+        "noApprovedLeave": "Aucun congé approuvé au cours des 6 derniers mois.",
+        "leaveBalancesYear": "Soldes de congés — {year}",
+        "employee": "Employé",
+        "leaveType": "Type de congé",
+        "allocated": "Alloué",
+        "used": "Utilisé",
+        "remaining": "Restant",
+        "noBalances": "Aucun solde de congé configuré pour {year}."
+      },
+      "payroll": {
+        "grossEarnings": "Revenus bruts",
+        "totalDeductions": "Total des déductions",
+        "netPay": "Net à payer",
+        "payslips": "Bulletins de paie",
+        "earningsBreakdown": "Répartition des revenus (indemnités et primes incluses)",
+        "component": "Élément",
+        "total": "Total",
+        "noEarnings": "Aucun élément de gain pour cette paie.",
+        "deductionsBreakdown": "Répartition des déductions (taxes incluses)",
+        "noDeductions": "Aucun élément de déduction pour cette paie.",
+        "departmentPayroll": "Paie par département",
+        "salaryExpenseTrend": "Tendance des charges salariales",
+        "period": "Période",
+        "status": "Statut",
+        "noPayRunsTitle": "Aucune paie pour le moment",
+        "noPayRunsDescription": "Les rapports de paie apparaîtront une fois qu'au moins une paie aura été créée."
+      },
+      "recruitment": {
+        "openPositions": "Postes ouverts",
+        "totalCandidates": "Total des candidats",
+        "hired": "Embauchés",
+        "hiringRate": "Taux d'embauche",
+        "avgTimeToHire": "Délai moyen d'embauche",
+        "avgTimeToHireValue": "{days} jours",
+        "approxBasedOnLastUpdate": "Approximatif — basé sur la dernière mise à jour du statut, pas sur l'historique complet",
+        "openPositionsCard": "Postes ouverts",
+        "noOpenPositionsTitle": "Aucun poste ouvert",
+        "noOpenPositionsDescription": "Tous les postes sont actuellement fermés.",
+        "title": "Titre",
+        "department": "Département",
+        "location": "Lieu",
+        "type": "Type",
+        "hiringManager": "Responsable du recrutement",
+        "candidatePipeline": "Pipeline de candidats",
+        "recruitmentSource": "Source de recrutement"
+      },
+      "shared": {
+        "count": "Nombre",
+        "name": "Nom",
+        "noDataYet": "Aucune donnée pour le moment."
+      }
     }
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { EmptyState } from "@/components/empty-state";
@@ -28,12 +29,6 @@ import type {
   RecruitmentReportData,
 } from "@/lib/reports/queries";
 import { Briefcase, Wallet } from "lucide-react";
-
-const WINDOW_OPTIONS: Record<string, string> = {
-  "30": "Last 30 days",
-  "90": "Last 90 days",
-  "365": "Last 12 months",
-};
 
 function currentYearOptions(selectedYear: number): Record<string, string> {
   const thisYear = new Date().getFullYear();
@@ -75,16 +70,18 @@ export function ReportsManager({
   payrollReport: PayrollReportData;
   recruitmentReport: RecruitmentReportData;
 }) {
+  const t = useTranslations("modules.reports.tabs");
+  const tr = useTranslations("modules.reports");
   const setParam = useParamNavigation();
 
   return (
     <Tabs defaultValue="employee">
       <TabsList>
-        <TabsTrigger value="employee">Employee</TabsTrigger>
-        <TabsTrigger value="attendance">Attendance</TabsTrigger>
-        <TabsTrigger value="leave">Leave</TabsTrigger>
-        <TabsTrigger value="payroll">Payroll</TabsTrigger>
-        <TabsTrigger value="recruitment">Recruitment</TabsTrigger>
+        <TabsTrigger value="employee">{t("employee")}</TabsTrigger>
+        <TabsTrigger value="attendance">{t("attendance")}</TabsTrigger>
+        <TabsTrigger value="leave">{t("leave")}</TabsTrigger>
+        <TabsTrigger value="payroll">{t("payroll")}</TabsTrigger>
+        <TabsTrigger value="recruitment">{t("recruitment")}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="employee" className="space-y-4">
@@ -123,7 +120,7 @@ export function ReportsManager({
             onValueChange={(v) => v && setParam("payRunId", v)}
           >
             <SelectTrigger className="w-64">
-              <SelectValue placeholder="Select a pay run" />
+              <SelectValue placeholder={tr("selectPayRun")} />
             </SelectTrigger>
             <SelectContent>
               {payrollReport.payRunOptions.map((r) => (
@@ -145,14 +142,16 @@ export function ReportsManager({
 }
 
 function WindowSelector({ windowDays, onChange }: { windowDays: number; onChange: (v: string) => void }) {
+  const t = useTranslations("modules.reports.windowOptions");
+  const windowOptions = { "30": t("30"), "90": t("90"), "365": t("365") };
   return (
     <div className="flex justify-end">
-      <Select items={WINDOW_OPTIONS} value={String(windowDays)} onValueChange={(v) => v && onChange(v)}>
+      <Select items={windowOptions} value={String(windowDays)} onValueChange={(v) => v && onChange(v)}>
         <SelectTrigger className="w-44">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {Object.entries(WINDOW_OPTIONS).map(([value, label]) => (
+          {Object.entries(windowOptions).map(([value, label]) => (
             <SelectItem key={value} value={value}>
               {label}
             </SelectItem>
@@ -175,31 +174,32 @@ function ReportCard({ title, children }: { title: string; children: React.ReactN
 // ---------- Employee ----------
 
 function EmployeeReportsTab({ data }: { data: EmployeeReportData }) {
+  const t = useTranslations("modules.reports.employee");
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total employees" value={data.totalEmployees} />
-        <StatCard label="New hires" value={data.newHires} description="In selected period" />
-        <StatCard label="Terminations" value={data.terminations} description="In selected period" />
-        <StatCard label="Resignations" value={data.resignations} description="In selected period" />
+        <StatCard label={t("totalEmployees")} value={data.totalEmployees} />
+        <StatCard label={t("newHires")} value={data.newHires} description={t("inSelectedPeriod")} />
+        <StatCard label={t("terminations")} value={data.terminations} description={t("inSelectedPeriod")} />
+        <StatCard label={t("resignations")} value={data.resignations} description={t("inSelectedPeriod")} />
       </div>
       <StatCard
-        label="Turnover rate"
+        label={t("turnoverRate")}
         value={`${data.turnoverRate}%`}
-        description={`${data.terminations + data.resignations} separation(s) in selected period`}
+        description={t("separationsInPeriod", { count: data.terminations + data.resignations })}
         className="max-w-xs"
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ReportCard title="Employee status">
+        <ReportCard title={t("employeeStatus")}>
           <SimpleCountTable rows={data.statusBreakdown.map((r) => ({ label: r.label, count: r.count }))} />
         </ReportCard>
-        <ReportCard title="Employment types">
+        <ReportCard title={t("employmentTypes")}>
           <SimpleCountTable rows={data.employmentTypeBreakdown} />
         </ReportCard>
-        <ReportCard title="Department headcount">
+        <ReportCard title={t("departmentHeadcount")}>
           <SimpleCountTable rows={data.departmentHeadcount.map((r) => ({ label: r.name, count: r.count }))} />
         </ReportCard>
-        <ReportCard title="Demographics (gender)">
+        <ReportCard title={t("demographicsGender")}>
           <SimpleCountTable rows={data.genderBreakdown} />
         </ReportCard>
       </div>
@@ -210,33 +210,34 @@ function EmployeeReportsTab({ data }: { data: EmployeeReportData }) {
 // ---------- Attendance ----------
 
 function AttendanceReportsTab({ data }: { data: AttendanceReportData }) {
+  const t = useTranslations("modules.reports.attendance");
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Attendance records" value={data.totalRecords} description="In selected period" />
-        <StatCard label="Present rate" value={`${data.presentRate}%`} />
-        <StatCard label="Total worked hours" value={data.totalWorkedHours} description="Sum across all employees" />
+        <StatCard label={t("attendanceRecords")} value={data.totalRecords} description={t("inSelectedPeriod")} />
+        <StatCard label={t("presentRate")} value={`${data.presentRate}%`} />
+        <StatCard label={t("totalWorkedHours")} value={data.totalWorkedHours} description={t("sumAcrossEmployees")} />
         <StatCard
-          label="Today"
+          label={t("today")}
           value={data.todayBreakdown.find((r) => r.status === "present")?.count ?? 0}
-          description="Present today"
+          description={t("presentToday")}
         />
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ReportCard title="Status breakdown">
+        <ReportCard title={t("statusBreakdown")}>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Count</TableHead>
-                <TableHead className="text-right">%</TableHead>
+                <TableHead>{t("status")}</TableHead>
+                <TableHead className="text-right">{t("count")}</TableHead>
+                <TableHead className="text-right">{t("percent")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.statusBreakdown.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={3} className="text-center text-muted-foreground">
-                    No attendance records in this period.
+                    {t("noAttendanceRecords")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -251,23 +252,23 @@ function AttendanceReportsTab({ data }: { data: AttendanceReportData }) {
             </TableBody>
           </Table>
         </ReportCard>
-        <ReportCard title="Today's breakdown">
+        <ReportCard title={t("todaysBreakdown")}>
           <SimpleCountTable rows={data.todayBreakdown.map((r) => ({ label: r.label, count: r.count }))} />
         </ReportCard>
-        <ReportCard title="Absence & late — top 10">
+        <ReportCard title={t("absenceLateTop10")}>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Employee</TableHead>
-                <TableHead className="text-right">Absent days</TableHead>
-                <TableHead className="text-right">Late days</TableHead>
+                <TableHead>{t("employee")}</TableHead>
+                <TableHead className="text-right">{t("absentDays")}</TableHead>
+                <TableHead className="text-right">{t("lateDays")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.topAttendanceIssues.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={3} className="text-center text-muted-foreground">
-                    No absences or late check-ins in this period.
+                    {t("noAbsences")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -290,35 +291,36 @@ function AttendanceReportsTab({ data }: { data: AttendanceReportData }) {
 // ---------- Leave ----------
 
 function LeaveReportsTab({ data }: { data: LeaveReportData }) {
+  const t = useTranslations("modules.reports.leave");
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ReportCard title="Leave usage by type">
+        <ReportCard title={t("leaveUsageByType")}>
           <SimpleCountTable
             rows={data.usageByType.map((r) => ({ label: r.name, count: r.totalDaysUsed }))}
-            countLabel="Days used"
+            countLabel={t("daysUsed")}
           />
         </ReportCard>
-        <ReportCard title="Department leave">
+        <ReportCard title={t("departmentLeave")}>
           <SimpleCountTable
             rows={data.departmentLeave.map((r) => ({ label: r.name, count: r.totalDaysUsed }))}
-            countLabel="Days used"
+            countLabel={t("daysUsed")}
           />
         </ReportCard>
       </div>
-      <ReportCard title="Absence trend — last 6 months">
+      <ReportCard title={t("absenceTrend")}>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Month</TableHead>
-              <TableHead className="text-right">Total leave days</TableHead>
+              <TableHead>{t("month")}</TableHead>
+              <TableHead className="text-right">{t("totalLeaveDays")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.monthlyTrend.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={2} className="text-center text-muted-foreground">
-                  No approved leave in the last 6 months.
+                  {t("noApprovedLeave")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -332,22 +334,22 @@ function LeaveReportsTab({ data }: { data: LeaveReportData }) {
           </TableBody>
         </Table>
       </ReportCard>
-      <ReportCard title={`Leave balances — ${data.year}`}>
+      <ReportCard title={t("leaveBalancesYear", { year: data.year })}>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Leave type</TableHead>
-              <TableHead className="text-right">Allocated</TableHead>
-              <TableHead className="text-right">Used</TableHead>
-              <TableHead className="text-right">Remaining</TableHead>
+              <TableHead>{t("employee")}</TableHead>
+              <TableHead>{t("leaveType")}</TableHead>
+              <TableHead className="text-right">{t("allocated")}</TableHead>
+              <TableHead className="text-right">{t("used")}</TableHead>
+              <TableHead className="text-right">{t("remaining")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.balances.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-muted-foreground">
-                  No leave balances set up for {data.year}.
+                  {t("noBalances", { year: data.year })}
                 </TableCell>
               </TableRow>
             ) : (
@@ -371,12 +373,15 @@ function LeaveReportsTab({ data }: { data: LeaveReportData }) {
 // ---------- Payroll ----------
 
 function PayrollReportsTab({ data }: { data: PayrollReportData }) {
+  const t = useTranslations("modules.reports.payroll");
+  const tPayRunStatus = useTranslations("statusLabels.payRun");
+
   if (!data.selectedPayRun) {
     return (
       <EmptyState
         icon={Wallet}
-        title="No pay runs yet"
-        description="Payroll reports will appear once at least one pay run has been created."
+        title={t("noPayRunsTitle")}
+        description={t("noPayRunsDescription")}
       />
     );
   }
@@ -384,25 +389,25 @@ function PayrollReportsTab({ data }: { data: PayrollReportData }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Gross earnings" value={money(data.grossEarningsTotal)} />
-        <StatCard label="Total deductions" value={money(data.totalDeductionsTotal)} />
-        <StatCard label="Net pay" value={money(data.netPayTotal)} />
-        <StatCard label="Payslips" value={data.payslipCount} />
+        <StatCard label={t("grossEarnings")} value={money(data.grossEarningsTotal)} />
+        <StatCard label={t("totalDeductions")} value={money(data.totalDeductionsTotal)} />
+        <StatCard label={t("netPay")} value={money(data.netPayTotal)} />
+        <StatCard label={t("payslips")} value={data.payslipCount} />
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ReportCard title="Earnings breakdown (incl. allowances & bonuses)">
+        <ReportCard title={t("earningsBreakdown")}>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Component</TableHead>
-                <TableHead className="text-right">Total</TableHead>
+                <TableHead>{t("component")}</TableHead>
+                <TableHead className="text-right">{t("total")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.earningsBreakdown.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={2} className="text-center text-muted-foreground">
-                    No earning line items for this pay run.
+                    {t("noEarnings")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -416,19 +421,19 @@ function PayrollReportsTab({ data }: { data: PayrollReportData }) {
             </TableBody>
           </Table>
         </ReportCard>
-        <ReportCard title="Deductions breakdown (incl. tax)">
+        <ReportCard title={t("deductionsBreakdown")}>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Component</TableHead>
-                <TableHead className="text-right">Total</TableHead>
+                <TableHead>{t("component")}</TableHead>
+                <TableHead className="text-right">{t("total")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.deductionsBreakdown.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={2} className="text-center text-muted-foreground">
-                    No deduction line items for this pay run.
+                    {t("noDeductions")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -442,27 +447,27 @@ function PayrollReportsTab({ data }: { data: PayrollReportData }) {
             </TableBody>
           </Table>
         </ReportCard>
-        <ReportCard title="Department payroll">
+        <ReportCard title={t("departmentPayroll")}>
           <SimpleCountTable
             rows={data.departmentPayroll.map((r) => ({ label: r.name, count: r.totalNetPay }))}
-            countLabel="Net pay"
+            countLabel={t("netPay")}
             formatCount={money}
           />
         </ReportCard>
-        <ReportCard title="Salary expense trend">
+        <ReportCard title={t("salaryExpenseTrend")}>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Period</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Net pay</TableHead>
+                <TableHead>{t("period")}</TableHead>
+                <TableHead>{t("status")}</TableHead>
+                <TableHead className="text-right">{t("netPay")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.runsTrend.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell>{r.periodLabel}</TableCell>
-                  <TableCell className="capitalize text-muted-foreground">{r.status}</TableCell>
+                  <TableCell className="text-muted-foreground">{tPayRunStatus(r.status)}</TableCell>
                   <TableCell className="text-right">{money(r.totalNetPay)}</TableCell>
                 </TableRow>
               ))}
@@ -477,34 +482,35 @@ function PayrollReportsTab({ data }: { data: PayrollReportData }) {
 // ---------- Recruitment ----------
 
 function RecruitmentReportsTab({ data }: { data: RecruitmentReportData }) {
+  const t = useTranslations("modules.reports.recruitment");
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Open positions" value={data.openPositionsCount} />
-        <StatCard label="Total candidates" value={data.totalCandidates} />
-        <StatCard label="Hired" value={data.hiredCount} />
-        <StatCard label="Hiring rate" value={`${data.hiringRate}%`} />
+        <StatCard label={t("openPositions")} value={data.openPositionsCount} />
+        <StatCard label={t("totalCandidates")} value={data.totalCandidates} />
+        <StatCard label={t("hired")} value={data.hiredCount} />
+        <StatCard label={t("hiringRate")} value={`${data.hiringRate}%`} />
       </div>
       {data.avgTimeToHireDays !== null && (
         <StatCard
-          label="Avg. time to hire"
-          value={`${data.avgTimeToHireDays} days`}
-          description="Approximate — based on last status update, not a full history"
+          label={t("avgTimeToHire")}
+          value={t("avgTimeToHireValue", { days: data.avgTimeToHireDays })}
+          description={t("approxBasedOnLastUpdate")}
           className="max-w-xs"
         />
       )}
-      <ReportCard title="Open positions">
+      <ReportCard title={t("openPositionsCard")}>
         {data.openPositions.length === 0 ? (
-          <EmptyState icon={Briefcase} title="No open positions" description="All positions are currently closed." />
+          <EmptyState icon={Briefcase} title={t("noOpenPositionsTitle")} description={t("noOpenPositionsDescription")} />
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Hiring manager</TableHead>
+                <TableHead>{t("title")}</TableHead>
+                <TableHead>{t("department")}</TableHead>
+                <TableHead>{t("location")}</TableHead>
+                <TableHead>{t("type")}</TableHead>
+                <TableHead>{t("hiringManager")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -522,10 +528,10 @@ function RecruitmentReportsTab({ data }: { data: RecruitmentReportData }) {
         )}
       </ReportCard>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ReportCard title="Candidate pipeline">
+        <ReportCard title={t("candidatePipeline")}>
           <SimpleCountTable rows={data.funnel.map((r) => ({ label: r.label, count: r.count }))} />
         </ReportCard>
-        <ReportCard title="Recruitment source">
+        <ReportCard title={t("recruitmentSource")}>
           <SimpleCountTable rows={data.sourceBreakdown.map((r) => ({ label: r.source, count: r.count }))} />
         </ReportCard>
       </div>
@@ -537,22 +543,23 @@ function RecruitmentReportsTab({ data }: { data: RecruitmentReportData }) {
 
 function SimpleCountTable({
   rows,
-  countLabel = "Count",
+  countLabel,
   formatCount,
 }: {
   rows: { label: string; count: number }[];
   countLabel?: string;
   formatCount?: (n: number) => string;
 }) {
+  const t = useTranslations("modules.reports.shared");
   if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground">No data yet.</p>;
+    return <p className="text-sm text-muted-foreground">{t("noDataYet")}</p>;
   }
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead className="text-right">{countLabel}</TableHead>
+          <TableHead>{t("name")}</TableHead>
+          <TableHead className="text-right">{countLabel ?? t("count")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

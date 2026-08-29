@@ -1253,6 +1253,112 @@
           "hr_forms_completed": "HR forms completed"
         }
       }
+    },
+    "reports": {
+      "tabs": {
+        "employee": "Employee",
+        "attendance": "Attendance",
+        "leave": "Leave",
+        "payroll": "Payroll",
+        "recruitment": "Recruitment"
+      },
+      "windowOptions": {
+        "30": "Last 30 days",
+        "90": "Last 90 days",
+        "365": "Last 12 months"
+      },
+      "selectPayRun": "Select a pay run",
+      "employee": {
+        "totalEmployees": "Total employees",
+        "newHires": "New hires",
+        "terminations": "Terminations",
+        "resignations": "Resignations",
+        "inSelectedPeriod": "In selected period",
+        "turnoverRate": "Turnover rate",
+        "separationsInPeriod": "{count} separation(s) in selected period",
+        "employeeStatus": "Employee status",
+        "employmentTypes": "Employment types",
+        "departmentHeadcount": "Department headcount",
+        "demographicsGender": "Demographics (gender)"
+      },
+      "attendance": {
+        "attendanceRecords": "Attendance records",
+        "inSelectedPeriod": "In selected period",
+        "presentRate": "Present rate",
+        "totalWorkedHours": "Total worked hours",
+        "sumAcrossEmployees": "Sum across all employees",
+        "today": "Today",
+        "presentToday": "Present today",
+        "statusBreakdown": "Status breakdown",
+        "status": "Status",
+        "count": "Count",
+        "percent": "%",
+        "noAttendanceRecords": "No attendance records in this period.",
+        "todaysBreakdown": "Today's breakdown",
+        "absenceLateTop10": "Absence & late — top 10",
+        "employee": "Employee",
+        "absentDays": "Absent days",
+        "lateDays": "Late days",
+        "noAbsences": "No absences or late check-ins in this period."
+      },
+      "leave": {
+        "leaveUsageByType": "Leave usage by type",
+        "daysUsed": "Days used",
+        "departmentLeave": "Department leave",
+        "absenceTrend": "Absence trend — last 6 months",
+        "month": "Month",
+        "totalLeaveDays": "Total leave days",
+        "noApprovedLeave": "No approved leave in the last 6 months.",
+        "leaveBalancesYear": "Leave balances — {year}",
+        "employee": "Employee",
+        "leaveType": "Leave type",
+        "allocated": "Allocated",
+        "used": "Used",
+        "remaining": "Remaining",
+        "noBalances": "No leave balances set up for {year}."
+      },
+      "payroll": {
+        "grossEarnings": "Gross earnings",
+        "totalDeductions": "Total deductions",
+        "netPay": "Net pay",
+        "payslips": "Payslips",
+        "earningsBreakdown": "Earnings breakdown (incl. allowances & bonuses)",
+        "component": "Component",
+        "total": "Total",
+        "noEarnings": "No earning line items for this pay run.",
+        "deductionsBreakdown": "Deductions breakdown (incl. tax)",
+        "noDeductions": "No deduction line items for this pay run.",
+        "departmentPayroll": "Department payroll",
+        "salaryExpenseTrend": "Salary expense trend",
+        "period": "Period",
+        "status": "Status",
+        "noPayRunsTitle": "No pay runs yet",
+        "noPayRunsDescription": "Payroll reports will appear once at least one pay run has been created."
+      },
+      "recruitment": {
+        "openPositions": "Open positions",
+        "totalCandidates": "Total candidates",
+        "hired": "Hired",
+        "hiringRate": "Hiring rate",
+        "avgTimeToHire": "Avg. time to hire",
+        "avgTimeToHireValue": "{days} days",
+        "approxBasedOnLastUpdate": "Approximate — based on last status update, not a full history",
+        "openPositionsCard": "Open positions",
+        "noOpenPositionsTitle": "No open positions",
+        "noOpenPositionsDescription": "All positions are currently closed.",
+        "title": "Title",
+        "department": "Department",
+        "location": "Location",
+        "type": "Type",
+        "hiringManager": "Hiring manager",
+        "candidatePipeline": "Candidate pipeline",
+        "recruitmentSource": "Recruitment source"
+      },
+      "shared": {
+        "count": "Count",
+        "name": "Name",
+        "noDataYet": "No data yet."
+      }
     }
   }
 }
