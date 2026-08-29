@@ -403,6 +403,21 @@
       "licenses": "التراخيص",
       "certificates": "الشهادات",
       "other": "أخرى"
+    },
+    "loanType": {
+      "loan": "قرض",
+      "advance": "سلفة"
+    },
+    "loanStatus": {
+      "active": "نشط",
+      "completed": "مكتمل",
+      "cancelled": "ملغى"
+    },
+    "installmentStatus": {
+      "pending": "معلّق",
+      "deducted": "مخصوم",
+      "paid_manually": "مدفوع يدويًا",
+      "waived": "معفى"
     }
   },
   "modules": {
@@ -831,6 +846,88 @@
       "pendingApprovalMessage": "تم الحفظ. تغيير تاريخ ميلادك بانتظار موافقة الموارد البشرية.",
       "changeRequestWithdrawn": "تم سحب طلب التغيير",
       "withdraw": "سحب"
+    },
+    "payroll": {
+      "salaryStructures": {
+        "basicSalary": "الراتب الأساسي",
+        "effectiveFrom": "سارٍ من",
+        "noEmployeesTitle": "لا يوجد موظفون للدفع لهم",
+        "noEmployeesDescription": "سيظهر الموظفون النشطون هنا بمجرد إضافتهم.",
+        "notSet": "غير محدد",
+        "setSalary": "تحديد الراتب",
+        "noComponents": "لم يتم إعداد أي بنود إيراد/خصم بعد — سيتم دفع الراتب الأساسي فقط لهذا الموظف.",
+        "earning": "إيراد",
+        "deduction": "خصم",
+        "fixedAmount": "مبلغ ثابت",
+        "percentOfBasic": "% من الراتب الأساسي",
+        "structureSaved": "تم حفظ هيكل الراتب"
+      },
+      "payRuns": {
+        "newPayRun": "دورة رواتب جديدة",
+        "period": "الفترة",
+        "employeesPaid": "الموظفون الذين تم دفع رواتبهم",
+        "totalNetPay": "إجمالي صافي الراتب",
+        "noRunsTitle": "لا توجد دورات رواتب بعد",
+        "noRunsDescription": "قم بإعداد هياكل الرواتب لموظفيك، ثم شغّل الرواتب لفترة معينة.",
+        "month": "الشهر",
+        "year": "السنة",
+        "runningPayroll": "جارٍ تشغيل الرواتب...",
+        "runPayroll": "تشغيل الرواتب",
+        "createdSkipped": "تم إنشاء دورة الرواتب — تم دفع {generated}، وتخطي {skipped} (لا يوجد هيكل راتب أو أيام عمل).",
+        "createdSuccess": "تم إنشاء دورة رواتب لـ {count} موظف",
+        "recomputedSkipped": "تم إعادة الحساب — تم دفع {generated}، وتخطي {skipped}.",
+        "recomputedSuccess": "تمت إعادة الحساب لـ {count} موظف",
+        "finalized": "تم اعتماد دورة الرواتب",
+        "markedPaid": "تم وضع علامة \"مدفوعة\" على دورة الرواتب",
+        "recompute": "إعادة الحساب",
+        "finalize": "اعتماد",
+        "finalizing": "جارٍ الاعتماد...",
+        "markAsPaid": "وضع علامة مدفوعة",
+        "negativeNetPayWarning": "{count, plural, one {تم إصدار # قسيمة راتب} other {تم إصدار # قسائم راتب}} بصافي راتب سالب — تجاوزت الخصومات الثابتة ما تم كسبه في هذه الفترة. راجع قبل الاعتماد.",
+        "employee": "الموظف",
+        "basic": "الأساسي",
+        "gross": "الإجمالي",
+        "deductions": "الخصومات",
+        "netPay": "صافي الراتب",
+        "paidWorkingDays": "أيام العمل المدفوعة / الإجمالية",
+        "unpaid": "غير مدفوعة",
+        "noPayslipsTitle": "لا توجد قسائم رواتب في دورة الرواتب هذه",
+        "noPayslipsDescription": "تم تخطي جميع الموظفين المؤهلين — تحقق من إعداد هياكل الرواتب.",
+        "totalNetPaySummary": "إجمالي صافي الراتب: {amount} عبر {count, plural, one {# موظف} other {# موظفين}}",
+        "finalizePayRun": "اعتماد دورة الرواتب",
+        "finalizeConfirm": "يؤدي الاعتماد إلى قفل الفترة وأرقام كل قسيمة راتب — لن تتمكن من إعادة الحساب بعد ذلك. هل تريد المتابعة؟",
+        "markPayRunPaid": "وضع علامة مدفوعة على دورة الرواتب",
+        "markPaidConfirm": "يؤكد هذا أن جميع قسائم الرواتب البالغ عددها {count} في هذه الدورة قد تم دفعها فعليًا. هل تريد المتابعة؟",
+        "deduction": "خصم"
+      },
+      "loans": {
+        "newLoan": "قرض جديد",
+        "employee": "الموظف",
+        "type": "النوع",
+        "principal": "أصل المبلغ",
+        "outstanding": "المتبقي",
+        "noLoansTitle": "لا توجد قروض أو سلف بعد",
+        "noLoansDescription": "أصدر قرضًا أو سلفة راتب لبدء تتبع سداده.",
+        "chooseEmployee": "اختر موظفًا",
+        "principalAmount": "أصل المبلغ",
+        "installments": "عدد الأقساط",
+        "previewLine": "≈ {amount} شهريًا × {count, plural, one {# قسط} other {# أقساط}}، بدءًا من الشهر أدناه.",
+        "firstInstallmentDueDate": "تاريخ استحقاق القسط الأول",
+        "reasonOptional": "السبب (اختياري)",
+        "creating": "جارٍ الإنشاء...",
+        "createLoan": "إنشاء القرض",
+        "loanCreated": "تم إنشاء القرض",
+        "reason": "السبب",
+        "dueDate": "تاريخ الاستحقاق",
+        "amount": "المبلغ",
+        "markPaid": "وضع علامة مدفوع",
+        "installmentMarkedPaid": "تم وضع علامة \"مدفوع\" على القسط",
+        "cancelLoan": "إلغاء القرض",
+        "cancelling": "جارٍ الإلغاء...",
+        "loanCancelled": "تم إلغاء القرض",
+        "cancelConfirm": "سيؤدي هذا إلى إعفاء جميع الأقساط المعلّقة المتبقية — لن يتم خصمها بعد الآن من قسائم الرواتب المستقبلية. لا يمكن التراجع عن هذا الإجراء.",
+        "back": "رجوع"
+      }
     }
   }
 }

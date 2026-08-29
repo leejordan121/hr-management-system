@@ -403,6 +403,21 @@
       "licenses": "Licences",
       "certificates": "Certificats",
       "other": "Autre"
+    },
+    "loanType": {
+      "loan": "Prêt",
+      "advance": "Avance"
+    },
+    "loanStatus": {
+      "active": "Actif",
+      "completed": "Terminé",
+      "cancelled": "Annulé"
+    },
+    "installmentStatus": {
+      "pending": "En attente",
+      "deducted": "Déduit",
+      "paid_manually": "Payé manuellement",
+      "waived": "Exonéré"
     }
   },
   "modules": {
@@ -831,6 +846,88 @@
       "pendingApprovalMessage": "Enregistré. Votre changement de date de naissance est en attente d'approbation des RH.",
       "changeRequestWithdrawn": "Demande de changement retirée",
       "withdraw": "Retirer"
+    },
+    "payroll": {
+      "salaryStructures": {
+        "basicSalary": "Salaire de base",
+        "effectiveFrom": "Effectif à partir du",
+        "noEmployeesTitle": "Aucun employé à payer",
+        "noEmployeesDescription": "Les employés actifs apparaîtront ici une fois ajoutés.",
+        "notSet": "Non défini",
+        "setSalary": "Définir le salaire",
+        "noComponents": "Aucun élément de gain/déduction encore configuré — cet employé sera simplement payé son salaire de base.",
+        "earning": "gain",
+        "deduction": "déduction",
+        "fixedAmount": "montant fixe",
+        "percentOfBasic": "% du salaire de base",
+        "structureSaved": "Structure salariale enregistrée"
+      },
+      "payRuns": {
+        "newPayRun": "Nouvelle paie",
+        "period": "Période",
+        "employeesPaid": "Employés payés",
+        "totalNetPay": "Total net à payer",
+        "noRunsTitle": "Aucune paie pour le moment",
+        "noRunsDescription": "Configurez les structures salariales de vos employés, puis exécutez la paie pour une période.",
+        "month": "Mois",
+        "year": "Année",
+        "runningPayroll": "Exécution de la paie...",
+        "runPayroll": "Exécuter la paie",
+        "createdSkipped": "Paie créée — {generated} payés, {skipped} ignorés (aucune structure salariale ou aucun jour ouvré).",
+        "createdSuccess": "Paie créée pour {count} employés",
+        "recomputedSkipped": "Recalculé — {generated} payés, {skipped} ignorés.",
+        "recomputedSuccess": "Recalculé pour {count} employés",
+        "finalized": "Paie finalisée",
+        "markedPaid": "Paie marquée comme payée",
+        "recompute": "Recalculer",
+        "finalize": "Finaliser",
+        "finalizing": "Finalisation...",
+        "markAsPaid": "Marquer comme payée",
+        "negativeNetPayWarning": "{count, plural, one {# bulletin de paie a} other {# bulletins de paie ont}} donné un net à payer négatif — les déductions fixes ont dépassé ce qui a été gagné cette période. À vérifier avant de finaliser.",
+        "employee": "Employé",
+        "basic": "Base",
+        "gross": "Brut",
+        "deductions": "Déductions",
+        "netPay": "Net à payer",
+        "paidWorkingDays": "Jours payés / ouvrés",
+        "unpaid": "non payé",
+        "noPayslipsTitle": "Aucun bulletin de paie dans cette paie",
+        "noPayslipsDescription": "Tous les employés éligibles ont été ignorés — vérifiez que les structures salariales sont configurées.",
+        "totalNetPaySummary": "Total net à payer : {amount} pour {count, plural, one {# employé} other {# employés}}",
+        "finalizePayRun": "Finaliser la paie",
+        "finalizeConfirm": "La finalisation verrouille la période et les chiffres de chaque bulletin de paie — vous ne pourrez plus recalculer après cela. Continuer ?",
+        "markPayRunPaid": "Marquer la paie comme payée",
+        "markPaidConfirm": "Confirme que les {count} bulletins de paie de cette paie ont bien été payés. Continuer ?",
+        "deduction": "déduction"
+      },
+      "loans": {
+        "newLoan": "Nouveau prêt",
+        "employee": "Employé",
+        "type": "Type",
+        "principal": "Principal",
+        "outstanding": "Restant dû",
+        "noLoansTitle": "Aucun prêt ni avance pour le moment",
+        "noLoansDescription": "Accordez un prêt ou une avance sur salaire pour commencer à suivre son remboursement.",
+        "chooseEmployee": "Choisir un employé",
+        "principalAmount": "Montant principal",
+        "installments": "Échéances",
+        "previewLine": "≈ {amount} par mois × {count, plural, one {# échéance} other {# échéances}}, à partir du mois ci-dessous.",
+        "firstInstallmentDueDate": "Date d'échéance de la première mensualité",
+        "reasonOptional": "Motif (optionnel)",
+        "creating": "Création...",
+        "createLoan": "Créer le prêt",
+        "loanCreated": "Prêt créé",
+        "reason": "Motif",
+        "dueDate": "Date d'échéance",
+        "amount": "Montant",
+        "markPaid": "Marquer payée",
+        "installmentMarkedPaid": "Échéance marquée comme payée",
+        "cancelLoan": "Annuler le prêt",
+        "cancelling": "Annulation...",
+        "loanCancelled": "Prêt annulé",
+        "cancelConfirm": "Cela annule toutes les échéances en attente restantes — elles ne seront plus déduites des futurs bulletins de paie. Cette action est irréversible.",
+        "back": "Retour"
+      }
     }
   }
 }

@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Banknote, Plus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
@@ -41,7 +42,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PAY_RUN_STATUS_LABELS, type PayRun, type PayRunStatus } from "@/lib/types/payroll";
+import type { PayRun, PayRunStatus } from "@/lib/types/payroll";
 import { payRunPeriodSchema, type PayRunPeriodInput } from "@/lib/validations/payroll";
 import type { VariantProps } from "class-variance-authority";
 
@@ -55,24 +56,18 @@ const STATUS_BADGE_VARIANT: Record<PayRunStatus, BadgeVariant> = {
   paid: "success",
 };
 
-const MONTH_LABELS: Record<number, string> = {
-  1: "January",
-  2: "February",
-  3: "March",
-  4: "April",
-  5: "May",
-  6: "June",
-  7: "July",
-  8: "August",
-  9: "September",
-  10: "October",
-  11: "November",
-  12: "December",
-};
+function getMonthLabels(locale: string): Record<number, string> {
+  const formatter = new Intl.DateTimeFormat(locale, { month: "long" });
+  const labels: Record<number, string> = {};
+  for (let month = 0; month < 12; month++) {
+    labels[month + 1] = formatter.format(new Date(2000, month, 1));
+  }
+  return labels;
+}
 
-function formatPeriod(periodStart: string): string {
+function formatPeriod(periodStart: string, monthLabels: Record<number, string>): string {
   const date = new Date(`${periodStart}T00:00:00`);
-  return `${MONTH_LABELS[date.getMonth() + 1]} ${date.getFullYear()}`;
+  return `${monthLabels[date.getMonth() + 1]} ${date.getFullYear()}`;
 }
 
 export function PayRunsManager({
@@ -84,7 +79,13 @@ export function PayRunsManager({
   summaryByRunId: Record<string, { count: number; totalNetPay: number }>;
   currency: string;
 }) {
+  const t = useTranslations("modules.payroll.payRuns");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.payRun");
+  const locale = useLocale();
   const [formOpen, setFormOpen] = useState(false);
+
+  const monthLabels = useMemo(() => getMonthLabels(locale), [locale]);
 
   const formatAmount = useMemo(() => {
     const formatter = new Intl.NumberFormat(undefined, { style: "currency", currency });
@@ -96,7 +97,7 @@ export function PayRunsManager({
       <div className="flex justify-end">
         <Button onClick={() => setFormOpen(true)}>
           <Plus />
-          New pay run
+          {t("newPayRun")}
         </Button>
       </div>
 
@@ -104,10 +105,10 @@ export function PayRunsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Period</TableHead>
-              <TableHead>Employees paid</TableHead>
-              <TableHead>Total net pay</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("period")}</TableHead>
+              <TableHead>{t("employeesPaid")}</TableHead>
+              <TableHead>{t("totalNetPay")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -116,8 +117,8 @@ export function PayRunsManager({
                 <TableCell colSpan={4}>
                   <EmptyState
                     icon={Banknote}
-                    title="No pay runs yet"
-                    description="Set up salary structures for your employees, then run payroll for a period."
+                    title={t("noRunsTitle")}
+                    description={t("noRunsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -128,7 +129,7 @@ export function PayRunsManager({
                   <TableRow key={run.id} className="cursor-pointer">
                     <TableCell className="font-medium">
                       <Link href={`/payroll/runs/${run.id}`} className="block">
-                        {formatPeriod(run.period_start)}
+                        {formatPeriod(run.period_start, monthLabels)}
                       </Link>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
@@ -144,7 +145,7 @@ export function PayRunsManager({
                     <TableCell>
                       <Link href={`/payroll/runs/${run.id}`} className="block">
                         <Badge variant={STATUS_BADGE_VARIANT[run.status]}>
-                          {PAY_RUN_STATUS_LABELS[run.status]}
+                          {tStatus(run.status)}
                         </Badge>
                       </Link>
                     </TableCell>
@@ -156,7 +157,7 @@ export function PayRunsManager({
         </Table>
       </div>
 
-      <NewPayRunDialog open={formOpen} onOpenChange={setFormOpen} />
+      <NewPayRunDialog open={formOpen} onOpenChange={setFormOpen} monthLabels={monthLabels} />
     </div>
   );
 }
@@ -164,10 +165,13 @@ export function PayRunsManager({
 function NewPayRunDialog({
   open,
   onOpenChange,
+  monthLabels,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  monthLabels: Record<number, string>;
 }) {
+  const t = useTranslations("modules.payroll.payRuns");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const now = new Date();
@@ -186,10 +190,10 @@ function NewPayRunDialog({
       }
       if (result.skipped.length > 0) {
         toast.warning(
-          `Pay run created — ${result.generated} paid, ${result.skipped.length} skipped (no salary structure or no working days).`,
+          t("createdSkipped", { generated: result.generated, skipped: result.skipped.length }),
         );
       } else {
-        toast.success(`Pay run created for ${result.generated} employees`);
+        toast.success(t("createdSuccess", { count: result.generated }));
       }
       onOpenChange(false);
       router.push(`/payroll/runs/${result.payRunId}`);
@@ -202,7 +206,7 @@ function NewPayRunDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>New pay run</DialogTitle>
+          <DialogTitle>{t("newPayRun")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -212,9 +216,9 @@ function NewPayRunDialog({
                 name="month"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Month</FormLabel>
+                    <FormLabel>{t("month")}</FormLabel>
                     <Select
-                      items={MONTH_LABELS}
+                      items={monthLabels}
                       value={String(field.value)}
                       onValueChange={(value) => field.onChange(Number(value))}
                     >
@@ -224,7 +228,7 @@ function NewPayRunDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.entries(MONTH_LABELS).map(([value, label]) => (
+                        {Object.entries(monthLabels).map(([value, label]) => (
                           <SelectItem key={value} value={value}>
                             {label}
                           </SelectItem>
@@ -240,7 +244,7 @@ function NewPayRunDialog({
                 name="year"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Year</FormLabel>
+                    <FormLabel>{t("year")}</FormLabel>
                     <Select
                       items={Object.fromEntries(years.map((y) => [y, String(y)]))}
                       value={String(field.value)}
@@ -266,7 +270,7 @@ function NewPayRunDialog({
             </div>
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Running payroll..." : "Run payroll"}
+                {isPending ? t("runningPayroll") : t("runPayroll")}
               </Button>
             </DialogFooter>
           </form>

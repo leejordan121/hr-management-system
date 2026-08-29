@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, Wallet } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -51,6 +52,8 @@ export function SalaryStructuresManager({
   itemsByStructureId: Record<string, SalaryStructureItem[]>;
   currency: string;
 }) {
+  const t = useTranslations("modules.payroll.salaryStructures");
+  const tc = useTranslations("common");
   const [editingEmployee, setEditingEmployee] = useState<PayrollEmployee | null>(null);
 
   const formatAmount = useMemo(() => {
@@ -64,9 +67,9 @@ export function SalaryStructuresManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Basic salary</TableHead>
-              <TableHead>Effective from</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("basicSalary")}</TableHead>
+              <TableHead>{t("effectiveFrom")}</TableHead>
               <TableHead className="w-32" />
             </TableRow>
           </TableHeader>
@@ -76,8 +79,8 @@ export function SalaryStructuresManager({
                 <TableCell colSpan={4}>
                   <EmptyState
                     icon={Wallet}
-                    title="No employees to pay"
-                    description="Active employees will show up here once added."
+                    title={t("noEmployeesTitle")}
+                    description={t("noEmployeesDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -90,7 +93,7 @@ export function SalaryStructuresManager({
                       {employee.full_name ?? employee.email}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {structure ? formatAmount(structure.basic_salary) : "Not set"}
+                      {structure ? formatAmount(structure.basic_salary) : t("notSet")}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {structure
@@ -109,7 +112,7 @@ export function SalaryStructuresManager({
                           onClick={() => setEditingEmployee(employee)}
                         >
                           <Pencil />
-                          {structure ? "Edit" : "Set salary"}
+                          {structure ? tc("edit") : t("setSalary")}
                         </Button>
                       </div>
                     </TableCell>
@@ -152,6 +155,8 @@ function SalaryStructureFormDialog({
   items: SalaryStructureItem[];
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.payroll.salaryStructures");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -172,7 +177,7 @@ function SalaryStructureFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Salary structure saved");
+      toast.success(t("structureSaved"));
       onOpenChange(false);
     });
   }
@@ -190,7 +195,7 @@ function SalaryStructureFormDialog({
               name="basic_salary"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Basic salary</FormLabel>
+                  <FormLabel>{t("basicSalary")}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -205,10 +210,7 @@ function SalaryStructureFormDialog({
             />
 
             {components.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No earning/deduction components set up yet — this employee will
-                just be paid their basic salary.
-              </p>
+              <p className="text-sm text-muted-foreground">{t("noComponents")}</p>
             ) : (
               <div className="space-y-3">
                 {components.map((component, index) => (
@@ -222,8 +224,10 @@ function SalaryStructureFormDialog({
                           {component.name}
                           <span className="text-muted-foreground">
                             {" "}
-                            ({component.component_type === "earning" ? "earning" : "deduction"},{" "}
-                            {component.calculation_type === "fixed" ? "fixed amount" : "% of basic"})
+                            ({component.component_type === "earning" ? t("earning") : t("deduction")},{" "}
+                            {component.calculation_type === "fixed"
+                              ? t("fixedAmount")
+                              : t("percentOfBasic")})
                           </span>
                         </FormLabel>
                         <FormControl>
@@ -244,7 +248,7 @@ function SalaryStructureFormDialog({
 
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save"}
+                {isPending ? tc("saving") : tc("save")}
               </Button>
             </DialogFooter>
           </form>

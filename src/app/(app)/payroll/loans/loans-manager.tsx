@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { HandCoins, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -42,13 +43,11 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  INSTALLMENT_STATUS_LABELS,
-  LOAN_STATUS_LABELS,
-  LOAN_TYPE_LABELS,
   type EmployeeLoan,
   type LoanInstallment,
   type LoanInstallmentStatus,
   type LoanStatus,
+  type LoanType,
 } from "@/lib/types/loan";
 import { loanSchema, type LoanInput } from "@/lib/validations/loan";
 import type { VariantProps } from "class-variance-authority";
@@ -92,6 +91,10 @@ export function LoansManager({
   installmentsByLoanId: Record<string, LoanInstallment[]>;
   currency: string;
 }) {
+  const t = useTranslations("modules.payroll.loans");
+  const tc = useTranslations("common");
+  const tLoanType = useTranslations("statusLabels.loanType");
+  const tLoanStatus = useTranslations("statusLabels.loanStatus");
   const [formOpen, setFormOpen] = useState(false);
   const [viewingLoan, setViewingLoan] = useState<LoanRow | null>(null);
 
@@ -110,7 +113,7 @@ export function LoansManager({
       <div className="flex justify-end">
         <Button onClick={() => setFormOpen(true)} disabled={employees.length === 0}>
           <Plus />
-          New loan
+          {t("newLoan")}
         </Button>
       </div>
 
@@ -118,11 +121,11 @@ export function LoansManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Principal</TableHead>
-              <TableHead>Outstanding</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("employee")}</TableHead>
+              <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("principal")}</TableHead>
+              <TableHead>{t("outstanding")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -131,8 +134,8 @@ export function LoansManager({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={HandCoins}
-                    title="No loans or advances yet"
-                    description="Issue a loan or salary advance to start tracking its repayment."
+                    title={t("noLoansTitle")}
+                    description={t("noLoansDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -142,12 +145,12 @@ export function LoansManager({
                   <TableCell className="font-medium">
                     {loan.employees?.full_name ?? loan.employees?.email ?? "—"}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{LOAN_TYPE_LABELS[loan.loan_type]}</TableCell>
+                  <TableCell className="text-muted-foreground">{tLoanType(loan.loan_type)}</TableCell>
                   <TableCell className="text-muted-foreground">{formatAmount(loan.principal_amount)}</TableCell>
                   <TableCell className="text-muted-foreground">{formatAmount(outstandingBalance(loan))}</TableCell>
                   <TableCell>
                     <Badge variant={LOAN_STATUS_BADGE_VARIANT[loan.status]}>
-                      {LOAN_STATUS_LABELS[loan.status]}
+                      {tLoanStatus(loan.status)}
                     </Badge>
                   </TableCell>
                 </TableRow>
@@ -180,6 +183,8 @@ function LoanFormDialog({
   onOpenChange: (open: boolean) => void;
   employees: LoanEmployee[];
 }) {
+  const t = useTranslations("modules.payroll.loans");
+  const tLoanType = useTranslations("statusLabels.loanType");
   const [isPending, startTransition] = useTransition();
 
   const employeeItems = Object.fromEntries(employees.map((e) => [e.id, e.full_name ?? e.email]));
@@ -208,7 +213,7 @@ function LoanFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Loan created");
+      toast.success(t("loanCreated"));
       onOpenChange(false);
     });
   }
@@ -217,7 +222,7 @@ function LoanFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>New loan</DialogTitle>
+          <DialogTitle>{t("newLoan")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -226,11 +231,11 @@ function LoanFormDialog({
               name="employee_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Employee</FormLabel>
+                  <FormLabel>{t("employee")}</FormLabel>
                   <Select items={employeeItems} value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose an employee" />
+                        <SelectValue placeholder={t("chooseEmployee")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -250,7 +255,7 @@ function LoanFormDialog({
               name="loan_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Type</FormLabel>
+                  <FormLabel>{t("type")}</FormLabel>
                   <Select
                     items={{ loan: "Loan", advance: "Advance" }}
                     value={field.value}
@@ -262,8 +267,8 @@ function LoanFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="loan">Loan</SelectItem>
-                      <SelectItem value="advance">Advance</SelectItem>
+                      <SelectItem value="loan">{tLoanType("loan" satisfies LoanType)}</SelectItem>
+                      <SelectItem value="advance">{tLoanType("advance" satisfies LoanType)}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -276,7 +281,7 @@ function LoanFormDialog({
                 name="principal_amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Principal amount</FormLabel>
+                    <FormLabel>{t("principalAmount")}</FormLabel>
                     <FormControl>
                       <Input {...field} type="number" step="0.01" value={field.value as number} />
                     </FormControl>
@@ -289,7 +294,7 @@ function LoanFormDialog({
                 name="installment_count"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Installments</FormLabel>
+                    <FormLabel>{t("installments")}</FormLabel>
                     <FormControl>
                       <Input {...field} type="number" value={field.value as number} />
                     </FormControl>
@@ -300,8 +305,13 @@ function LoanFormDialog({
             </div>
             {previewAmount !== null && (
               <p className="text-sm text-muted-foreground">
-                ≈ {previewAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{" "}
-                per month × {count} installment{count === 1 ? "" : "s"}, starting the month below.
+                {t("previewLine", {
+                  amount: previewAmount.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }),
+                  count,
+                })}
               </p>
             )}
             <FormField
@@ -309,7 +319,7 @@ function LoanFormDialog({
               name="start_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>First installment due date</FormLabel>
+                  <FormLabel>{t("firstInstallmentDueDate")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -322,7 +332,7 @@ function LoanFormDialog({
               name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reason (optional)</FormLabel>
+                  <FormLabel>{t("reasonOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -332,7 +342,7 @@ function LoanFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Creating..." : "Create loan"}
+                {isPending ? t("creating") : t("createLoan")}
               </Button>
             </DialogFooter>
           </form>
@@ -353,6 +363,10 @@ export function LoanDetailDialog({
   formatAmount: (n: number) => string;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.payroll.loans");
+  const tc = useTranslations("common");
+  const tLoanType = useTranslations("statusLabels.loanType");
+  const tInstallmentStatus = useTranslations("statusLabels.installmentStatus");
   const [isPending, startTransition] = useTransition();
   const [confirmingCancel, setConfirmingCancel] = useState(false);
 
@@ -360,7 +374,7 @@ export function LoanDetailDialog({
     startTransition(async () => {
       const result = await markInstallmentPaidManually(installmentId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Installment marked paid");
+      else toast.success(t("installmentMarkedPaid"));
     });
   }
 
@@ -371,7 +385,7 @@ export function LoanDetailDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Loan cancelled");
+      toast.success(t("loanCancelled"));
       setConfirmingCancel(false);
       onOpenChange(false);
     });
@@ -386,16 +400,16 @@ export function LoanDetailDialog({
           </DialogHeader>
           <div className="space-y-1 text-sm">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Type</span>
-              <span>{LOAN_TYPE_LABELS[loan.loan_type]}</span>
+              <span className="text-muted-foreground">{t("type")}</span>
+              <span>{tLoanType(loan.loan_type)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Principal</span>
+              <span className="text-muted-foreground">{t("principal")}</span>
               <span>{formatAmount(loan.principal_amount)}</span>
             </div>
             {loan.reason && (
               <div className="flex justify-between gap-4">
-                <span className="text-muted-foreground">Reason</span>
+                <span className="text-muted-foreground">{t("reason")}</span>
                 <span className="text-right">{loan.reason}</span>
               </div>
             )}
@@ -406,9 +420,9 @@ export function LoanDetailDialog({
               <TableHeader>
                 <TableRow>
                   <TableHead>#</TableHead>
-                  <TableHead>Due date</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{t("dueDate")}</TableHead>
+                  <TableHead>{t("amount")}</TableHead>
+                  <TableHead>{tc("status")}</TableHead>
                   <TableHead className="w-24" />
                 </TableRow>
               </TableHeader>
@@ -420,7 +434,7 @@ export function LoanDetailDialog({
                     <TableCell className="text-muted-foreground">{formatAmount(installment.amount)}</TableCell>
                     <TableCell>
                       <Badge variant={INSTALLMENT_STATUS_BADGE_VARIANT[installment.status]}>
-                        {INSTALLMENT_STATUS_LABELS[installment.status]}
+                        {tInstallmentStatus(installment.status)}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -431,7 +445,7 @@ export function LoanDetailDialog({
                           disabled={isPending}
                           onClick={() => handleMarkPaid(installment.id)}
                         >
-                          Mark paid
+                          {t("markPaid")}
                         </Button>
                       )}
                     </TableCell>
@@ -444,7 +458,7 @@ export function LoanDetailDialog({
           <DialogFooter>
             {loan.status === "active" && (
               <Button variant="destructive" disabled={isPending} onClick={() => setConfirmingCancel(true)}>
-                Cancel loan
+                {t("cancelLoan")}
               </Button>
             )}
           </DialogFooter>
@@ -454,18 +468,15 @@ export function LoanDetailDialog({
       <Dialog open={confirmingCancel} onOpenChange={setConfirmingCancel}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Cancel loan</DialogTitle>
+            <DialogTitle>{t("cancelLoan")}</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            This waives every remaining pending installment — they&apos;ll no longer be
-            deducted from future payslips. This can&apos;t be undone.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("cancelConfirm")}</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmingCancel(false)} disabled={isPending}>
-              Back
+              {t("back")}
             </Button>
             <Button variant="destructive" disabled={isPending} onClick={handleCancel}>
-              {isPending ? "Cancelling..." : "Cancel loan"}
+              {isPending ? t("cancelling") : t("cancelLoan")}
             </Button>
           </DialogFooter>
         </DialogContent>

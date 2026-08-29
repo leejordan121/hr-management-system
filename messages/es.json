@@ -403,6 +403,21 @@
       "licenses": "Licencias",
       "certificates": "Certificados",
       "other": "Otro"
+    },
+    "loanType": {
+      "loan": "Préstamo",
+      "advance": "Anticipo"
+    },
+    "loanStatus": {
+      "active": "Activo",
+      "completed": "Completado",
+      "cancelled": "Cancelado"
+    },
+    "installmentStatus": {
+      "pending": "Pendiente",
+      "deducted": "Deducido",
+      "paid_manually": "Pagado manualmente",
+      "waived": "Condonado"
     }
   },
   "modules": {
@@ -831,6 +846,88 @@
       "pendingApprovalMessage": "Guardado. Tu cambio de fecha de nacimiento está pendiente de aprobación de RR. HH.",
       "changeRequestWithdrawn": "Solicitud de cambio retirada",
       "withdraw": "Retirar"
+    },
+    "payroll": {
+      "salaryStructures": {
+        "basicSalary": "Salario base",
+        "effectiveFrom": "Vigente desde",
+        "noEmployeesTitle": "No hay empleados para pagar",
+        "noEmployeesDescription": "Los empleados activos aparecerán aquí una vez añadidos.",
+        "notSet": "No establecido",
+        "setSalary": "Establecer salario",
+        "noComponents": "Aún no se han configurado componentes de ingresos/deducciones: a este empleado solo se le pagará su salario base.",
+        "earning": "ingreso",
+        "deduction": "deducción",
+        "fixedAmount": "monto fijo",
+        "percentOfBasic": "% del salario base",
+        "structureSaved": "Estructura salarial guardada"
+      },
+      "payRuns": {
+        "newPayRun": "Nueva nómina",
+        "period": "Período",
+        "employeesPaid": "Empleados pagados",
+        "totalNetPay": "Pago neto total",
+        "noRunsTitle": "Aún no hay nóminas",
+        "noRunsDescription": "Configura las estructuras salariales de tus empleados y luego ejecuta la nómina de un período.",
+        "month": "Mes",
+        "year": "Año",
+        "runningPayroll": "Ejecutando nómina...",
+        "runPayroll": "Ejecutar nómina",
+        "createdSkipped": "Nómina creada: {generated} pagados, {skipped} omitidos (sin estructura salarial o sin días laborables).",
+        "createdSuccess": "Nómina creada para {count} empleados",
+        "recomputedSkipped": "Recalculado: {generated} pagados, {skipped} omitidos.",
+        "recomputedSuccess": "Recalculado para {count} empleados",
+        "finalized": "Nómina finalizada",
+        "markedPaid": "Nómina marcada como pagada",
+        "recompute": "Recalcular",
+        "finalize": "Finalizar",
+        "finalizing": "Finalizando...",
+        "markAsPaid": "Marcar como pagada",
+        "negativeNetPayWarning": "{count, plural, one {# recibo de nómina resultó} other {# recibos de nómina resultaron}} en un pago neto negativo: las deducciones fijas superaron lo devengado en este período. Revisa antes de finalizar.",
+        "employee": "Empleado",
+        "basic": "Base",
+        "gross": "Bruto",
+        "deductions": "Deducciones",
+        "netPay": "Pago neto",
+        "paidWorkingDays": "Días pagados / laborables",
+        "unpaid": "no pagado",
+        "noPayslipsTitle": "No hay recibos de nómina en esta nómina",
+        "noPayslipsDescription": "Se omitió a todos los empleados elegibles: verifica que las estructuras salariales estén configuradas.",
+        "totalNetPaySummary": "Pago neto total: {amount} en {count, plural, one {# empleado} other {# empleados}}",
+        "finalizePayRun": "Finalizar nómina",
+        "finalizeConfirm": "Finalizar bloquea el período y las cifras de cada recibo de nómina; no podrás recalcular después de esto. ¿Continuar?",
+        "markPayRunPaid": "Marcar nómina como pagada",
+        "markPaidConfirm": "Confirma que los {count} recibos de nómina de esta ejecución se han pagado realmente. ¿Continuar?",
+        "deduction": "deducción"
+      },
+      "loans": {
+        "newLoan": "Nuevo préstamo",
+        "employee": "Empleado",
+        "type": "Tipo",
+        "principal": "Principal",
+        "outstanding": "Pendiente",
+        "noLoansTitle": "Aún no hay préstamos ni anticipos",
+        "noLoansDescription": "Emite un préstamo o anticipo salarial para empezar a seguir su reembolso.",
+        "chooseEmployee": "Elige un empleado",
+        "principalAmount": "Monto principal",
+        "installments": "Cuotas",
+        "previewLine": "≈ {amount} al mes × {count, plural, one {# cuota} other {# cuotas}}, empezando el mes indicado a continuación.",
+        "firstInstallmentDueDate": "Fecha de vencimiento de la primera cuota",
+        "reasonOptional": "Motivo (opcional)",
+        "creating": "Creando...",
+        "createLoan": "Crear préstamo",
+        "loanCreated": "Préstamo creado",
+        "reason": "Motivo",
+        "dueDate": "Fecha de vencimiento",
+        "amount": "Monto",
+        "markPaid": "Marcar pagado",
+        "installmentMarkedPaid": "Cuota marcada como pagada",
+        "cancelLoan": "Cancelar préstamo",
+        "cancelling": "Cancelando...",
+        "loanCancelled": "Préstamo cancelado",
+        "cancelConfirm": "Esto condona todas las cuotas pendientes restantes; ya no se deducirán de futuros recibos de nómina. Esto no se puede deshacer.",
+        "back": "Atrás"
+      }
     }
   }
 }

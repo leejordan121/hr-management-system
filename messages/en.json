@@ -403,6 +403,21 @@
       "licenses": "Licenses",
       "certificates": "Certificates",
       "other": "Other"
+    },
+    "loanType": {
+      "loan": "Loan",
+      "advance": "Advance"
+    },
+    "loanStatus": {
+      "active": "Active",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "installmentStatus": {
+      "pending": "Pending",
+      "deducted": "Deducted",
+      "paid_manually": "Paid manually",
+      "waived": "Waived"
     }
   },
   "modules": {
@@ -831,6 +846,88 @@
       "pendingApprovalMessage": "Saved. Your date of birth change is pending HR approval.",
       "changeRequestWithdrawn": "Change request withdrawn",
       "withdraw": "Withdraw"
+    },
+    "payroll": {
+      "salaryStructures": {
+        "basicSalary": "Basic salary",
+        "effectiveFrom": "Effective from",
+        "noEmployeesTitle": "No employees to pay",
+        "noEmployeesDescription": "Active employees will show up here once added.",
+        "notSet": "Not set",
+        "setSalary": "Set salary",
+        "noComponents": "No earning/deduction components set up yet — this employee will just be paid their basic salary.",
+        "earning": "earning",
+        "deduction": "deduction",
+        "fixedAmount": "fixed amount",
+        "percentOfBasic": "% of basic",
+        "structureSaved": "Salary structure saved"
+      },
+      "payRuns": {
+        "newPayRun": "New pay run",
+        "period": "Period",
+        "employeesPaid": "Employees paid",
+        "totalNetPay": "Total net pay",
+        "noRunsTitle": "No pay runs yet",
+        "noRunsDescription": "Set up salary structures for your employees, then run payroll for a period.",
+        "month": "Month",
+        "year": "Year",
+        "runningPayroll": "Running payroll...",
+        "runPayroll": "Run payroll",
+        "createdSkipped": "Pay run created — {generated} paid, {skipped} skipped (no salary structure or no working days).",
+        "createdSuccess": "Pay run created for {count} employees",
+        "recomputedSkipped": "Recomputed — {generated} paid, {skipped} skipped.",
+        "recomputedSuccess": "Recomputed for {count} employees",
+        "finalized": "Pay run finalized",
+        "markedPaid": "Pay run marked as paid",
+        "recompute": "Recompute",
+        "finalize": "Finalize",
+        "finalizing": "Finalizing...",
+        "markAsPaid": "Mark as paid",
+        "negativeNetPayWarning": "{count, plural, one {# payslip} other {# payslips}} came out to a negative net pay — fixed deductions exceeded what was earned this period. Review before finalizing.",
+        "employee": "Employee",
+        "basic": "Basic",
+        "gross": "Gross",
+        "deductions": "Deductions",
+        "netPay": "Net pay",
+        "paidWorkingDays": "Paid / working days",
+        "unpaid": "unpaid",
+        "noPayslipsTitle": "No payslips in this pay run",
+        "noPayslipsDescription": "Every eligible employee was skipped — check that salary structures are set up.",
+        "totalNetPaySummary": "Total net pay: {amount} across {count, plural, one {# employee} other {# employees}}",
+        "finalizePayRun": "Finalize pay run",
+        "finalizeConfirm": "Finalizing locks the period and every payslip's numbers — you won't be able to recompute after this. Continue?",
+        "markPayRunPaid": "Mark pay run as paid",
+        "markPaidConfirm": "Confirms that all {count} payslips in this run have actually been paid out. Continue?",
+        "deduction": "deduction"
+      },
+      "loans": {
+        "newLoan": "New loan",
+        "employee": "Employee",
+        "type": "Type",
+        "principal": "Principal",
+        "outstanding": "Outstanding",
+        "noLoansTitle": "No loans or advances yet",
+        "noLoansDescription": "Issue a loan or salary advance to start tracking its repayment.",
+        "chooseEmployee": "Choose an employee",
+        "principalAmount": "Principal amount",
+        "installments": "Installments",
+        "previewLine": "≈ {amount} per month × {count, plural, one {# installment} other {# installments}}, starting the month below.",
+        "firstInstallmentDueDate": "First installment due date",
+        "reasonOptional": "Reason (optional)",
+        "creating": "Creating...",
+        "createLoan": "Create loan",
+        "loanCreated": "Loan created",
+        "reason": "Reason",
+        "dueDate": "Due date",
+        "amount": "Amount",
+        "markPaid": "Mark paid",
+        "installmentMarkedPaid": "Installment marked paid",
+        "cancelLoan": "Cancel loan",
+        "cancelling": "Cancelling...",
+        "loanCancelled": "Loan cancelled",
+        "cancelConfirm": "This waives every remaining pending installment — they'll no longer be deducted from future payslips. This can't be undone.",
+        "back": "Back"
+      }
     }
   }
 }
