@@ -377,6 +377,13 @@
       "rejected": "Rechazado",
       "withdrawn": "Retirado"
     },
+    "calendarEntryType": {
+      "holiday": "Festivo",
+      "event": "Evento",
+      "leave": "De permiso",
+      "birthday": "Cumpleaños",
+      "anniversary": "Aniversario laboral"
+    },
     "approvalSubjectType": {
       "leave_request": "Permisos",
       "expense": "Gastos",
@@ -784,6 +791,24 @@
       "nothingAwaitingDescription": "Las solicitudes que requieren tu aprobación en Permisos, Gastos, Bajas y Registros de horas aparecerán aquí.",
       "decisionApproved": "Aprobado",
       "decisionRejected": "Rechazado"
+    },
+    "calendar": {
+      "today": "Hoy",
+      "newEvent": "Nuevo evento",
+      "nothingOnCalendar": "No hay nada en el calendario para este día.",
+      "addEventOnDay": "Añadir evento en este día",
+      "deleteEventTitle": "Eliminar evento",
+      "cantBeUndone": "Esto no se puede deshacer.",
+      "eventDeleted": "Evento eliminado",
+      "moreCount": "+{count} más",
+      "editEvent": "Editar evento",
+      "eventUpdated": "Evento actualizado",
+      "eventCreated": "Evento creado",
+      "branchOptional": "Sucursal (opcional)",
+      "departmentOptional": "Departamento (opcional)",
+      "none": "Ninguno",
+      "leaveEmptyHintEvent": "Deja tanto la sucursal como el departamento vacíos para un evento de toda la empresa.",
+      "createEvent": "Crear evento"
     }
   }
 }

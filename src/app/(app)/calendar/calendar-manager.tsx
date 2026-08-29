@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft, ChevronRight, MoreHorizontal, Plus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -52,8 +53,19 @@ import { companyEventSchema, type CompanyEventInput } from "@/lib/validations/co
 import { createCompanyEvent, deleteCompanyEvent, updateCompanyEvent } from "./actions";
 
 const NONE = "__none__";
-const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MAX_VISIBLE_PER_DAY = 3;
+
+// Jan 4, 1970 was a Sunday -- using a fixed reference week lets us derive
+// locale-correct short weekday names without pulling in a date library.
+function getWeekdayLabels(locale: string): string[] {
+  const formatter = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  return Array.from({ length: 7 }, (_, i) => formatter.format(new Date(1970, 0, 4 + i)));
+}
+
+function getMonthNames(locale: string): string[] {
+  const formatter = new Intl.DateTimeFormat(locale, { month: "long" });
+  return Array.from({ length: 12 }, (_, i) => formatter.format(new Date(2000, i, 1)));
+}
 
 const DOT_COLOR: Record<CalendarEntryType, string> = {
   holiday: "bg-rose-500",
@@ -76,28 +88,13 @@ function shiftMonth(year: number, month: number, delta: number) {
   return { year: y, month: m };
 }
 
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
 // Building a real Date (even a UTC one) and formatting it with
 // toLocaleDateString would interpret that instant in the browser's local
 // timezone, which can roll it back to the previous month -- same class of
 // bug fixed in business-days.ts. Since year/month are already known, there's
 // no need to go through Date at all.
-function monthLabel(year: number, month: number): string {
-  return `${MONTH_NAMES[month - 1]} ${year}`;
+function monthLabel(year: number, month: number, monthNames: string[]): string {
+  return `${monthNames[month - 1]} ${year}`;
 }
 
 function dayNumber(dateStr: string): number {
@@ -128,6 +125,12 @@ export function CalendarManager({
   const [editingEvent, setEditingEvent] = useState<CompanyEvent | null>(null);
   const [deletingEventId, setDeletingEventId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.calendar");
+  const tc = useTranslations("common");
+  const tsEntry = useTranslations("statusLabels.calendarEntryType");
+  const locale = useLocale();
+  const weekdayLabels = useMemo(() => getWeekdayLabels(locale), [locale]);
+  const monthNames = useMemo(() => getMonthNames(locale), [locale]);
 
   const companyEventsById = useMemo(
     () => new Map(companyEvents.map((e) => [e.id, e])),
@@ -167,7 +170,7 @@ export function CalendarManager({
       const result = await deleteCompanyEvent(eventId);
       if ("error" in result) toast.error(result.error);
       else {
-        toast.success("Event deleted");
+        toast.success(t("eventDeleted"));
         setDeletingEventId(null);
       }
     });
@@ -185,7 +188,7 @@ export function CalendarManager({
           >
             <ChevronLeft />
           </Link>
-          <h2 className="w-44 text-center text-lg font-semibold">{monthLabel(year, month)}</h2>
+          <h2 className="w-44 text-center text-lg font-semibold">{monthLabel(year, month, monthNames)}</h2>
           <Link
             href={`?year=${next.year}&month=${next.month}`}
             className={buttonVariants({ variant: "outline", size: "icon-sm" })}
@@ -194,14 +197,14 @@ export function CalendarManager({
           </Link>
           {currentYearMonth !== todayYearMonth && (
             <Link href="?" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-              Today
+              {t("today")}
             </Link>
           )}
         </div>
         {canManage && (
           <Button onClick={() => openCreateFor(today)}>
             <Plus />
-            New event
+            {t("newEvent")}
           </Button>
         )}
       </div>
@@ -210,14 +213,14 @@ export function CalendarManager({
         {(Object.keys(CALENDAR_ENTRY_LABELS) as CalendarEntryType[]).map((type) => (
           <span key={type} className="flex items-center gap-1.5">
             <span className={cn("size-2 rounded-full", DOT_COLOR[type])} />
-            {CALENDAR_ENTRY_LABELS[type]}
+            {tsEntry(type)}
           </span>
         ))}
       </div>
 
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <div className="grid grid-cols-7 border-b bg-muted/40">
-          {WEEKDAY_LABELS.map((label) => (
+          {weekdayLabels.map((label) => (
             <div key={label} className="p-2 text-center text-xs font-medium text-muted-foreground">
               {label}
             </div>
@@ -258,7 +261,7 @@ export function CalendarManager({
                       </div>
                     ))}
                     {overflow > 0 && (
-                      <div className="text-[10px] text-muted-foreground">+{overflow} more</div>
+                      <div className="text-[10px] text-muted-foreground">{t("moreCount", { count: overflow })}</div>
                     )}
                   </div>
                 </button>
@@ -282,7 +285,7 @@ export function CalendarManager({
             </DialogTitle>
           </DialogHeader>
           {dayDialogEntries.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nothing on the calendar for this day.</p>
+            <p className="text-sm text-muted-foreground">{t("nothingOnCalendar")}</p>
           ) : (
             <div className="space-y-2">
               {dayDialogEntries.map((entry) => (
@@ -292,7 +295,7 @@ export function CalendarManager({
                     <div>
                       <p className="text-sm">{entry.label}</p>
                       <p className="text-xs text-muted-foreground">
-                        {CALENDAR_ENTRY_LABELS[entry.type]}
+                        {tsEntry(entry.type)}
                       </p>
                     </div>
                   </div>
@@ -303,13 +306,13 @@ export function CalendarManager({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => openEditFor(entry)}>
-                          Edit
+                          {tc("edit")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => setDeletingEventId(entry.id)}
                         >
-                          Delete
+                          {tc("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -322,7 +325,7 @@ export function CalendarManager({
             <DialogFooter>
               <Button variant="outline" onClick={() => openCreateFor(selectedDate)}>
                 <Plus />
-                Add event on this day
+                {t("addEventOnDay")}
               </Button>
             </DialogFooter>
           )}
@@ -350,19 +353,19 @@ export function CalendarManager({
       <Dialog open={!!deletingEventId} onOpenChange={(open) => !open && setDeletingEventId(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete event</DialogTitle>
+            <DialogTitle>{t("deleteEventTitle")}</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">This can&apos;t be undone.</p>
+          <p className="text-sm text-muted-foreground">{t("cantBeUndone")}</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingEventId(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
               disabled={isPending}
               onClick={() => deletingEventId && handleDelete(deletingEventId)}
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -388,6 +391,8 @@ function EventFormDialog({
 }) {
   const [isPending, startTransition] = useTransition();
   const eventId = existingEvent?.id ?? null;
+  const t = useTranslations("modules.calendar");
+  const tc = useTranslations("common");
 
   const form = useForm({
     resolver: zodResolver(companyEventSchema),
@@ -401,12 +406,12 @@ function EventFormDialog({
   });
 
   const branchItems = useMemo(
-    () => ({ [NONE]: "None", ...Object.fromEntries(branches.map((b) => [b.id, b.name])) }),
-    [branches],
+    () => ({ [NONE]: t("none"), ...Object.fromEntries(branches.map((b) => [b.id, b.name])) }),
+    [branches, t],
   );
   const departmentItems = useMemo(
-    () => ({ [NONE]: "None", ...Object.fromEntries(departments.map((d) => [d.id, d.name])) }),
-    [departments],
+    () => ({ [NONE]: t("none"), ...Object.fromEntries(departments.map((d) => [d.id, d.name])) }),
+    [departments, t],
   );
 
   function onSubmit(values: CompanyEventInput) {
@@ -418,7 +423,7 @@ function EventFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(eventId ? "Event updated" : "Event created");
+      toast.success(eventId ? t("eventUpdated") : t("eventCreated"));
       onOpenChange(false);
     });
   }
@@ -427,7 +432,7 @@ function EventFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{eventId ? "Edit event" : "New event"}</DialogTitle>
+          <DialogTitle>{eventId ? t("editEvent") : t("newEvent")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -436,7 +441,7 @@ function EventFormDialog({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Title</FormLabel>
+                  <FormLabel>{tc("title")}</FormLabel>
                   <FormControl>
                     <Input placeholder="All-hands meeting" {...field} />
                   </FormControl>
@@ -449,7 +454,7 @@ function EventFormDialog({
               name="event_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Date</FormLabel>
+                  <FormLabel>{tc("date")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -463,7 +468,7 @@ function EventFormDialog({
                 name="branch_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Branch (optional)</FormLabel>
+                    <FormLabel>{t("branchOptional")}</FormLabel>
                     <Select
                       items={branchItems}
                       value={field.value || NONE}
@@ -475,7 +480,7 @@ function EventFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {branches.map((branch) => (
                           <SelectItem key={branch.id} value={branch.id}>
                             {branch.name}
@@ -492,7 +497,7 @@ function EventFormDialog({
                 name="department_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Department (optional)</FormLabel>
+                    <FormLabel>{t("departmentOptional")}</FormLabel>
                     <Select
                       items={departmentItems}
                       value={field.value || NONE}
@@ -504,7 +509,7 @@ function EventFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {departments.map((dept) => (
                           <SelectItem key={dept.id} value={dept.id}>
                             {dept.name}
@@ -518,14 +523,14 @@ function EventFormDialog({
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Leave both branch and department empty for a company-wide event.
+              {t("leaveEmptyHintEvent")}
             </p>
             <FormField
               control={form.control}
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <FormLabel>{tc("descriptionOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -535,7 +540,7 @@ function EventFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : eventId ? "Save changes" : "Create event"}
+                {isPending ? tc("saving") : eventId ? tc("saveChanges") : t("createEvent")}
               </Button>
             </DialogFooter>
           </form>

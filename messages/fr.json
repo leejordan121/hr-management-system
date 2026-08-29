@@ -377,6 +377,13 @@
       "rejected": "Rejeté",
       "withdrawn": "Retiré"
     },
+    "calendarEntryType": {
+      "holiday": "Jour férié",
+      "event": "Événement",
+      "leave": "En congé",
+      "birthday": "Anniversaire",
+      "anniversary": "Anniversaire de travail"
+    },
     "approvalSubjectType": {
       "leave_request": "Congés",
       "expense": "Dépenses",
@@ -784,6 +791,24 @@
       "nothingAwaitingDescription": "Les demandes nécessitant votre validation pour les congés, dépenses, départs et relevés de temps apparaîtront ici.",
       "decisionApproved": "Approuvé",
       "decisionRejected": "Rejeté"
+    },
+    "calendar": {
+      "today": "Aujourd'hui",
+      "newEvent": "Nouvel événement",
+      "nothingOnCalendar": "Rien au calendrier pour ce jour.",
+      "addEventOnDay": "Ajouter un événement ce jour",
+      "deleteEventTitle": "Supprimer l'événement",
+      "cantBeUndone": "Cette action est irréversible.",
+      "eventDeleted": "Événement supprimé",
+      "moreCount": "+{count} de plus",
+      "editEvent": "Modifier l'événement",
+      "eventUpdated": "Événement mis à jour",
+      "eventCreated": "Événement créé",
+      "branchOptional": "Succursale (facultatif)",
+      "departmentOptional": "Département (facultatif)",
+      "none": "Aucun",
+      "leaveEmptyHintEvent": "Laissez la succursale et le département vides pour un événement valable pour toute l'entreprise.",
+      "createEvent": "Créer l'événement"
     }
   }
 }

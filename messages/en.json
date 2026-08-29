@@ -377,6 +377,13 @@
       "rejected": "Rejected",
       "withdrawn": "Withdrawn"
     },
+    "calendarEntryType": {
+      "holiday": "Holiday",
+      "event": "Event",
+      "leave": "On leave",
+      "birthday": "Birthday",
+      "anniversary": "Work anniversary"
+    },
     "approvalSubjectType": {
       "leave_request": "Leave",
       "expense": "Expenses",
@@ -784,6 +791,24 @@
       "nothingAwaitingDescription": "Requests that need your sign-off across Leave, Expenses, Offboarding, and Time Entries show up here.",
       "decisionApproved": "Approved",
       "decisionRejected": "Rejected"
+    },
+    "calendar": {
+      "today": "Today",
+      "newEvent": "New event",
+      "nothingOnCalendar": "Nothing on the calendar for this day.",
+      "addEventOnDay": "Add event on this day",
+      "deleteEventTitle": "Delete event",
+      "cantBeUndone": "This can't be undone.",
+      "eventDeleted": "Event deleted",
+      "moreCount": "+{count} more",
+      "editEvent": "Edit event",
+      "eventUpdated": "Event updated",
+      "eventCreated": "Event created",
+      "branchOptional": "Branch (optional)",
+      "departmentOptional": "Department (optional)",
+      "none": "None",
+      "leaveEmptyHintEvent": "Leave both branch and department empty for a company-wide event.",
+      "createEvent": "Create event"
     }
   }
 }

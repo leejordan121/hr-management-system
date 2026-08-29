@@ -377,6 +377,13 @@
       "rejected": "مرفوضة",
       "withdrawn": "مسحوبة"
     },
+    "calendarEntryType": {
+      "holiday": "عطلة",
+      "event": "فعالية",
+      "leave": "في إجازة",
+      "birthday": "عيد ميلاد",
+      "anniversary": "ذكرى العمل"
+    },
     "approvalSubjectType": {
       "leave_request": "الإجازات",
       "expense": "المصروفات",
@@ -784,6 +791,24 @@
       "nothingAwaitingDescription": "ستظهر هنا الطلبات التي تحتاج إلى موافقتك عبر الإجازات والمصروفات وإنهاء الخدمة وسجلات الوقت.",
       "decisionApproved": "تمت الموافقة",
       "decisionRejected": "تم الرفض"
+    },
+    "calendar": {
+      "today": "اليوم",
+      "newEvent": "فعالية جديدة",
+      "nothingOnCalendar": "لا يوجد شيء في التقويم لهذا اليوم.",
+      "addEventOnDay": "إضافة فعالية في هذا اليوم",
+      "deleteEventTitle": "حذف الفعالية",
+      "cantBeUndone": "لا يمكن التراجع عن هذا الإجراء.",
+      "eventDeleted": "تم حذف الفعالية",
+      "moreCount": "+{count} أخرى",
+      "editEvent": "تعديل الفعالية",
+      "eventUpdated": "تم تحديث الفعالية",
+      "eventCreated": "تم إنشاء الفعالية",
+      "branchOptional": "الفرع (اختياري)",
+      "departmentOptional": "القسم (اختياري)",
+      "none": "بلا",
+      "leaveEmptyHintEvent": "اترك الفرع والقسم فارغين لفعالية على مستوى الشركة بالكامل.",
+      "createEvent": "إنشاء الفعالية"
     }
   }
 }
