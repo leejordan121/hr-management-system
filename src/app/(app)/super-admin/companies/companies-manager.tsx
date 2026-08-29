@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -45,6 +46,8 @@ import {
 import { createCompany, setCompanyActive } from "./actions";
 
 export function CompaniesManager({ companies }: { companies: Company[] }) {
+  const t = useTranslations("modules.superAdmin.companies");
+  const tc = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -61,7 +64,7 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
         toast.error(result.error);
         return;
       }
-      toast.success("Company created");
+      toast.success(t("companyCreated"));
       form.reset({ name: "", slug: "" });
       setSlugTouched(false);
       setOpen(false);
@@ -74,11 +77,11 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger render={<Button />}>
             <Plus />
-            New company
+            {t("newCompany")}
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Create a company</DialogTitle>
+              <DialogTitle>{t("createCompany")}</DialogTitle>
             </DialogHeader>
             <Form {...form}>
               <form
@@ -90,7 +93,7 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Company name</FormLabel>
+                      <FormLabel>{t("companyName")}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -111,7 +114,7 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
                   name="slug"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Slug</FormLabel>
+                      <FormLabel>{t("slug")}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -127,7 +130,7 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
                 />
                 <DialogFooter>
                   <Button type="submit" disabled={isPending}>
-                    {isPending ? "Creating..." : "Create company"}
+                    {isPending ? t("creating") : t("createCompanyAction")}
                   </Button>
                 </DialogFooter>
               </form>
@@ -140,11 +143,11 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Slug</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Created</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("slug")}</TableHead>
+              <TableHead>{t("status")}</TableHead>
+              <TableHead>{t("created")}</TableHead>
+              <TableHead className="text-right">{t("actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -153,8 +156,8 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={Building2}
-                    title="No companies yet"
-                    description="Create your first company to start onboarding its team."
+                    title={t("noCompaniesTitle")}
+                    description={t("noCompaniesDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -174,7 +177,7 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
                   </TableCell>
                   <TableCell>
                     <Badge variant={company.is_active ? "success" : "outline"}>
-                      {company.is_active ? "Active" : "Inactive"}
+                      {company.is_active ? tc("active") : tc("inactive")}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
@@ -195,7 +198,7 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
                         })
                       }
                     >
-                      {company.is_active ? "Deactivate" : "Activate"}
+                      {company.is_active ? t("deactivate") : t("activate")}
                     </Button>
                   </TableCell>
                 </TableRow>

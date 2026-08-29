@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, SearchX, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -28,14 +29,6 @@ export type PlatformUser = {
   company: { id: string; name: string } | null;
 };
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  super_admin: "Super Admin",
-  company_admin: "Company Admin",
-  hr: "HR",
-  manager: "Manager",
-  employee: "Employee",
-};
-
 type BadgeVariant = VariantProps<typeof badgeVariants>["variant"];
 
 const ROLE_BADGE_VARIANT: Record<UserRole, BadgeVariant> = {
@@ -47,6 +40,9 @@ const ROLE_BADGE_VARIANT: Record<UserRole, BadgeVariant> = {
 };
 
 export function UsersManager({ users }: { users: PlatformUser[] }) {
+  const t = useTranslations("modules.superAdmin.users");
+  const tc = useTranslations("common");
+  const tRole = useTranslations("statusLabels.role");
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -64,7 +60,7 @@ export function UsersManager({ users }: { users: PlatformUser[] }) {
       <div className="relative max-w-sm">
         <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Search name, email, or company..."
+          placeholder={t("searchPlaceholder")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="pl-8"
@@ -75,12 +71,12 @@ export function UsersManager({ users }: { users: PlatformUser[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Company</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Joined</TableHead>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("email")}</TableHead>
+              <TableHead>{t("role")}</TableHead>
+              <TableHead>{t("company")}</TableHead>
+              <TableHead>{t("status")}</TableHead>
+              <TableHead>{t("joined")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -89,11 +85,11 @@ export function UsersManager({ users }: { users: PlatformUser[] }) {
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={users.length === 0 ? Users : SearchX}
-                    title={users.length === 0 ? "No users yet" : "No matches"}
+                    title={users.length === 0 ? t("noUsersTitle") : t("noMatchesTitle")}
                     description={
                       users.length === 0
-                        ? "Users appear here once they accept a company invite."
-                        : "Try a different name, email, or company."
+                        ? t("noUsersDescription")
+                        : t("noMatchesDescription")
                     }
                   />
                 </TableCell>
@@ -109,7 +105,7 @@ export function UsersManager({ users }: { users: PlatformUser[] }) {
                   </TableCell>
                   <TableCell>
                     <Badge variant={ROLE_BADGE_VARIANT[user.role]}>
-                      {ROLE_LABELS[user.role]}
+                      {tRole(user.role)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -126,7 +122,7 @@ export function UsersManager({ users }: { users: PlatformUser[] }) {
                   </TableCell>
                   <TableCell>
                     <Badge variant={user.is_active ? "success" : "outline"}>
-                      {user.is_active ? "Active" : "Inactive"}
+                      {user.is_active ? tc("active") : tc("inactive")}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">

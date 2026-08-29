@@ -1909,6 +1909,52 @@
         "auditLogsDescription": "من غيّر ماذا، ومتى"
       }
     },
+    "superAdmin": {
+      "companies": {
+        "newCompany": "شركة جديدة",
+        "createCompany": "إنشاء شركة",
+        "companyName": "اسم الشركة",
+        "slug": "المعرّف المختصر",
+        "creating": "جارٍ الإنشاء...",
+        "createCompanyAction": "إنشاء الشركة",
+        "companyCreated": "تم إنشاء الشركة",
+        "name": "الاسم",
+        "status": "الحالة",
+        "created": "تاريخ الإنشاء",
+        "actions": "الإجراءات",
+        "noCompaniesTitle": "لا توجد شركات بعد",
+        "noCompaniesDescription": "أنشئ أول شركة لبدء تهيئة فريقها.",
+        "deactivate": "إلغاء التفعيل",
+        "activate": "تفعيل"
+      },
+      "users": {
+        "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو الشركة...",
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "role": "الدور",
+        "company": "الشركة",
+        "status": "الحالة",
+        "joined": "تاريخ الانضمام",
+        "noUsersTitle": "لا يوجد مستخدمون بعد",
+        "noMatchesTitle": "لا توجد نتائج مطابقة",
+        "noUsersDescription": "سيظهر المستخدمون هنا بمجرد قبولهم دعوة إحدى الشركات.",
+        "noMatchesDescription": "جرّب اسمًا أو بريدًا إلكترونيًا أو شركة مختلفة."
+      },
+      "inquiries": {
+        "noInquiriesTitle": "لا توجد استفسارات بعد",
+        "noInquiriesDescription": "ستظهر هنا الطلبات المُرسَلة من نموذج /contact العام.",
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "company": "الشركة",
+        "message": "الرسالة",
+        "received": "تاريخ الاستلام",
+        "status": "الحالة",
+        "reviewed": "تمت المراجعة",
+        "new": "جديد",
+        "markNew": "وضع علامة جديد",
+        "markReviewed": "وضع علامة تمت المراجعة"
+      }
+    },
     "benefits": {
       "yourMonthlyCost": "تكلفتك الشهرية",
       "notEnrolled": "غير مشترك",

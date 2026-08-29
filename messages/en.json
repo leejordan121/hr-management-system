@@ -1909,6 +1909,52 @@
         "auditLogsDescription": "Who changed what, and when"
       }
     },
+    "superAdmin": {
+      "companies": {
+        "newCompany": "New company",
+        "createCompany": "Create a company",
+        "companyName": "Company name",
+        "slug": "Slug",
+        "creating": "Creating...",
+        "createCompanyAction": "Create company",
+        "companyCreated": "Company created",
+        "name": "Name",
+        "status": "Status",
+        "created": "Created",
+        "actions": "Actions",
+        "noCompaniesTitle": "No companies yet",
+        "noCompaniesDescription": "Create your first company to start onboarding its team.",
+        "deactivate": "Deactivate",
+        "activate": "Activate"
+      },
+      "users": {
+        "searchPlaceholder": "Search name, email, or company...",
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "company": "Company",
+        "status": "Status",
+        "joined": "Joined",
+        "noUsersTitle": "No users yet",
+        "noMatchesTitle": "No matches",
+        "noUsersDescription": "Users appear here once they accept a company invite.",
+        "noMatchesDescription": "Try a different name, email, or company."
+      },
+      "inquiries": {
+        "noInquiriesTitle": "No inquiries yet",
+        "noInquiriesDescription": "Submissions from the public /contact form will show up here.",
+        "name": "Name",
+        "email": "Email",
+        "company": "Company",
+        "message": "Message",
+        "received": "Received",
+        "status": "Status",
+        "reviewed": "Reviewed",
+        "new": "New",
+        "markNew": "Mark new",
+        "markReviewed": "Mark reviewed"
+      }
+    },
     "benefits": {
       "yourMonthlyCost": "Your monthly cost",
       "notEnrolled": "Not enrolled",

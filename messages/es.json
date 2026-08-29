@@ -1909,6 +1909,52 @@
         "auditLogsDescription": "Quién cambió qué, y cuándo"
       }
     },
+    "superAdmin": {
+      "companies": {
+        "newCompany": "Nueva empresa",
+        "createCompany": "Crear una empresa",
+        "companyName": "Nombre de la empresa",
+        "slug": "Slug",
+        "creating": "Creando...",
+        "createCompanyAction": "Crear empresa",
+        "companyCreated": "Empresa creada",
+        "name": "Nombre",
+        "status": "Estado",
+        "created": "Creada",
+        "actions": "Acciones",
+        "noCompaniesTitle": "Aún no hay empresas",
+        "noCompaniesDescription": "Crea tu primera empresa para empezar a incorporar a su equipo.",
+        "deactivate": "Desactivar",
+        "activate": "Activar"
+      },
+      "users": {
+        "searchPlaceholder": "Buscar nombre, correo o empresa...",
+        "name": "Nombre",
+        "email": "Correo electrónico",
+        "role": "Rol",
+        "company": "Empresa",
+        "status": "Estado",
+        "joined": "Se unió",
+        "noUsersTitle": "Aún no hay usuarios",
+        "noMatchesTitle": "Sin coincidencias",
+        "noUsersDescription": "Los usuarios aparecerán aquí una vez que acepten una invitación de empresa.",
+        "noMatchesDescription": "Prueba con otro nombre, correo o empresa."
+      },
+      "inquiries": {
+        "noInquiriesTitle": "Aún no hay consultas",
+        "noInquiriesDescription": "Los envíos del formulario público /contact aparecerán aquí.",
+        "name": "Nombre",
+        "email": "Correo electrónico",
+        "company": "Empresa",
+        "message": "Mensaje",
+        "received": "Recibido",
+        "status": "Estado",
+        "reviewed": "Revisado",
+        "new": "Nuevo",
+        "markNew": "Marcar como nuevo",
+        "markReviewed": "Marcar como revisado"
+      }
+    },
     "benefits": {
       "yourMonthlyCost": "Tu costo mensual",
       "notEnrolled": "No inscrito",

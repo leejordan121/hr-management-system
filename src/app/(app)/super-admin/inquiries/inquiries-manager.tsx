@@ -1,6 +1,7 @@
 "use client";
 
 import { Inbox } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -30,6 +31,7 @@ function formatDateTime(d: string): string {
 }
 
 export function InquiriesManager({ inquiries: initial }: { inquiries: ContactInquiry[] }) {
+  const t = useTranslations("modules.superAdmin.inquiries");
   const [inquiries, setInquiries] = useState(initial);
   const [isPending, startTransition] = useTransition();
 
@@ -49,8 +51,8 @@ export function InquiriesManager({ inquiries: initial }: { inquiries: ContactInq
     return (
       <EmptyState
         icon={Inbox}
-        title="No inquiries yet"
-        description="Submissions from the public /contact form will show up here."
+        title={t("noInquiriesTitle")}
+        description={t("noInquiriesDescription")}
       />
     );
   }
@@ -60,12 +62,12 @@ export function InquiriesManager({ inquiries: initial }: { inquiries: ContactInq
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Company</TableHead>
-            <TableHead>Message</TableHead>
-            <TableHead>Received</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>{t("name")}</TableHead>
+            <TableHead>{t("email")}</TableHead>
+            <TableHead>{t("company")}</TableHead>
+            <TableHead>{t("message")}</TableHead>
+            <TableHead>{t("received")}</TableHead>
+            <TableHead>{t("status")}</TableHead>
             <TableHead className="w-24" />
           </TableRow>
         </TableHeader>
@@ -81,7 +83,7 @@ export function InquiriesManager({ inquiries: initial }: { inquiries: ContactInq
               <TableCell className="text-muted-foreground">{formatDateTime(inquiry.created_at)}</TableCell>
               <TableCell>
                 <Badge variant={inquiry.is_reviewed ? "secondary" : "warning"}>
-                  {inquiry.is_reviewed ? "Reviewed" : "New"}
+                  {inquiry.is_reviewed ? t("reviewed") : t("new")}
                 </Badge>
               </TableCell>
               <TableCell>
@@ -91,7 +93,7 @@ export function InquiriesManager({ inquiries: initial }: { inquiries: ContactInq
                   disabled={isPending}
                   onClick={() => handleToggleReviewed(inquiry)}
                 >
-                  {inquiry.is_reviewed ? "Mark new" : "Mark reviewed"}
+                  {inquiry.is_reviewed ? t("markNew") : t("markReviewed")}
                 </Button>
               </TableCell>
             </TableRow>
