@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -54,6 +55,8 @@ export function BranchesManager({
   branches: Branch[];
   canManage: boolean;
 }) {
+  const t = useTranslations("modules.company.branches");
+  const tc = useTranslations("common");
   const [formOpen, setFormOpen] = useState(false);
   const [editingBranch, setEditingBranch] = useState<Branch | null>(null);
   const [deletingBranch, setDeletingBranch] = useState<Branch | null>(null);
@@ -79,7 +82,7 @@ export function BranchesManager({
         <div className="flex justify-end">
           <Button onClick={openCreate}>
             <Plus />
-            New branch
+            {t("newBranch")}
           </Button>
         </div>
       )}
@@ -88,9 +91,9 @@ export function BranchesManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Code</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{tc("code")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               {canManage && <TableHead className="w-10" />}
             </TableRow>
           </TableHeader>
@@ -100,11 +103,11 @@ export function BranchesManager({
                 <TableCell colSpan={canManage ? 4 : 3}>
                   <EmptyState
                     icon={Building}
-                    title="No branches yet"
+                    title={t("noBranchesTitle")}
                     description={
                       canManage
-                        ? "Create your first branch to organize offices and locations."
-                        : "Your company hasn't set up any branches yet."
+                        ? t("noBranchesDescriptionManage")
+                        : t("noBranchesDescriptionView")
                     }
                   />
                 </TableCell>
@@ -118,7 +121,7 @@ export function BranchesManager({
                   </TableCell>
                   <TableCell>
                     <Badge variant={branch.is_active ? "success" : "outline"}>
-                      {branch.is_active ? "Active" : "Inactive"}
+                      {branch.is_active ? tc("active") : tc("inactive")}
                     </Badge>
                   </TableCell>
                   {canManage && (
@@ -131,13 +134,13 @@ export function BranchesManager({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openEdit(branch)}>
-                            Edit
+                            {tc("edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             variant="destructive"
                             onClick={() => setDeletingBranch(branch)}
                           >
-                            Delete
+                            {tc("delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -164,13 +167,10 @@ export function BranchesManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete branch</DialogTitle>
+            <DialogTitle>{t("deleteBranch")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingBranch?.name}</strong>? Departments
-            linked to this branch keep the department, they just lose the
-            branch link. Employees assigned directly to this branch will
-            be unassigned, not deleted.
+            {t("deleteConfirm", { name: deletingBranch?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button
@@ -178,7 +178,7 @@ export function BranchesManager({
               onClick={() => setDeletingBranch(null)}
               disabled={isPending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -190,13 +190,13 @@ export function BranchesManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Branch deleted");
+                    toast.success(t("branchDeleted"));
                     setDeletingBranch(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -216,6 +216,8 @@ function BranchFormDialog({
   companyId: string;
   branch: Branch | null;
 }) {
+  const t = useTranslations("modules.company.branches");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -237,7 +239,7 @@ function BranchFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(branch ? "Branch updated" : "Branch created");
+      toast.success(branch ? t("branchUpdated") : t("branchCreated"));
       onOpenChange(false);
     });
   }
@@ -246,7 +248,7 @@ function BranchFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{branch ? "Edit branch" : "New branch"}</DialogTitle>
+          <DialogTitle>{branch ? t("editBranch") : t("newBranch")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -255,7 +257,7 @@ function BranchFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Branch name</FormLabel>
+                  <FormLabel>{t("branchName")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -268,7 +270,7 @@ function BranchFormDialog({
               name="code"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Code</FormLabel>
+                  <FormLabel>{tc("code")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -287,17 +289,17 @@ function BranchFormDialog({
                       onCheckedChange={field.onChange}
                     />
                   </FormControl>
-                  <FormLabel className="font-normal">Active</FormLabel>
+                  <FormLabel className="font-normal">{tc("active")}</FormLabel>
                 </FormItem>
               )}
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending
-                  ? "Saving..."
+                  ? tc("saving")
                   : branch
-                    ? "Save changes"
-                    : "Create branch"}
+                    ? tc("saveChanges")
+                    : t("createBranch")}
               </Button>
             </DialogFooter>
           </form>

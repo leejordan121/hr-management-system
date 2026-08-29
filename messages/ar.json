@@ -37,7 +37,10 @@
     "notes": "ملاحظات",
     "view": "عرض",
     "title": "العنوان",
-    "descriptionOptional": "الوصف (اختياري)"
+    "descriptionOptional": "الوصف (اختياري)",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "code": "الرمز"
   },
   "navGroups": {
     "employees": "الموظفون",
@@ -1358,6 +1361,41 @@
         "count": "العدد",
         "name": "الاسم",
         "noDataYet": "لا توجد بيانات بعد."
+      }
+    },
+    "company": {
+      "departments": {
+        "newDepartment": "قسم جديد",
+        "branch": "الفرع",
+        "parentDepartment": "القسم الرئيسي",
+        "departmentHead": "رئيس القسم",
+        "defaultShift": "الوردية الافتراضية",
+        "noDepartmentsTitle": "لا توجد أقسام بعد",
+        "noDepartmentsDescriptionManage": "أنشئ أول قسم لبدء تنظيم الهيكل التنظيمي.",
+        "noDepartmentsDescriptionView": "لم تقم شركتك بإعداد أي أقسام بعد.",
+        "deleteDepartment": "حذف القسم",
+        "deleteConfirm": "هل تريد حذف {name}؟ ستحتفظ الأقسام الفرعية بمكانها، وستفقد فقط هذا الرابط الرئيسي. سيتم إلغاء تعيين الموظفين المسندين إلى هذا القسم، دون حذفهم.",
+        "departmentDeleted": "تم حذف القسم",
+        "editDepartment": "تعديل القسم",
+        "departmentName": "اسم القسم",
+        "departmentUpdated": "تم تحديث القسم",
+        "departmentCreated": "تم إنشاء القسم",
+        "none": "بلا",
+        "createDepartment": "إنشاء القسم"
+      },
+      "branches": {
+        "newBranch": "فرع جديد",
+        "noBranchesTitle": "لا توجد فروع بعد",
+        "noBranchesDescriptionManage": "أنشئ أول فرع لتنظيم المكاتب والمواقع.",
+        "noBranchesDescriptionView": "لم تقم شركتك بإعداد أي فروع بعد.",
+        "deleteBranch": "حذف الفرع",
+        "deleteConfirm": "هل تريد حذف {name}؟ ستحتفظ الأقسام المرتبطة بهذا الفرع بمكانها، وستفقد فقط الرابط بالفرع. سيتم إلغاء تعيين الموظفين المسندين مباشرة إلى هذا الفرع، دون حذفهم.",
+        "branchDeleted": "تم حذف الفرع",
+        "editBranch": "تعديل الفرع",
+        "branchName": "اسم الفرع",
+        "branchUpdated": "تم تحديث الفرع",
+        "branchCreated": "تم إنشاء الفرع",
+        "createBranch": "إنشاء الفرع"
       }
     }
   }

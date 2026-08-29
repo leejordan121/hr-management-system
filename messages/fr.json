@@ -37,7 +37,10 @@
     "notes": "Notes",
     "view": "Voir",
     "title": "Titre",
-    "descriptionOptional": "Description (facultatif)"
+    "descriptionOptional": "Description (facultatif)",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "code": "Code"
   },
   "navGroups": {
     "employees": "Employés",
@@ -1358,6 +1361,41 @@
         "count": "Nombre",
         "name": "Nom",
         "noDataYet": "Aucune donnée pour le moment."
+      }
+    },
+    "company": {
+      "departments": {
+        "newDepartment": "Nouveau département",
+        "branch": "Agence",
+        "parentDepartment": "Département parent",
+        "departmentHead": "Responsable de département",
+        "defaultShift": "Équipe par défaut",
+        "noDepartmentsTitle": "Aucun département pour le moment",
+        "noDepartmentsDescriptionManage": "Créez votre premier département pour commencer à organiser votre organigramme.",
+        "noDepartmentsDescriptionView": "Votre entreprise n'a pas encore configuré de département.",
+        "deleteDepartment": "Supprimer le département",
+        "deleteConfirm": "Supprimer {name} ? Les sous-départements conservent leur place, ils perdent seulement ce lien parent. Les employés affectés à ce département seront désaffectés, pas supprimés.",
+        "departmentDeleted": "Département supprimé",
+        "editDepartment": "Modifier le département",
+        "departmentName": "Nom du département",
+        "departmentUpdated": "Département mis à jour",
+        "departmentCreated": "Département créé",
+        "none": "Aucun",
+        "createDepartment": "Créer le département"
+      },
+      "branches": {
+        "newBranch": "Nouvelle agence",
+        "noBranchesTitle": "Aucune agence pour le moment",
+        "noBranchesDescriptionManage": "Créez votre première agence pour organiser bureaux et emplacements.",
+        "noBranchesDescriptionView": "Votre entreprise n'a pas encore configuré d'agence.",
+        "deleteBranch": "Supprimer l'agence",
+        "deleteConfirm": "Supprimer {name} ? Les départements liés à cette agence sont conservés, ils perdent seulement le lien avec l'agence. Les employés affectés directement à cette agence seront désaffectés, pas supprimés.",
+        "branchDeleted": "Agence supprimée",
+        "editBranch": "Modifier l'agence",
+        "branchName": "Nom de l'agence",
+        "branchUpdated": "Agence mise à jour",
+        "branchCreated": "Agence créée",
+        "createBranch": "Créer l'agence"
       }
     }
   }

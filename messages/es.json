@@ -37,7 +37,10 @@
     "notes": "Notas",
     "view": "Ver",
     "title": "Título",
-    "descriptionOptional": "Descripción (opcional)"
+    "descriptionOptional": "Descripción (opcional)",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "code": "Código"
   },
   "navGroups": {
     "employees": "Empleados",
@@ -1358,6 +1361,41 @@
         "count": "Cantidad",
         "name": "Nombre",
         "noDataYet": "Aún no hay datos."
+      }
+    },
+    "company": {
+      "departments": {
+        "newDepartment": "Nuevo departamento",
+        "branch": "Sucursal",
+        "parentDepartment": "Departamento superior",
+        "departmentHead": "Jefe de departamento",
+        "defaultShift": "Turno predeterminado",
+        "noDepartmentsTitle": "Aún no hay departamentos",
+        "noDepartmentsDescriptionManage": "Crea tu primer departamento para empezar a organizar tu organigrama.",
+        "noDepartmentsDescriptionView": "Tu empresa aún no ha configurado ningún departamento.",
+        "deleteDepartment": "Eliminar departamento",
+        "deleteConfirm": "¿Eliminar {name}? Los subdepartamentos mantienen su lugar, solo pierden este enlace superior. Los empleados asignados a este departamento quedarán sin asignar, no se eliminarán.",
+        "departmentDeleted": "Departamento eliminado",
+        "editDepartment": "Editar departamento",
+        "departmentName": "Nombre del departamento",
+        "departmentUpdated": "Departamento actualizado",
+        "departmentCreated": "Departamento creado",
+        "none": "Ninguno",
+        "createDepartment": "Crear departamento"
+      },
+      "branches": {
+        "newBranch": "Nueva sucursal",
+        "noBranchesTitle": "Aún no hay sucursales",
+        "noBranchesDescriptionManage": "Crea tu primera sucursal para organizar oficinas y ubicaciones.",
+        "noBranchesDescriptionView": "Tu empresa aún no ha configurado ninguna sucursal.",
+        "deleteBranch": "Eliminar sucursal",
+        "deleteConfirm": "¿Eliminar {name}? Los departamentos vinculados a esta sucursal se mantienen, solo pierden el enlace a la sucursal. Los empleados asignados directamente a esta sucursal quedarán sin asignar, no se eliminarán.",
+        "branchDeleted": "Sucursal eliminada",
+        "editBranch": "Editar sucursal",
+        "branchName": "Nombre de la sucursal",
+        "branchUpdated": "Sucursal actualizada",
+        "branchCreated": "Sucursal creada",
+        "createBranch": "Crear sucursal"
       }
     }
   }

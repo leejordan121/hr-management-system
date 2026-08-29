@@ -37,7 +37,10 @@
     "notes": "Notes",
     "view": "View",
     "title": "Title",
-    "descriptionOptional": "Description (optional)"
+    "descriptionOptional": "Description (optional)",
+    "active": "Active",
+    "inactive": "Inactive",
+    "code": "Code"
   },
   "navGroups": {
     "employees": "Employees",
@@ -1358,6 +1361,41 @@
         "count": "Count",
         "name": "Name",
         "noDataYet": "No data yet."
+      }
+    },
+    "company": {
+      "departments": {
+        "newDepartment": "New department",
+        "branch": "Branch",
+        "parentDepartment": "Parent department",
+        "departmentHead": "Department head",
+        "defaultShift": "Default shift",
+        "noDepartmentsTitle": "No departments yet",
+        "noDepartmentsDescriptionManage": "Create your first department to start organizing your org chart.",
+        "noDepartmentsDescriptionView": "Your company hasn't set up any departments yet.",
+        "deleteDepartment": "Delete department",
+        "deleteConfirm": "Delete {name}? Any sub-departments keep their place, they just lose this parent link. Employees assigned to this department will be unassigned, not deleted.",
+        "departmentDeleted": "Department deleted",
+        "editDepartment": "Edit department",
+        "departmentName": "Department name",
+        "departmentUpdated": "Department updated",
+        "departmentCreated": "Department created",
+        "none": "None",
+        "createDepartment": "Create department"
+      },
+      "branches": {
+        "newBranch": "New branch",
+        "noBranchesTitle": "No branches yet",
+        "noBranchesDescriptionManage": "Create your first branch to organize offices and locations.",
+        "noBranchesDescriptionView": "Your company hasn't set up any branches yet.",
+        "deleteBranch": "Delete branch",
+        "deleteConfirm": "Delete {name}? Departments linked to this branch keep the department, they just lose the branch link. Employees assigned directly to this branch will be unassigned, not deleted.",
+        "branchDeleted": "Branch deleted",
+        "editBranch": "Edit branch",
+        "branchName": "Branch name",
+        "branchUpdated": "Branch updated",
+        "branchCreated": "Branch created",
+        "createBranch": "Create branch"
       }
     }
   }

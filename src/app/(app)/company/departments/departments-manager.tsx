@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MoreHorizontal, Network, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -75,6 +76,8 @@ export function DepartmentsManager({
   shifts: Shift[];
   canManage: boolean;
 }) {
+  const t = useTranslations("modules.company.departments");
+  const tc = useTranslations("common");
   const [formOpen, setFormOpen] = useState(false);
   const [editingDept, setEditingDept] = useState<Department | null>(null);
   const [deletingDept, setDeletingDept] = useState<Department | null>(null);
@@ -117,7 +120,7 @@ export function DepartmentsManager({
         <div className="flex justify-end">
           <Button onClick={openCreate}>
             <Plus />
-            New department
+            {t("newDepartment")}
           </Button>
         </div>
       )}
@@ -126,11 +129,11 @@ export function DepartmentsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Branch</TableHead>
-              <TableHead>Parent department</TableHead>
-              <TableHead>Department head</TableHead>
-              <TableHead>Default shift</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{t("branch")}</TableHead>
+              <TableHead>{t("parentDepartment")}</TableHead>
+              <TableHead>{t("departmentHead")}</TableHead>
+              <TableHead>{t("defaultShift")}</TableHead>
               {canManage && <TableHead className="w-10" />}
             </TableRow>
           </TableHeader>
@@ -140,11 +143,11 @@ export function DepartmentsManager({
                 <TableCell colSpan={canManage ? 6 : 5}>
                   <EmptyState
                     icon={Network}
-                    title="No departments yet"
+                    title={t("noDepartmentsTitle")}
                     description={
                       canManage
-                        ? "Create your first department to start organizing your org chart."
-                        : "Your company hasn't set up any departments yet."
+                        ? t("noDepartmentsDescriptionManage")
+                        : t("noDepartmentsDescriptionView")
                     }
                   />
                 </TableCell>
@@ -198,13 +201,13 @@ export function DepartmentsManager({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openEdit(dept)}>
-                            Edit
+                            {tc("edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             variant="destructive"
                             onClick={() => setDeletingDept(dept)}
                           >
-                            Delete
+                            {tc("delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -235,12 +238,10 @@ export function DepartmentsManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete department</DialogTitle>
+            <DialogTitle>{t("deleteDepartment")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingDept?.name}</strong>? Any sub-departments
-            keep their place, they just lose this parent link. Employees
-            assigned to this department will be unassigned, not deleted.
+            {t("deleteConfirm", { name: deletingDept?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button
@@ -248,7 +249,7 @@ export function DepartmentsManager({
               onClick={() => setDeletingDept(null)}
               disabled={isPending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -260,13 +261,13 @@ export function DepartmentsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Department deleted");
+                    toast.success(t("departmentDeleted"));
                     setDeletingDept(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -294,6 +295,8 @@ function DepartmentFormDialog({
   people: MinimalProfile[];
   shifts: Shift[];
 }) {
+  const t = useTranslations("modules.company.departments");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -315,33 +318,33 @@ function DepartmentFormDialog({
   // employee-directory.tsx for the full explanation.
   const branchItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(branches.map((b) => [b.id, b.name])),
     }),
-    [branches],
+    [branches, t],
   );
   const parentItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(parentOptions.map((d) => [d.id, d.name])),
     }),
-    [parentOptions],
+    [parentOptions, t],
   );
   const headItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(
         people.map((p) => [p.id, p.full_name ?? p.email]),
       ),
     }),
-    [people],
+    [people, t],
   );
   const shiftItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(shifts.map((s) => [s.id, s.name])),
     }),
-    [shifts],
+    [shifts, t],
   );
 
   function onSubmit(values: DepartmentInput) {
@@ -364,7 +367,7 @@ function DepartmentFormDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {department ? "Edit department" : "New department"}
+            {department ? t("editDepartment") : t("newDepartment")}
           </DialogTitle>
         </DialogHeader>
         <Form {...form}>
@@ -375,7 +378,7 @@ function DepartmentFormDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Department name</FormLabel>
+                    <FormLabel>{t("departmentName")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -388,7 +391,7 @@ function DepartmentFormDialog({
                 name="code"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Code</FormLabel>
+                    <FormLabel>{tc("code")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -401,7 +404,7 @@ function DepartmentFormDialog({
                 name="branch_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Branch</FormLabel>
+                    <FormLabel>{t("branch")}</FormLabel>
                     <Select
                       items={branchItems}
                       value={field.value || NONE}
@@ -413,7 +416,7 @@ function DepartmentFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {branches.map((branch) => (
                           <SelectItem key={branch.id} value={branch.id}>
                             {branch.name}
@@ -430,7 +433,7 @@ function DepartmentFormDialog({
                 name="parent_department_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Parent department</FormLabel>
+                    <FormLabel>{t("parentDepartment")}</FormLabel>
                     <Select
                       items={parentItems}
                       value={field.value || NONE}
@@ -442,7 +445,7 @@ function DepartmentFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {parentOptions.map((dept) => (
                           <SelectItem key={dept.id} value={dept.id}>
                             {dept.name}
@@ -459,7 +462,7 @@ function DepartmentFormDialog({
                 name="department_head_id"
                 render={({ field }) => (
                   <FormItem className="sm:col-span-2">
-                    <FormLabel>Department head</FormLabel>
+                    <FormLabel>{t("departmentHead")}</FormLabel>
                     <Select
                       items={headItems}
                       value={field.value || NONE}
@@ -471,7 +474,7 @@ function DepartmentFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {people.map((person) => (
                           <SelectItem key={person.id} value={person.id}>
                             {person.full_name ?? person.email}
@@ -488,7 +491,7 @@ function DepartmentFormDialog({
                 name="default_shift_id"
                 render={({ field }) => (
                   <FormItem className="sm:col-span-2">
-                    <FormLabel>Default shift</FormLabel>
+                    <FormLabel>{t("defaultShift")}</FormLabel>
                     <Select
                       items={shiftItems}
                       value={field.value || NONE}
@@ -500,7 +503,7 @@ function DepartmentFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {shifts.map((shift) => (
                           <SelectItem key={shift.id} value={shift.id}>
                             {shift.name}
@@ -518,7 +521,7 @@ function DepartmentFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{tc("description")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -529,10 +532,10 @@ function DepartmentFormDialog({
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending
-                  ? "Saving..."
+                  ? tc("saving")
                   : department
-                    ? "Save changes"
-                    : "Create department"}
+                    ? tc("saveChanges")
+                    : t("createDepartment")}
               </Button>
             </DialogFooter>
           </form>
