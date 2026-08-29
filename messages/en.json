@@ -533,6 +533,28 @@
     "approvalStepType": {
       "manager_of_record": "Manager",
       "admin_hr": "Admin/HR"
+    },
+    "auditLogTable": {
+      "branches": "Branch",
+      "departments": "Department",
+      "shifts": "Shift",
+      "leave_types": "Leave type",
+      "expense_categories": "Expense category",
+      "salary_components": "Salary component",
+      "announcements": "Announcement",
+      "holidays": "Holiday",
+      "company_events": "Calendar event",
+      "approval_chain_steps": "Approval chain step",
+      "salary_structures": "Salary structure",
+      "companies": "Company profile",
+      "profiles": "Employee",
+      "offboardings": "Offboarding case",
+      "pay_runs": "Pay run"
+    },
+    "auditAction": {
+      "insert": "Created",
+      "update": "Updated",
+      "delete": "Deleted"
     }
   },
   "modules": {
@@ -1788,6 +1810,26 @@
         "module": "Module",
         "noMatchesTitle": "No matches",
         "noMatchesDescription": "No module matches your search."
+      },
+      "auditLogs": {
+        "searchPlaceholder": "Search actor or activity...",
+        "allTypes": "All types",
+        "allActions": "All actions",
+        "windowOptions": {
+          "7": "Last 7 days",
+          "30": "Last 30 days",
+          "90": "Last 90 days"
+        },
+        "when": "When",
+        "actor": "Actor",
+        "activity": "Activity",
+        "type": "Type",
+        "action": "Action",
+        "noActivityTitle": "No activity yet",
+        "noMatchesTitle": "No matches",
+        "noActivityDescription": "Administrative changes across the company show up here.",
+        "noMatchesDescription": "Try a different search term, filter, or time window.",
+        "details": "Details"
       }
     },
     "benefits": {

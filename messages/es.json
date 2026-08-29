@@ -533,6 +533,28 @@
     "approvalStepType": {
       "manager_of_record": "Gerente",
       "admin_hr": "Admin/RR. HH."
+    },
+    "auditLogTable": {
+      "branches": "Sucursal",
+      "departments": "Departamento",
+      "shifts": "Turno",
+      "leave_types": "Tipo de ausencia",
+      "expense_categories": "Categoría de gasto",
+      "salary_components": "Componente salarial",
+      "announcements": "Anuncio",
+      "holidays": "Feriado",
+      "company_events": "Evento del calendario",
+      "approval_chain_steps": "Paso de cadena de aprobación",
+      "salary_structures": "Estructura salarial",
+      "companies": "Perfil de la empresa",
+      "profiles": "Empleado",
+      "offboardings": "Caso de baja",
+      "pay_runs": "Nómina"
+    },
+    "auditAction": {
+      "insert": "Creado",
+      "update": "Actualizado",
+      "delete": "Eliminado"
     }
   },
   "modules": {
@@ -1788,6 +1810,26 @@
         "module": "Módulo",
         "noMatchesTitle": "Sin coincidencias",
         "noMatchesDescription": "Ningún módulo coincide con tu búsqueda."
+      },
+      "auditLogs": {
+        "searchPlaceholder": "Buscar actor o actividad...",
+        "allTypes": "Todos los tipos",
+        "allActions": "Todas las acciones",
+        "windowOptions": {
+          "7": "Últimos 7 días",
+          "30": "Últimos 30 días",
+          "90": "Últimos 90 días"
+        },
+        "when": "Cuándo",
+        "actor": "Actor",
+        "activity": "Actividad",
+        "type": "Tipo",
+        "action": "Acción",
+        "noActivityTitle": "Aún no hay actividad",
+        "noMatchesTitle": "Sin coincidencias",
+        "noActivityDescription": "Los cambios administrativos en toda la empresa aparecerán aquí.",
+        "noMatchesDescription": "Prueba con otro término de búsqueda, filtro o ventana de tiempo.",
+        "details": "Detalles"
       }
     },
     "benefits": {

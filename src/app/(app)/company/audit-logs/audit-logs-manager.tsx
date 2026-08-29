@@ -1,6 +1,7 @@
 "use client";
 
 import { Activity, Search, SearchX } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -28,13 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  AUDIT_ACTION_LABELS,
-  AUDIT_LOG_TABLE_LABELS,
-  type AuditAction,
-  type AuditLog,
-  type AuditLogTable,
-} from "@/lib/types/audit-log";
+import type { AuditAction, AuditLog, AuditLogTable } from "@/lib/types/audit-log";
 
 const ALL = "__all__";
 
@@ -43,11 +38,7 @@ export type AuditLogRow = {
   summary: string;
 };
 
-const WINDOW_OPTIONS: Record<string, string> = {
-  "7": "Last 7 days",
-  "30": "Last 30 days",
-  "90": "Last 90 days",
-};
+const WINDOW_VALUES = ["7", "30", "90"] as const;
 
 function formatTimestamp(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {
@@ -66,6 +57,9 @@ export function AuditLogsManager({
   rows: AuditLogRow[];
   windowDays: number;
 }) {
+  const t = useTranslations("modules.company.auditLogs");
+  const tTable = useTranslations("statusLabels.auditLogTable");
+  const tAction = useTranslations("statusLabels.auditAction");
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [tableFilter, setTableFilter] = useState(ALL);
@@ -78,10 +72,25 @@ export function AuditLogsManager({
   );
 
   const tableItems = useMemo(() => {
-    const items: Record<string, string> = { [ALL]: "All types" };
-    for (const t of tablesPresent) items[t] = AUDIT_LOG_TABLE_LABELS[t] ?? t;
+    const items: Record<string, string> = { [ALL]: t("allTypes") };
+    for (const tbl of tablesPresent) items[tbl] = tTable(tbl as AuditLogTable) ?? tbl;
     return items;
-  }, [tablesPresent]);
+  }, [tablesPresent, t, tTable]);
+
+  const windowItems = useMemo(
+    () => Object.fromEntries(WINDOW_VALUES.map((v) => [v, t(`windowOptions.${v}`)])),
+    [t],
+  );
+
+  const actionItems = useMemo(
+    () => ({
+      [ALL]: t("allActions"),
+      insert: tAction("insert"),
+      update: tAction("update"),
+      delete: tAction("delete"),
+    }),
+    [t, tAction],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -108,7 +117,7 @@ export function AuditLogsManager({
         <div className="relative max-w-sm flex-1 min-w-48">
           <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search actor or activity..."
+            placeholder={t("searchPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="pl-8"
@@ -131,7 +140,7 @@ export function AuditLogsManager({
           </SelectContent>
         </Select>
         <Select
-          items={{ [ALL]: "All actions", ...AUDIT_ACTION_LABELS }}
+          items={actionItems}
           value={actionFilter}
           onValueChange={(value) => setActionFilter(value ?? ALL)}
         >
@@ -139,16 +148,16 @@ export function AuditLogsManager({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All actions</SelectItem>
-            {Object.entries(AUDIT_ACTION_LABELS).map(([value, label]) => (
+            <SelectItem value={ALL}>{t("allActions")}</SelectItem>
+            {(["insert", "update", "delete"] as const).map((value) => (
               <SelectItem key={value} value={value}>
-                {label}
+                {tAction(value)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <Select
-          items={WINDOW_OPTIONS}
+          items={windowItems}
           value={String(windowDays)}
           onValueChange={(value) => router.push(`/company/audit-logs?days=${value}`)}
         >
@@ -156,9 +165,9 @@ export function AuditLogsManager({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {Object.entries(WINDOW_OPTIONS).map(([value, label]) => (
+            {WINDOW_VALUES.map((value) => (
               <SelectItem key={value} value={value}>
-                {label}
+                {t(`windowOptions.${value}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -169,11 +178,11 @@ export function AuditLogsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>When</TableHead>
-              <TableHead>Actor</TableHead>
-              <TableHead>Activity</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Action</TableHead>
+              <TableHead>{t("when")}</TableHead>
+              <TableHead>{t("actor")}</TableHead>
+              <TableHead>{t("activity")}</TableHead>
+              <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("action")}</TableHead>
               <TableHead className="w-16" />
             </TableRow>
           </TableHeader>
@@ -183,11 +192,11 @@ export function AuditLogsManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={rows.length === 0 ? Activity : SearchX}
-                    title={rows.length === 0 ? "No activity yet" : "No matches"}
+                    title={rows.length === 0 ? t("noActivityTitle") : t("noMatchesTitle")}
                     description={
                       rows.length === 0
-                        ? "Administrative changes across the company show up here."
-                        : "Try a different search term, filter, or time window."
+                        ? t("noActivityDescription")
+                        : t("noMatchesDescription")
                     }
                   />
                 </TableCell>
@@ -202,15 +211,15 @@ export function AuditLogsManager({
                   <TableCell className="text-muted-foreground">{summary}</TableCell>
                   <TableCell>
                     <Badge variant="secondary">
-                      {AUDIT_LOG_TABLE_LABELS[log.table_name as AuditLogTable] ?? log.table_name}
+                      {tTable(log.table_name as AuditLogTable) ?? log.table_name}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant={actionBadgeVariant(log.action)}>
-                      {AUDIT_ACTION_LABELS[log.action]}
+                      {tAction(log.action)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right text-xs text-muted-foreground">Details</TableCell>
+                  <TableCell className="text-right text-xs text-muted-foreground">{t("details")}</TableCell>
                 </TableRow>
               ))
             )}
@@ -223,7 +232,7 @@ export function AuditLogsManager({
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {AUDIT_ACTION_LABELS[viewing.action]} {AUDIT_LOG_TABLE_LABELS[viewing.table_name as AuditLogTable]?.toLowerCase() ?? viewing.table_name}
+                {tAction(viewing.action)} {tTable(viewing.table_name as AuditLogTable)?.toLowerCase() ?? viewing.table_name}
               </DialogTitle>
             </DialogHeader>
             <p className="text-sm text-muted-foreground">
