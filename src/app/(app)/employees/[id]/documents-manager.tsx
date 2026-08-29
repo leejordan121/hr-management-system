@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Download, FileText, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -47,12 +48,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  DOCUMENT_TYPE_LABELS,
-  DOCUMENT_VISIBILITY_LABELS,
-  EXPIRY_WARNING_DAYS,
-  type EmployeeDocument,
-} from "@/lib/types/document";
+import { EXPIRY_WARNING_DAYS, type EmployeeDocument } from "@/lib/types/document";
 import {
   DOCUMENT_TYPE_VALUES,
   DOCUMENT_VISIBILITY_VALUES,
@@ -67,7 +63,7 @@ import {
   uploadDocument,
 } from "./documents-actions";
 
-function expiryBadge(expiryDate: string | null) {
+function expiryBadge(expiryDate: string | null, t: ReturnType<typeof useTranslations>) {
   if (!expiryDate) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -76,10 +72,10 @@ function expiryBadge(expiryDate: string | null) {
     (expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
   );
   if (diffDays < 0) {
-    return <Badge variant="destructive">Expired</Badge>;
+    return <Badge variant="destructive">{t("expired")}</Badge>;
   }
   if (diffDays <= EXPIRY_WARNING_DAYS) {
-    return <Badge variant="warning">Expires in {diffDays}d</Badge>;
+    return <Badge variant="warning">{t("expiresInDays", { days: diffDays })}</Badge>;
   }
   return null;
 }
@@ -91,6 +87,10 @@ export function DocumentsManager({
   employeeId: string;
   documents: EmployeeDocument[];
 }) {
+  const t = useTranslations("modules.employeeDirectory.documents");
+  const tc = useTranslations("common");
+  const tDocType = useTranslations("statusLabels.documentType");
+  const tVisibility = useTranslations("statusLabels.documentVisibility");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editingDoc, setEditingDoc] = useState<EmployeeDocument | null>(null);
   const [deletingDoc, setDeletingDoc] = useState<EmployeeDocument | null>(null);
@@ -110,7 +110,7 @@ export function DocumentsManager({
       <div className="flex justify-end">
         <Button onClick={() => setUploadOpen(true)}>
           <Plus />
-          Upload document
+          {t("uploadDocument")}
         </Button>
       </div>
 
@@ -118,10 +118,10 @@ export function DocumentsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Expiry</TableHead>
-              <TableHead>Visibility</TableHead>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("expiry")}</TableHead>
+              <TableHead>{t("visibility")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -131,8 +131,8 @@ export function DocumentsManager({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={FileText}
-                    title="No documents uploaded yet"
-                    description="Upload contracts, IDs, certificates, and other files for this employee."
+                    title={t("noDocumentsTitle")}
+                    description={t("noDocumentsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -143,18 +143,18 @@ export function DocumentsManager({
                     {doc.document_name}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {DOCUMENT_TYPE_LABELS[doc.document_type]}
+                    {tDocType(doc.document_type)}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <span className="text-muted-foreground">
                         {doc.expiry_date ?? "—"}
                       </span>
-                      {expiryBadge(doc.expiry_date)}
+                      {expiryBadge(doc.expiry_date, t)}
                     </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {DOCUMENT_VISIBILITY_LABELS[doc.visibility]}
+                    {tVisibility(doc.visibility)}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
@@ -166,16 +166,16 @@ export function DocumentsManager({
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => handleView(doc.id)}>
                           <Download />
-                          View / download
+                          {t("viewDownload")}
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setEditingDoc(doc)}>
-                          Edit details
+                          {t("editDetails")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => setDeletingDoc(doc)}
                         >
-                          Delete
+                          {tc("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -208,11 +208,10 @@ export function DocumentsManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete document</DialogTitle>
+            <DialogTitle>{t("deleteDocument")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingDoc?.document_name}</strong>? This
-            can&apos;t be undone.
+            {t("deleteConfirm", { name: deletingDoc?.document_name ?? "" })}
           </p>
           <DialogFooter>
             <Button
@@ -220,7 +219,7 @@ export function DocumentsManager({
               onClick={() => setDeletingDoc(null)}
               disabled={isPending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -235,13 +234,13 @@ export function DocumentsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Document deleted");
+                    toast.success(t("documentDeleted"));
                     setDeletingDoc(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -255,6 +254,12 @@ function DocumentMetadataFields({
 }: {
   control: ReturnType<typeof useForm<DocumentMetadataInput>>["control"];
 }) {
+  const t = useTranslations("modules.employeeDirectory.documents");
+  const tDocType = useTranslations("statusLabels.documentType");
+  const tVisibility = useTranslations("statusLabels.documentVisibility");
+  const documentTypeItems = Object.fromEntries(DOCUMENT_TYPE_VALUES.map((type) => [type, tDocType(type)]));
+  const visibilityItems = Object.fromEntries(DOCUMENT_VISIBILITY_VALUES.map((v) => [v, tVisibility(v)]));
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <FormField
@@ -262,7 +267,7 @@ function DocumentMetadataFields({
         name="document_name"
         render={({ field }) => (
           <FormItem className="sm:col-span-2">
-            <FormLabel>Document name</FormLabel>
+            <FormLabel>{t("documentName")}</FormLabel>
             <FormControl>
               <Input {...field} />
             </FormControl>
@@ -275,9 +280,9 @@ function DocumentMetadataFields({
         name="document_type"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Document type</FormLabel>
+            <FormLabel>{t("documentType")}</FormLabel>
             <Select
-              items={DOCUMENT_TYPE_LABELS}
+              items={documentTypeItems}
               value={field.value}
               onValueChange={field.onChange}
             >
@@ -289,7 +294,7 @@ function DocumentMetadataFields({
               <SelectContent>
                 {DOCUMENT_TYPE_VALUES.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {DOCUMENT_TYPE_LABELS[type]}
+                    {tDocType(type)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -303,9 +308,9 @@ function DocumentMetadataFields({
         name="visibility"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Visibility</FormLabel>
+            <FormLabel>{t("visibility")}</FormLabel>
             <Select
-              items={DOCUMENT_VISIBILITY_LABELS}
+              items={visibilityItems}
               value={field.value}
               onValueChange={field.onChange}
             >
@@ -317,7 +322,7 @@ function DocumentMetadataFields({
               <SelectContent>
                 {DOCUMENT_VISIBILITY_VALUES.map((v) => (
                   <SelectItem key={v} value={v}>
-                    {DOCUMENT_VISIBILITY_LABELS[v]}
+                    {tVisibility(v)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -331,7 +336,7 @@ function DocumentMetadataFields({
         name="issued_date"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Issued date</FormLabel>
+            <FormLabel>{t("issuedDate")}</FormLabel>
             <FormControl>
               <Input type="date" {...field} />
             </FormControl>
@@ -344,7 +349,7 @@ function DocumentMetadataFields({
         name="expiry_date"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Expiry date</FormLabel>
+            <FormLabel>{t("expiryDate")}</FormLabel>
             <FormControl>
               <Input type="date" {...field} />
             </FormControl>
@@ -357,7 +362,7 @@ function DocumentMetadataFields({
         name="issuing_authority"
         render={({ field }) => (
           <FormItem className="sm:col-span-2">
-            <FormLabel>Issuing authority</FormLabel>
+            <FormLabel>{t("issuingAuthority")}</FormLabel>
             <FormControl>
               <Input {...field} />
             </FormControl>
@@ -370,7 +375,7 @@ function DocumentMetadataFields({
         name="notes"
         render={({ field }) => (
           <FormItem className="sm:col-span-2">
-            <FormLabel>Notes</FormLabel>
+            <FormLabel>{t("notes")}</FormLabel>
             <FormControl>
               <Textarea rows={3} {...field} />
             </FormControl>
@@ -391,6 +396,7 @@ function UploadDocumentDialog({
   onOpenChange: (open: boolean) => void;
   employeeId: string;
 }) {
+  const t = useTranslations("modules.employeeDirectory.documents");
   const [isPending, startTransition] = useTransition();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
@@ -409,7 +415,7 @@ function UploadDocumentDialog({
 
   function onSubmit(values: DocumentMetadataInput) {
     if (!selectedFile) {
-      toast.error("Choose a file to upload.");
+      toast.error(t("chooseFileToUpload"));
       return;
     }
 
@@ -425,7 +431,7 @@ function UploadDocumentDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Document uploaded");
+      toast.success(t("documentUploaded"));
       form.reset();
       setSelectedFile(null);
       onOpenChange(false);
@@ -436,24 +442,24 @@ function UploadDocumentDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Upload document</DialogTitle>
+          <DialogTitle>{t("uploadDocument")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-sm font-medium">File</label>
+              <label className="text-sm font-medium">{t("file")}</label>
               <input
                 type="file"
                 required
                 onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
                 className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-1.5 file:text-sm"
               />
-              <p className="text-xs text-muted-foreground">Up to 10MB</p>
+              <p className="text-xs text-muted-foreground">{t("upTo10mb")}</p>
             </div>
             <DocumentMetadataFields control={form.control} />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Uploading..." : "Upload"}
+                {isPending ? t("uploadingFile") : t("upload")}
               </Button>
             </DialogFooter>
           </form>
@@ -472,6 +478,8 @@ function EditDocumentDialog({
   employeeId: string;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.employeeDirectory.documents");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -498,7 +506,7 @@ function EditDocumentDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Document updated");
+      toast.success(t("documentUpdated"));
       onOpenChange(false);
     });
   }
@@ -507,14 +515,14 @@ function EditDocumentDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit document</DialogTitle>
+          <DialogTitle>{t("editDocument")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <DocumentMetadataFields control={form.control} />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save changes"}
+                {isPending ? tc("saving") : tc("saveChanges")}
               </Button>
             </DialogFooter>
           </form>

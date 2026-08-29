@@ -444,6 +444,39 @@
       "submitted": "Submitted",
       "converted": "Converted",
       "declined": "Declined"
+    },
+    "employeeStatus": {
+      "active": "Active",
+      "probation": "Probation",
+      "on_leave": "On leave",
+      "suspended": "Suspended",
+      "resigned": "Resigned",
+      "terminated": "Terminated",
+      "retired": "Retired",
+      "archived": "Archived"
+    },
+    "documentVisibility": {
+      "hr_only": "HR only",
+      "employee_visible": "Visible to employee"
+    },
+    "performanceReviewPeriod": {
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "half_year": "Half-year",
+      "annual": "Annual"
+    },
+    "performanceCategory": {
+      "communication": "Communication",
+      "teamwork": "Teamwork",
+      "productivity": "Productivity",
+      "attendance": "Attendance",
+      "leadership": "Leadership",
+      "technical_skills": "Technical skills",
+      "customer_service": "Customer service"
+    },
+    "onboardingCaseStatus": {
+      "in_progress": "In progress",
+      "completed": "Completed"
     }
   },
   "modules": {
@@ -1038,6 +1071,187 @@
         "convert": "Convert",
         "referralConverted": "Referral converted to candidate",
         "referralDeclined": "Referral declined"
+      }
+    },
+    "employeeDirectory": {
+      "list": {
+        "searchPlaceholder": "Search name, email, title...",
+        "allDepartments": "All departments",
+        "allBranches": "All branches",
+        "allStatuses": "All statuses",
+        "department": "Department",
+        "branch": "Branch",
+        "status": "Status",
+        "addEmployee": "Add employee",
+        "name": "Name",
+        "jobTitle": "Job title",
+        "type": "Type",
+        "noEmployeesTitle": "No employees yet",
+        "noEmployeesDescription": "Add your first employee to start building your directory.",
+        "noMatchesTitle": "No employees match these filters",
+        "noMatchesDescription": "Try a different search term or clear the filters above."
+      },
+      "invite": {
+        "addEmployee": "Add employee",
+        "fullName": "Full name",
+        "email": "Email",
+        "jobTitle": "Job title",
+        "role": "Role",
+        "branch": "Branch",
+        "department": "Department",
+        "manager": "Manager",
+        "employmentType": "Employment type",
+        "joiningDate": "Joining date",
+        "none": "None",
+        "inviteHint": "They'll get an email invite to set their own password.",
+        "sendingInvite": "Sending invite...",
+        "sendInvite": "Send invite",
+        "inviteSent": "Invite sent"
+      },
+      "tabs": {
+        "profile": "Profile",
+        "documents": "Documents",
+        "leave": "Leave",
+        "appraisals": "Appraisals",
+        "promotions": "Promotions",
+        "loans": "Loans",
+        "assets": "Assets",
+        "skills": "Skills",
+        "onboarding": "Onboarding"
+      },
+      "profile": {
+        "employmentInformation": "Employment information",
+        "personalInformation": "Personal information",
+        "fullName": "Full name",
+        "employeeNumber": "Employee number",
+        "jobTitle": "Job title",
+        "role": "Role",
+        "department": "Department",
+        "branch": "Branch",
+        "manager": "Manager",
+        "shift": "Shift",
+        "inheritFromDepartment": "Inherit from department",
+        "employmentType": "Employment type",
+        "status": "Status",
+        "workLocation": "Work location",
+        "joiningDate": "Joining date",
+        "confirmationDate": "Confirmation date",
+        "probationEndDate": "Probation end date",
+        "contractStart": "Contract start",
+        "contractEnd": "Contract end",
+        "phone": "Phone",
+        "gender": "Gender",
+        "dateOfBirth": "Date of birth",
+        "nationality": "Nationality",
+        "address": "Address",
+        "city": "City",
+        "country": "Country",
+        "emergencyContactName": "Emergency contact name",
+        "emergencyContactPhone": "Emergency contact phone",
+        "changePhoto": "Change photo",
+        "uploading": "Uploading...",
+        "photoUpdated": "Photo updated",
+        "employeeUpdated": "Employee updated",
+        "none": "None"
+      },
+      "documents": {
+        "uploadDocument": "Upload document",
+        "name": "Name",
+        "type": "Type",
+        "expiry": "Expiry",
+        "visibility": "Visibility",
+        "noDocumentsTitle": "No documents uploaded yet",
+        "noDocumentsDescription": "Upload contracts, IDs, certificates, and other files for this employee.",
+        "viewDownload": "View / download",
+        "editDetails": "Edit details",
+        "deleteDocument": "Delete document",
+        "deleteConfirm": "Delete {name}? This can't be undone.",
+        "documentDeleted": "Document deleted",
+        "documentName": "Document name",
+        "documentType": "Document type",
+        "issuedDate": "Issued date",
+        "expiryDate": "Expiry date",
+        "issuingAuthority": "Issuing authority",
+        "notes": "Notes",
+        "file": "File",
+        "upTo10mb": "Up to 10MB",
+        "chooseFileToUpload": "Choose a file to upload.",
+        "upload": "Upload",
+        "uploadingFile": "Uploading...",
+        "documentUploaded": "Document uploaded",
+        "editDocument": "Edit document",
+        "documentUpdated": "Document updated",
+        "expired": "Expired",
+        "expiresInDays": "Expires in {days}d"
+      },
+      "leave": {
+        "leaveType": "Leave type",
+        "allocated": "Allocated ({year})",
+        "used": "Used",
+        "pending": "Pending",
+        "remaining": "Remaining",
+        "noLeaveTypes": "No leave types set up yet.",
+        "invalidDays": "Enter a valid number of days.",
+        "allocationUpdated": "{name} allocation updated"
+      },
+      "appraisals": {
+        "period": "Period",
+        "dates": "Dates",
+        "reviewer": "Reviewer",
+        "overallScore": "Overall score",
+        "noAppraisalsTitle": "No appraisal history yet",
+        "noAppraisalsDescription": "Submitted performance reviews for this employee will show up here.",
+        "review": "review",
+        "overall": "Overall",
+        "managerComments": "Manager comments",
+        "employeeComments": "Employee comments"
+      },
+      "promotions": {
+        "newPromotion": "New promotion",
+        "effectiveDate": "Effective date",
+        "position": "Position",
+        "salary": "Salary",
+        "reason": "Reason",
+        "approvedBy": "Approved by",
+        "noPromotionsTitle": "No promotion history yet",
+        "noPromotionsDescription": "Position and salary changes recorded for this employee will show up here.",
+        "newPosition": "New position",
+        "positionPlaceholder": "Senior Developer",
+        "newSalary": "New salary",
+        "reasonOptional": "Reason (optional)",
+        "recording": "Saving...",
+        "recordPromotion": "Record promotion",
+        "promotionRecorded": "Promotion recorded"
+      },
+      "loans": {
+        "noLoansDescription": "Loans and salary advances issued to this employee will show up here."
+      },
+      "skills": {
+        "skill": "Skill",
+        "category": "Category",
+        "proficiency": "Proficiency",
+        "notes": "Notes",
+        "noSkillsTitle": "No skills added",
+        "noSkillsDescription": "Skills this employee adds at Skills & Certifications will show up here."
+      },
+      "onboarding": {
+        "noOnboardingTitle": "No onboarding case",
+        "noOnboardingDescription": "This employee joined before onboarding tracking was introduced, or their case was never created.",
+        "doneOfTotal": "{done} of {total} complete",
+        "markComplete": "Mark onboarding complete",
+        "onboardingCompleted": "Onboarding marked complete",
+        "checklist": {
+          "account_created": "Employee account created",
+          "email_created": "Work email created",
+          "department_assigned": "Department assigned",
+          "manager_assigned": "Manager assigned",
+          "contract_uploaded": "Contract uploaded",
+          "documents_collected": "Documents collected",
+          "equipment_assigned": "Equipment assigned",
+          "orientation_completed": "Company orientation completed",
+          "policy_acknowledged": "Policy acknowledgement",
+          "hr_forms_completed": "HR forms completed"
+        }
       }
     }
   }

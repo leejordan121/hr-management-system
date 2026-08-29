@@ -1,6 +1,7 @@
 "use client";
 
 import { UserPlus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -24,13 +25,15 @@ export type OnboardingRow = {
 };
 
 export function OnboardingManager({ onboarding }: { onboarding: OnboardingRow | null }) {
+  const t = useTranslations("modules.employeeDirectory.onboarding");
+
   if (!onboarding) {
     return (
       <div className="rounded-lg border bg-card p-6">
         <EmptyState
           icon={UserPlus}
-          title="No onboarding case"
-          description="This employee joined before onboarding tracking was introduced, or their case was never created."
+          title={t("noOnboardingTitle")}
+          description={t("noOnboardingDescription")}
         />
       </div>
     );
@@ -40,6 +43,9 @@ export function OnboardingManager({ onboarding }: { onboarding: OnboardingRow | 
 }
 
 function ChecklistCard({ onboarding }: { onboarding: OnboardingRow }) {
+  const t = useTranslations("modules.employeeDirectory.onboarding");
+  const tChecklist = useTranslations("modules.employeeDirectory.onboarding.checklist");
+  const tStatus = useTranslations("statusLabels.onboardingCaseStatus");
   const [checklist, setChecklist] = useState<OnboardingChecklist>(onboarding.checklist);
   const [isPending, startTransition] = useTransition();
   const { done, total } = onboardingProgress(checklist);
@@ -62,7 +68,7 @@ function ChecklistCard({ onboarding }: { onboarding: OnboardingRow }) {
     startTransition(async () => {
       const result = await completeOnboarding(onboarding.id);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Onboarding marked complete");
+      else toast.success(t("onboardingCompleted"));
     });
   }
 
@@ -71,11 +77,11 @@ function ChecklistCard({ onboarding }: { onboarding: OnboardingRow }) {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-medium">
-            {done} of {total} complete
+            {t("doneOfTotal", { done, total })}
           </p>
         </div>
         <Badge variant={isCompleted ? "success" : "warning"}>
-          {isCompleted ? "Completed" : "In progress"}
+          {tStatus(onboarding.status)}
         </Badge>
       </div>
 
@@ -87,7 +93,7 @@ function ChecklistCard({ onboarding }: { onboarding: OnboardingRow }) {
               onCheckedChange={() => toggle(item.key)}
               disabled={isPending || isCompleted}
             />
-            {item.label}
+            {tChecklist(item.key)}
           </label>
         ))}
       </div>
@@ -95,7 +101,7 @@ function ChecklistCard({ onboarding }: { onboarding: OnboardingRow }) {
       {!isCompleted && (
         <div className="flex justify-end">
           <Button disabled={!allChecked || isPending} onClick={handleComplete}>
-            Mark onboarding complete
+            {t("markComplete")}
           </Button>
         </div>
       )}

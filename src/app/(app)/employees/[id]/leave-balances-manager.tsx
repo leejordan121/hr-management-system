@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -30,6 +31,7 @@ export function LeaveBalancesManager({
   requests: LeaveRequest[];
   year: number;
 }) {
+  const t = useTranslations("modules.employeeDirectory.leave");
   const balanceByType = useMemo(
     () => new Map(balances.map((b) => [b.leave_type_id, b])),
     [balances],
@@ -53,18 +55,18 @@ export function LeaveBalancesManager({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Leave type</TableHead>
-            <TableHead>Allocated ({year})</TableHead>
-            <TableHead>Used</TableHead>
-            <TableHead>Pending</TableHead>
-            <TableHead>Remaining</TableHead>
+            <TableHead>{t("leaveType")}</TableHead>
+            <TableHead>{t("allocated", { year })}</TableHead>
+            <TableHead>{t("used")}</TableHead>
+            <TableHead>{t("pending")}</TableHead>
+            <TableHead>{t("remaining")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {leaveTypes.length === 0 ? (
             <TableRow>
               <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                No leave types set up yet.
+                {t("noLeaveTypes")}
               </TableCell>
             </TableRow>
           ) : (
@@ -98,6 +100,8 @@ function BalanceRow({
   usage: { used: number; pending: number };
   year: number;
 }) {
+  const t = useTranslations("modules.employeeDirectory.leave");
+  const tc = useTranslations("common");
   const [value, setValue] = useState(String(balance?.allocated_days ?? 0));
   const [isPending, startTransition] = useTransition();
 
@@ -107,7 +111,7 @@ function BalanceRow({
   function save() {
     const parsed = Number(value);
     if (Number.isNaN(parsed) || parsed < 0) {
-      toast.error("Enter a valid number of days.");
+      toast.error(t("invalidDays"));
       return;
     }
     startTransition(async () => {
@@ -117,7 +121,7 @@ function BalanceRow({
       if ("error" in result) {
         toast.error(result.error);
       } else {
-        toast.success(`${leaveType.name} allocation updated`);
+        toast.success(t("allocationUpdated", { name: leaveType.name }));
       }
     });
   }
@@ -142,7 +146,7 @@ function BalanceRow({
             disabled={isPending}
             onClick={save}
           >
-            Save
+            {tc("save")}
           </Button>
         </div>
       </TableCell>

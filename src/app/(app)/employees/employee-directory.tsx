@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, Search, SearchX, UserRound } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -26,12 +27,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Branch, Department } from "@/lib/types/company";
-import {
-  EMPLOYEE_STATUS_LABELS,
-  EMPLOYMENT_TYPE_LABELS,
-  type Employee,
-  type EmployeeStatus,
-} from "@/lib/types/employee";
+import type { Employee, EmployeeStatus } from "@/lib/types/employee";
+import { EMPLOYEE_STATUS_VALUES } from "@/lib/validations/employee";
 import type { VariantProps } from "class-variance-authority";
 
 import { InviteEmployeeDialog } from "./invite-employee-dialog";
@@ -89,6 +86,9 @@ export function EmployeeDirectory({
   const [branchFilter, setBranchFilter] = useState(ALL);
   const [statusFilter, setStatusFilter] = useState(initialStatusFilter ?? ALL);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const t = useTranslations("modules.employeeDirectory.list");
+  const tStatus = useTranslations("statusLabels.employeeStatus");
+  const tEmploymentType = useTranslations("statusLabels.employmentType");
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -119,21 +119,24 @@ export function EmployeeDirectory({
   // <SelectItem> children.
   const departmentItems = useMemo<Record<string, string>>(
     () => ({
-      [ALL]: "All departments",
+      [ALL]: t("allDepartments"),
       ...Object.fromEntries(departments.map((d) => [d.id, d.name])),
     }),
-    [departments],
+    [departments, t],
   );
   const branchItems = useMemo<Record<string, string>>(
     () => ({
-      [ALL]: "All branches",
+      [ALL]: t("allBranches"),
       ...Object.fromEntries(branches.map((b) => [b.id, b.name])),
     }),
-    [branches],
+    [branches, t],
   );
   const statusItems = useMemo<Record<string, string>>(
-    () => ({ [ALL]: "All statuses", ...EMPLOYEE_STATUS_LABELS }),
-    [],
+    () => ({
+      [ALL]: t("allStatuses"),
+      ...Object.fromEntries(EMPLOYEE_STATUS_VALUES.map((status) => [status, tStatus(status)])),
+    }),
+    [t, tStatus],
   );
 
   return (
@@ -143,7 +146,7 @@ export function EmployeeDirectory({
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search name, email, title..."
+              placeholder={t("searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-56 pl-8"
@@ -154,12 +157,12 @@ export function EmployeeDirectory({
             onValueChange={(v) => setDepartmentFilter(v ?? ALL)}
           >
             <SelectTrigger className="w-44">
-              <SelectValue placeholder="Department">
-                {(value: string) => departmentItems[value] ?? "Department"}
+              <SelectValue placeholder={t("department")}>
+                {(value: string) => departmentItems[value] ?? t("department")}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All departments</SelectItem>
+              <SelectItem value={ALL}>{t("allDepartments")}</SelectItem>
               {departments.map((dept) => (
                 <SelectItem key={dept.id} value={dept.id}>
                   {dept.name}
@@ -172,12 +175,12 @@ export function EmployeeDirectory({
             onValueChange={(v) => setBranchFilter(v ?? ALL)}
           >
             <SelectTrigger className="w-40">
-              <SelectValue placeholder="Branch">
-                {(value: string) => branchItems[value] ?? "Branch"}
+              <SelectValue placeholder={t("branch")}>
+                {(value: string) => branchItems[value] ?? t("branch")}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All branches</SelectItem>
+              <SelectItem value={ALL}>{t("allBranches")}</SelectItem>
               {branches.map((branch) => (
                 <SelectItem key={branch.id} value={branch.id}>
                   {branch.name}
@@ -190,15 +193,15 @@ export function EmployeeDirectory({
             onValueChange={(v) => setStatusFilter(v ?? ALL)}
           >
             <SelectTrigger className="w-40">
-              <SelectValue placeholder="Status">
-                {(value: string) => statusItems[value] ?? "Status"}
+              <SelectValue placeholder={t("status")}>
+                {(value: string) => statusItems[value] ?? t("status")}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All statuses</SelectItem>
-              {Object.entries(EMPLOYEE_STATUS_LABELS).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
+              <SelectItem value={ALL}>{t("allStatuses")}</SelectItem>
+              {EMPLOYEE_STATUS_VALUES.map((status) => (
+                <SelectItem key={status} value={status}>
+                  {tStatus(status)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -206,7 +209,7 @@ export function EmployeeDirectory({
         </div>
         <Button onClick={() => setInviteOpen(true)}>
           <Plus />
-          Add employee
+          {t("addEmployee")}
         </Button>
       </div>
 
@@ -214,12 +217,12 @@ export function EmployeeDirectory({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Job title</TableHead>
-              <TableHead>Department</TableHead>
-              <TableHead>Branch</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("jobTitle")}</TableHead>
+              <TableHead>{t("department")}</TableHead>
+              <TableHead>{t("branch")}</TableHead>
+              <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("status")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -229,14 +232,14 @@ export function EmployeeDirectory({
                   {employees.length === 0 ? (
                     <EmptyState
                       icon={UserRound}
-                      title="No employees yet"
-                      description="Add your first employee to start building your directory."
+                      title={t("noEmployeesTitle")}
+                      description={t("noEmployeesDescription")}
                     />
                   ) : (
                     <EmptyState
                       icon={SearchX}
-                      title="No employees match these filters"
-                      description="Try a different search term or clear the filters above."
+                      title={t("noMatchesTitle")}
+                      description={t("noMatchesDescription")}
                     />
                   )}
                 </TableCell>
@@ -279,12 +282,12 @@ export function EmployeeDirectory({
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {employee.employment_type
-                        ? EMPLOYMENT_TYPE_LABELS[employee.employment_type]
+                        ? tEmploymentType(employee.employment_type)
                         : "—"}
                     </TableCell>
                     <TableCell>
                       <Badge variant={STATUS_BADGE_VARIANT[employee.employee_status]}>
-                        {EMPLOYEE_STATUS_LABELS[employee.employee_status]}
+                        {tStatus(employee.employee_status)}
                       </Badge>
                     </TableCell>
                   </TableRow>

@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, TrendingUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -65,6 +66,7 @@ export function PromotionsManager({
   currentSalary: number | null;
   promotions: PromotionRow[];
 }) {
+  const t = useTranslations("modules.employeeDirectory.promotions");
   const [formOpen, setFormOpen] = useState(false);
 
   return (
@@ -72,7 +74,7 @@ export function PromotionsManager({
       <div className="flex justify-end">
         <Button onClick={() => setFormOpen(true)}>
           <Plus />
-          New promotion
+          {t("newPromotion")}
         </Button>
       </div>
 
@@ -80,11 +82,11 @@ export function PromotionsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Effective date</TableHead>
-              <TableHead>Position</TableHead>
-              <TableHead>Salary</TableHead>
-              <TableHead>Reason</TableHead>
-              <TableHead>Approved by</TableHead>
+              <TableHead>{t("effectiveDate")}</TableHead>
+              <TableHead>{t("position")}</TableHead>
+              <TableHead>{t("salary")}</TableHead>
+              <TableHead>{t("reason")}</TableHead>
+              <TableHead>{t("approvedBy")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -93,8 +95,8 @@ export function PromotionsManager({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={TrendingUp}
-                    title="No promotion history yet"
-                    description="Position and salary changes recorded for this employee will show up here."
+                    title={t("noPromotionsTitle")}
+                    description={t("noPromotionsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -148,6 +150,7 @@ function PromotionFormDialog({
   currentJobTitle: string | null;
   currentSalary: number | null;
 }) {
+  const t = useTranslations("modules.employeeDirectory.promotions");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -167,7 +170,7 @@ function PromotionFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Promotion recorded");
+      toast.success(t("promotionRecorded"));
       onOpenChange(false);
     });
   }
@@ -176,7 +179,7 @@ function PromotionFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>New promotion</DialogTitle>
+          <DialogTitle>{t("newPromotion")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -185,9 +188,9 @@ function PromotionFormDialog({
               name="new_position"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New position</FormLabel>
+                  <FormLabel>{t("newPosition")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Senior Developer" {...field} />
+                    <Input placeholder={t("positionPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -199,7 +202,7 @@ function PromotionFormDialog({
                 name="new_salary"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>New salary</FormLabel>
+                    <FormLabel>{t("newSalary")}</FormLabel>
                     <FormControl>
                       <Input {...field} type="number" step="0.01" min={0} value={field.value as number} />
                     </FormControl>
@@ -212,7 +215,7 @@ function PromotionFormDialog({
                 name="effective_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Effective date</FormLabel>
+                    <FormLabel>{t("effectiveDate")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -226,7 +229,7 @@ function PromotionFormDialog({
               name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reason (optional)</FormLabel>
+                  <FormLabel>{t("reasonOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -236,7 +239,7 @@ function PromotionFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Record promotion"}
+                {isPending ? t("recording") : t("recordPromotion")}
               </Button>
             </DialogFooter>
           </form>

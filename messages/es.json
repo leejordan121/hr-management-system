@@ -444,6 +444,39 @@
       "submitted": "Enviado",
       "converted": "Convertido",
       "declined": "Rechazado"
+    },
+    "employeeStatus": {
+      "active": "Activo",
+      "probation": "Prueba",
+      "on_leave": "De permiso",
+      "suspended": "Suspendido",
+      "resigned": "Renunció",
+      "terminated": "Despedido",
+      "retired": "Jubilado",
+      "archived": "Archivado"
+    },
+    "documentVisibility": {
+      "hr_only": "Solo RR. HH.",
+      "employee_visible": "Visible para el empleado"
+    },
+    "performanceReviewPeriod": {
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "half_year": "Semestral",
+      "annual": "Anual"
+    },
+    "performanceCategory": {
+      "communication": "Comunicación",
+      "teamwork": "Trabajo en equipo",
+      "productivity": "Productividad",
+      "attendance": "Asistencia",
+      "leadership": "Liderazgo",
+      "technical_skills": "Habilidades técnicas",
+      "customer_service": "Atención al cliente"
+    },
+    "onboardingCaseStatus": {
+      "in_progress": "En progreso",
+      "completed": "Completado"
     }
   },
   "modules": {
@@ -1038,6 +1071,187 @@
         "convert": "Convertir",
         "referralConverted": "Referencia convertida en candidato",
         "referralDeclined": "Referencia rechazada"
+      }
+    },
+    "employeeDirectory": {
+      "list": {
+        "searchPlaceholder": "Buscar nombre, correo, título...",
+        "allDepartments": "Todos los departamentos",
+        "allBranches": "Todas las sucursales",
+        "allStatuses": "Todos los estados",
+        "department": "Departamento",
+        "branch": "Sucursal",
+        "status": "Estado",
+        "addEmployee": "Añadir empleado",
+        "name": "Nombre",
+        "jobTitle": "Puesto",
+        "type": "Tipo",
+        "noEmployeesTitle": "Aún no hay empleados",
+        "noEmployeesDescription": "Añade tu primer empleado para empezar a construir tu directorio.",
+        "noMatchesTitle": "Ningún empleado coincide con estos filtros",
+        "noMatchesDescription": "Prueba con otro término de búsqueda o borra los filtros."
+      },
+      "invite": {
+        "addEmployee": "Añadir empleado",
+        "fullName": "Nombre completo",
+        "email": "Correo electrónico",
+        "jobTitle": "Puesto",
+        "role": "Rol",
+        "branch": "Sucursal",
+        "department": "Departamento",
+        "manager": "Gerente",
+        "employmentType": "Tipo de empleo",
+        "joiningDate": "Fecha de ingreso",
+        "none": "Ninguno",
+        "inviteHint": "Recibirá una invitación por correo para establecer su propia contraseña.",
+        "sendingInvite": "Enviando invitación...",
+        "sendInvite": "Enviar invitación",
+        "inviteSent": "Invitación enviada"
+      },
+      "tabs": {
+        "profile": "Perfil",
+        "documents": "Documentos",
+        "leave": "Ausencias",
+        "appraisals": "Evaluaciones",
+        "promotions": "Promociones",
+        "loans": "Préstamos",
+        "assets": "Activos",
+        "skills": "Habilidades",
+        "onboarding": "Incorporación"
+      },
+      "profile": {
+        "employmentInformation": "Información laboral",
+        "personalInformation": "Información personal",
+        "fullName": "Nombre completo",
+        "employeeNumber": "Número de empleado",
+        "jobTitle": "Puesto",
+        "role": "Rol",
+        "department": "Departamento",
+        "branch": "Sucursal",
+        "manager": "Gerente",
+        "shift": "Turno",
+        "inheritFromDepartment": "Heredar del departamento",
+        "employmentType": "Tipo de empleo",
+        "status": "Estado",
+        "workLocation": "Ubicación de trabajo",
+        "joiningDate": "Fecha de ingreso",
+        "confirmationDate": "Fecha de confirmación",
+        "probationEndDate": "Fin del período de prueba",
+        "contractStart": "Inicio del contrato",
+        "contractEnd": "Fin del contrato",
+        "phone": "Teléfono",
+        "gender": "Género",
+        "dateOfBirth": "Fecha de nacimiento",
+        "nationality": "Nacionalidad",
+        "address": "Dirección",
+        "city": "Ciudad",
+        "country": "País",
+        "emergencyContactName": "Nombre de contacto de emergencia",
+        "emergencyContactPhone": "Teléfono de contacto de emergencia",
+        "changePhoto": "Cambiar foto",
+        "uploading": "Subiendo...",
+        "photoUpdated": "Foto actualizada",
+        "employeeUpdated": "Empleado actualizado",
+        "none": "Ninguno"
+      },
+      "documents": {
+        "uploadDocument": "Subir documento",
+        "name": "Nombre",
+        "type": "Tipo",
+        "expiry": "Vencimiento",
+        "visibility": "Visibilidad",
+        "noDocumentsTitle": "Aún no se han subido documentos",
+        "noDocumentsDescription": "Sube contratos, identificaciones, certificados y otros archivos de este empleado.",
+        "viewDownload": "Ver / descargar",
+        "editDetails": "Editar detalles",
+        "deleteDocument": "Eliminar documento",
+        "deleteConfirm": "¿Eliminar {name}? Esto no se puede deshacer.",
+        "documentDeleted": "Documento eliminado",
+        "documentName": "Nombre del documento",
+        "documentType": "Tipo de documento",
+        "issuedDate": "Fecha de emisión",
+        "expiryDate": "Fecha de vencimiento",
+        "issuingAuthority": "Autoridad emisora",
+        "notes": "Notas",
+        "file": "Archivo",
+        "upTo10mb": "Hasta 10 MB",
+        "chooseFileToUpload": "Elige un archivo para subir.",
+        "upload": "Subir",
+        "uploadingFile": "Subiendo...",
+        "documentUploaded": "Documento subido",
+        "editDocument": "Editar documento",
+        "documentUpdated": "Documento actualizado",
+        "expired": "Vencido",
+        "expiresInDays": "Vence en {days}d"
+      },
+      "leave": {
+        "leaveType": "Tipo de ausencia",
+        "allocated": "Asignado ({year})",
+        "used": "Usado",
+        "pending": "Pendiente",
+        "remaining": "Restante",
+        "noLeaveTypes": "Aún no se han configurado tipos de ausencia.",
+        "invalidDays": "Introduce un número de días válido.",
+        "allocationUpdated": "Asignación de {name} actualizada"
+      },
+      "appraisals": {
+        "period": "Período",
+        "dates": "Fechas",
+        "reviewer": "Evaluador",
+        "overallScore": "Puntuación general",
+        "noAppraisalsTitle": "Aún no hay historial de evaluaciones",
+        "noAppraisalsDescription": "Las evaluaciones de desempeño enviadas de este empleado aparecerán aquí.",
+        "review": "evaluación",
+        "overall": "General",
+        "managerComments": "Comentarios del gerente",
+        "employeeComments": "Comentarios del empleado"
+      },
+      "promotions": {
+        "newPromotion": "Nueva promoción",
+        "effectiveDate": "Fecha efectiva",
+        "position": "Puesto",
+        "salary": "Salario",
+        "reason": "Motivo",
+        "approvedBy": "Aprobado por",
+        "noPromotionsTitle": "Aún no hay historial de promociones",
+        "noPromotionsDescription": "Los cambios de puesto y salario registrados para este empleado aparecerán aquí.",
+        "newPosition": "Nuevo puesto",
+        "positionPlaceholder": "Desarrollador Senior",
+        "newSalary": "Nuevo salario",
+        "reasonOptional": "Motivo (opcional)",
+        "recording": "Guardando...",
+        "recordPromotion": "Registrar promoción",
+        "promotionRecorded": "Promoción registrada"
+      },
+      "loans": {
+        "noLoansDescription": "Los préstamos y anticipos salariales emitidos a este empleado aparecerán aquí."
+      },
+      "skills": {
+        "skill": "Habilidad",
+        "category": "Categoría",
+        "proficiency": "Nivel",
+        "notes": "Notas",
+        "noSkillsTitle": "No se han añadido habilidades",
+        "noSkillsDescription": "Las habilidades que este empleado añada en Habilidades y Certificaciones aparecerán aquí."
+      },
+      "onboarding": {
+        "noOnboardingTitle": "No hay caso de incorporación",
+        "noOnboardingDescription": "Este empleado se unió antes de que se introdujera el seguimiento de incorporación, o su caso nunca se creó.",
+        "doneOfTotal": "{done} de {total} completado",
+        "markComplete": "Marcar incorporación como completa",
+        "onboardingCompleted": "Incorporación marcada como completa",
+        "checklist": {
+          "account_created": "Cuenta de empleado creada",
+          "email_created": "Correo laboral creado",
+          "department_assigned": "Departamento asignado",
+          "manager_assigned": "Gerente asignado",
+          "contract_uploaded": "Contrato subido",
+          "documents_collected": "Documentos recopilados",
+          "equipment_assigned": "Equipo asignado",
+          "orientation_completed": "Orientación de la empresa completada",
+          "policy_acknowledged": "Confirmación de políticas",
+          "hr_forms_completed": "Formularios de RR. HH. completados"
+        }
       }
     }
   }

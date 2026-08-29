@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -33,6 +34,7 @@ export default async function EmployeeDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const t = await getTranslations("modules.employeeDirectory.tabs");
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "company_admin" && profile.role !== "hr") {
@@ -189,18 +191,18 @@ export default async function EmployeeDetailPage({
         <div className="mx-auto max-w-3xl">
           <Tabs defaultValue="profile">
             <TabsList>
-              <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="profile">{t("profile")}</TabsTrigger>
               <TabsTrigger value="documents">
-                Documents
+                {t("documents")}
                 {documents && documents.length > 0 ? ` (${documents.length})` : ""}
               </TabsTrigger>
-              <TabsTrigger value="leave">Leave</TabsTrigger>
-              <TabsTrigger value="appraisals">Appraisals</TabsTrigger>
-              <TabsTrigger value="promotions">Promotions</TabsTrigger>
-              <TabsTrigger value="loans">Loans</TabsTrigger>
-              <TabsTrigger value="assets">Assets</TabsTrigger>
-              <TabsTrigger value="skills">Skills</TabsTrigger>
-              <TabsTrigger value="onboarding">Onboarding</TabsTrigger>
+              <TabsTrigger value="leave">{t("leave")}</TabsTrigger>
+              <TabsTrigger value="appraisals">{t("appraisals")}</TabsTrigger>
+              <TabsTrigger value="promotions">{t("promotions")}</TabsTrigger>
+              <TabsTrigger value="loans">{t("loans")}</TabsTrigger>
+              <TabsTrigger value="assets">{t("assets")}</TabsTrigger>
+              <TabsTrigger value="skills">{t("skills")}</TabsTrigger>
+              <TabsTrigger value="onboarding">{t("onboarding")}</TabsTrigger>
             </TabsList>
             <TabsContent value="profile">
               <EmployeeProfileForm

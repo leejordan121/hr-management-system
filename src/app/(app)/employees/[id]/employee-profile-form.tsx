@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -27,11 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Branch, Department } from "@/lib/types/company";
-import {
-  EMPLOYEE_STATUS_LABELS,
-  EMPLOYMENT_TYPE_LABELS,
-  type Employee,
-} from "@/lib/types/employee";
+import type { Employee } from "@/lib/types/employee";
 import type { Shift } from "@/lib/types/shift";
 import {
   ASSIGNABLE_ROLE_VALUES,
@@ -44,13 +41,6 @@ import {
 import { updateEmployee, uploadEmployeeAvatar } from "../actions";
 
 const NONE = "__none__";
-
-const ROLE_LABELS: Record<(typeof ASSIGNABLE_ROLE_VALUES)[number], string> = {
-  company_admin: "Company Admin",
-  hr: "HR",
-  manager: "Manager",
-  employee: "Employee",
-};
 
 function initials(name: string) {
   return (
@@ -78,6 +68,11 @@ export function EmployeeProfileForm({
   shifts: Shift[];
   canChangeRole: boolean;
 }) {
+  const t = useTranslations("modules.employeeDirectory.profile");
+  const tc = useTranslations("common");
+  const tEmploymentType = useTranslations("statusLabels.employmentType");
+  const tEmployeeStatus = useTranslations("statusLabels.employeeStatus");
+  const tRole = useTranslations("statusLabels.role");
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(employee.avatar_url);
@@ -122,7 +117,7 @@ export function EmployeeProfileForm({
       if ("error" in result) {
         toast.error(result.error);
       } else {
-        toast.success("Employee updated");
+        toast.success(t("employeeUpdated"));
       }
     });
   }
@@ -131,37 +126,48 @@ export function EmployeeProfileForm({
   // employee-directory.tsx for the full explanation.
   const departmentItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(departments.map((d) => [d.id, d.name])),
     }),
-    [departments],
+    [departments, t],
   );
   const branchItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(branches.map((b) => [b.id, b.name])),
     }),
-    [branches],
+    [branches, t],
   );
   const managerItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(
         people.map((p) => [p.id, p.full_name ?? p.email]),
       ),
     }),
-    [people],
+    [people, t],
   );
   const employmentTypeItems = useMemo(
-    () => ({ [NONE]: "None", ...EMPLOYMENT_TYPE_LABELS }),
-    [],
+    () => ({
+      [NONE]: t("none"),
+      ...Object.fromEntries(EMPLOYMENT_TYPE_VALUES.map((type) => [type, tEmploymentType(type)])),
+    }),
+    [t, tEmploymentType],
   );
   const shiftItems = useMemo(
     () => ({
-      [NONE]: "Inherit from department",
+      [NONE]: t("inheritFromDepartment"),
       ...Object.fromEntries(shifts.map((s) => [s.id, s.name])),
     }),
-    [shifts],
+    [shifts, t],
+  );
+  const roleItems = useMemo(
+    () => Object.fromEntries(ASSIGNABLE_ROLE_VALUES.map((role) => [role, tRole(role)])),
+    [tRole],
+  );
+  const employeeStatusItems = useMemo(
+    () => Object.fromEntries(EMPLOYEE_STATUS_VALUES.map((status) => [status, tEmployeeStatus(status)])),
+    [tEmployeeStatus],
   );
 
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -179,7 +185,7 @@ export function EmployeeProfileForm({
       return;
     }
     setAvatarUrl(URL.createObjectURL(file));
-    toast.success("Photo updated");
+    toast.success(t("photoUpdated"));
   }
 
   return (
@@ -208,7 +214,7 @@ export function EmployeeProfileForm({
                 disabled={isUploading}
                 onClick={() => fileInputRef.current?.click()}
               >
-                {isUploading ? "Uploading..." : "Change photo"}
+                {isUploading ? t("uploading") : t("changePhoto")}
               </Button>
               <p className="mt-1 text-xs text-muted-foreground">
                 {employee.email}
@@ -219,7 +225,7 @@ export function EmployeeProfileForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>Employment information</CardTitle>
+            <CardTitle>{t("employmentInformation")}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -227,7 +233,7 @@ export function EmployeeProfileForm({
               name="full_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full name</FormLabel>
+                  <FormLabel>{t("fullName")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -240,7 +246,7 @@ export function EmployeeProfileForm({
               name="employee_number"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Employee number</FormLabel>
+                  <FormLabel>{t("employeeNumber")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -253,7 +259,7 @@ export function EmployeeProfileForm({
               name="job_title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Job title</FormLabel>
+                  <FormLabel>{t("jobTitle")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -266,9 +272,9 @@ export function EmployeeProfileForm({
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Role</FormLabel>
+                  <FormLabel>{t("role")}</FormLabel>
                   <Select
-                    items={ROLE_LABELS}
+                    items={roleItems}
                     disabled={!canChangeRole}
                     value={field.value}
                     onValueChange={field.onChange}
@@ -281,7 +287,7 @@ export function EmployeeProfileForm({
                     <SelectContent>
                       {ASSIGNABLE_ROLE_VALUES.map((role) => (
                         <SelectItem key={role} value={role}>
-                          {ROLE_LABELS[role]}
+                          {tRole(role)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -295,7 +301,7 @@ export function EmployeeProfileForm({
               name="department_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Department</FormLabel>
+                  <FormLabel>{t("department")}</FormLabel>
                   <Select
                     items={departmentItems}
                     value={field.value || NONE}
@@ -307,7 +313,7 @@ export function EmployeeProfileForm({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value={NONE}>None</SelectItem>
+                      <SelectItem value={NONE}>{t("none")}</SelectItem>
                       {departments.map((dept) => (
                         <SelectItem key={dept.id} value={dept.id}>
                           {dept.name}
@@ -324,7 +330,7 @@ export function EmployeeProfileForm({
               name="branch_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Branch</FormLabel>
+                  <FormLabel>{t("branch")}</FormLabel>
                   <Select
                     items={branchItems}
                     value={field.value || NONE}
@@ -336,7 +342,7 @@ export function EmployeeProfileForm({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value={NONE}>None</SelectItem>
+                      <SelectItem value={NONE}>{t("none")}</SelectItem>
                       {branches.map((branch) => (
                         <SelectItem key={branch.id} value={branch.id}>
                           {branch.name}
@@ -353,7 +359,7 @@ export function EmployeeProfileForm({
               name="manager_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Manager</FormLabel>
+                  <FormLabel>{t("manager")}</FormLabel>
                   <Select
                     items={managerItems}
                     value={field.value || NONE}
@@ -365,7 +371,7 @@ export function EmployeeProfileForm({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value={NONE}>None</SelectItem>
+                      <SelectItem value={NONE}>{t("none")}</SelectItem>
                       {people.map((person) => (
                         <SelectItem key={person.id} value={person.id}>
                           {person.full_name ?? person.email}
@@ -382,7 +388,7 @@ export function EmployeeProfileForm({
               name="shift_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Shift</FormLabel>
+                  <FormLabel>{t("shift")}</FormLabel>
                   <Select
                     items={shiftItems}
                     value={field.value || NONE}
@@ -395,7 +401,7 @@ export function EmployeeProfileForm({
                     </FormControl>
                     <SelectContent>
                       <SelectItem value={NONE}>
-                        Inherit from department
+                        {t("inheritFromDepartment")}
                       </SelectItem>
                       {shifts.map((shift) => (
                         <SelectItem key={shift.id} value={shift.id}>
@@ -413,7 +419,7 @@ export function EmployeeProfileForm({
               name="employment_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Employment type</FormLabel>
+                  <FormLabel>{t("employmentType")}</FormLabel>
                   <Select
                     items={employmentTypeItems}
                     value={field.value || NONE}
@@ -425,10 +431,10 @@ export function EmployeeProfileForm({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value={NONE}>None</SelectItem>
+                      <SelectItem value={NONE}>{t("none")}</SelectItem>
                       {EMPLOYMENT_TYPE_VALUES.map((type) => (
                         <SelectItem key={type} value={type}>
-                          {EMPLOYMENT_TYPE_LABELS[type]}
+                          {tEmploymentType(type)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -442,9 +448,9 @@ export function EmployeeProfileForm({
               name="employee_status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Status</FormLabel>
+                  <FormLabel>{t("status")}</FormLabel>
                   <Select
-                    items={EMPLOYEE_STATUS_LABELS}
+                    items={employeeStatusItems}
                     value={field.value}
                     onValueChange={field.onChange}
                   >
@@ -456,7 +462,7 @@ export function EmployeeProfileForm({
                     <SelectContent>
                       {EMPLOYEE_STATUS_VALUES.map((status) => (
                         <SelectItem key={status} value={status}>
-                          {EMPLOYEE_STATUS_LABELS[status]}
+                          {tEmployeeStatus(status)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -470,7 +476,7 @@ export function EmployeeProfileForm({
               name="work_location"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Work location</FormLabel>
+                  <FormLabel>{t("workLocation")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -483,7 +489,7 @@ export function EmployeeProfileForm({
               name="joining_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Joining date</FormLabel>
+                  <FormLabel>{t("joiningDate")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -496,7 +502,7 @@ export function EmployeeProfileForm({
               name="confirmation_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirmation date</FormLabel>
+                  <FormLabel>{t("confirmationDate")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -509,7 +515,7 @@ export function EmployeeProfileForm({
               name="probation_end_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Probation end date</FormLabel>
+                  <FormLabel>{t("probationEndDate")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -522,7 +528,7 @@ export function EmployeeProfileForm({
               name="contract_start_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Contract start</FormLabel>
+                  <FormLabel>{t("contractStart")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -535,7 +541,7 @@ export function EmployeeProfileForm({
               name="contract_end_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Contract end</FormLabel>
+                  <FormLabel>{t("contractEnd")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -548,7 +554,7 @@ export function EmployeeProfileForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>Personal information</CardTitle>
+            <CardTitle>{t("personalInformation")}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -556,7 +562,7 @@ export function EmployeeProfileForm({
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone</FormLabel>
+                  <FormLabel>{t("phone")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -569,7 +575,7 @@ export function EmployeeProfileForm({
               name="gender"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Gender</FormLabel>
+                  <FormLabel>{t("gender")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -582,7 +588,7 @@ export function EmployeeProfileForm({
               name="date_of_birth"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Date of birth</FormLabel>
+                  <FormLabel>{t("dateOfBirth")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -595,7 +601,7 @@ export function EmployeeProfileForm({
               name="nationality"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nationality</FormLabel>
+                  <FormLabel>{t("nationality")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -608,7 +614,7 @@ export function EmployeeProfileForm({
               name="address_line1"
               render={({ field }) => (
                 <FormItem className="sm:col-span-2">
-                  <FormLabel>Address</FormLabel>
+                  <FormLabel>{t("address")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -621,7 +627,7 @@ export function EmployeeProfileForm({
               name="city"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>City</FormLabel>
+                  <FormLabel>{t("city")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -634,7 +640,7 @@ export function EmployeeProfileForm({
               name="country"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Country</FormLabel>
+                  <FormLabel>{t("country")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -647,7 +653,7 @@ export function EmployeeProfileForm({
               name="emergency_contact_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Emergency contact name</FormLabel>
+                  <FormLabel>{t("emergencyContactName")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -660,7 +666,7 @@ export function EmployeeProfileForm({
               name="emergency_contact_phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Emergency contact phone</FormLabel>
+                  <FormLabel>{t("emergencyContactPhone")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -672,7 +678,7 @@ export function EmployeeProfileForm({
         </Card>
 
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving..." : "Save changes"}
+          {isPending ? tc("saving") : tc("saveChanges")}
         </Button>
       </form>
     </Form>

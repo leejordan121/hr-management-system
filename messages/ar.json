@@ -444,6 +444,39 @@
       "submitted": "مُرسَل",
       "converted": "تم التحويل",
       "declined": "مرفوض"
+    },
+    "employeeStatus": {
+      "active": "نشط",
+      "probation": "تحت التجربة",
+      "on_leave": "في إجازة",
+      "suspended": "موقوف",
+      "resigned": "مستقيل",
+      "terminated": "مفصول",
+      "retired": "متقاعد",
+      "archived": "مؤرشف"
+    },
+    "documentVisibility": {
+      "hr_only": "الموارد البشرية فقط",
+      "employee_visible": "مرئي للموظف"
+    },
+    "performanceReviewPeriod": {
+      "monthly": "شهري",
+      "quarterly": "ربع سنوي",
+      "half_year": "نصف سنوي",
+      "annual": "سنوي"
+    },
+    "performanceCategory": {
+      "communication": "التواصل",
+      "teamwork": "العمل الجماعي",
+      "productivity": "الإنتاجية",
+      "attendance": "الحضور",
+      "leadership": "القيادة",
+      "technical_skills": "المهارات التقنية",
+      "customer_service": "خدمة العملاء"
+    },
+    "onboardingCaseStatus": {
+      "in_progress": "قيد التنفيذ",
+      "completed": "مكتمل"
     }
   },
   "modules": {
@@ -1038,6 +1071,187 @@
         "convert": "تحويل",
         "referralConverted": "تم تحويل الترشيح إلى مرشح",
         "referralDeclined": "تم رفض الترشيح"
+      }
+    },
+    "employeeDirectory": {
+      "list": {
+        "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو المسمى الوظيفي...",
+        "allDepartments": "جميع الأقسام",
+        "allBranches": "جميع الفروع",
+        "allStatuses": "جميع الحالات",
+        "department": "القسم",
+        "branch": "الفرع",
+        "status": "الحالة",
+        "addEmployee": "إضافة موظف",
+        "name": "الاسم",
+        "jobTitle": "المسمى الوظيفي",
+        "type": "النوع",
+        "noEmployeesTitle": "لا يوجد موظفون بعد",
+        "noEmployeesDescription": "أضف أول موظف لبدء بناء دليلك.",
+        "noMatchesTitle": "لا يوجد موظفون يطابقون هذه التصفية",
+        "noMatchesDescription": "جرّب مصطلح بحث مختلف أو امسح عوامل التصفية أعلاه."
+      },
+      "invite": {
+        "addEmployee": "إضافة موظف",
+        "fullName": "الاسم الكامل",
+        "email": "البريد الإلكتروني",
+        "jobTitle": "المسمى الوظيفي",
+        "role": "الدور",
+        "branch": "الفرع",
+        "department": "القسم",
+        "manager": "المدير",
+        "employmentType": "نوع التوظيف",
+        "joiningDate": "تاريخ الالتحاق",
+        "none": "بلا",
+        "inviteHint": "سيحصل على دعوة عبر البريد الإلكتروني لتعيين كلمة المرور الخاصة به.",
+        "sendingInvite": "جارٍ إرسال الدعوة...",
+        "sendInvite": "إرسال الدعوة",
+        "inviteSent": "تم إرسال الدعوة"
+      },
+      "tabs": {
+        "profile": "الملف الشخصي",
+        "documents": "المستندات",
+        "leave": "الإجازات",
+        "appraisals": "التقييمات",
+        "promotions": "الترقيات",
+        "loans": "القروض",
+        "assets": "الأصول",
+        "skills": "المهارات",
+        "onboarding": "التهيئة"
+      },
+      "profile": {
+        "employmentInformation": "معلومات التوظيف",
+        "personalInformation": "المعلومات الشخصية",
+        "fullName": "الاسم الكامل",
+        "employeeNumber": "رقم الموظف",
+        "jobTitle": "المسمى الوظيفي",
+        "role": "الدور",
+        "department": "القسم",
+        "branch": "الفرع",
+        "manager": "المدير",
+        "shift": "الوردية",
+        "inheritFromDepartment": "وراثة من القسم",
+        "employmentType": "نوع التوظيف",
+        "status": "الحالة",
+        "workLocation": "موقع العمل",
+        "joiningDate": "تاريخ الالتحاق",
+        "confirmationDate": "تاريخ التثبيت",
+        "probationEndDate": "تاريخ انتهاء فترة التجربة",
+        "contractStart": "بداية العقد",
+        "contractEnd": "نهاية العقد",
+        "phone": "الهاتف",
+        "gender": "الجنس",
+        "dateOfBirth": "تاريخ الميلاد",
+        "nationality": "الجنسية",
+        "address": "العنوان",
+        "city": "المدينة",
+        "country": "البلد",
+        "emergencyContactName": "اسم جهة اتصال الطوارئ",
+        "emergencyContactPhone": "هاتف جهة اتصال الطوارئ",
+        "changePhoto": "تغيير الصورة",
+        "uploading": "جارٍ الرفع...",
+        "photoUpdated": "تم تحديث الصورة",
+        "employeeUpdated": "تم تحديث الموظف",
+        "none": "بلا"
+      },
+      "documents": {
+        "uploadDocument": "رفع مستند",
+        "name": "الاسم",
+        "type": "النوع",
+        "expiry": "انتهاء الصلاحية",
+        "visibility": "الظهور",
+        "noDocumentsTitle": "لم يتم رفع أي مستندات بعد",
+        "noDocumentsDescription": "قم برفع العقود والهويات والشهادات والملفات الأخرى لهذا الموظف.",
+        "viewDownload": "عرض / تنزيل",
+        "editDetails": "تعديل التفاصيل",
+        "deleteDocument": "حذف المستند",
+        "deleteConfirm": "هل تريد حذف {name}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "documentDeleted": "تم حذف المستند",
+        "documentName": "اسم المستند",
+        "documentType": "نوع المستند",
+        "issuedDate": "تاريخ الإصدار",
+        "expiryDate": "تاريخ انتهاء الصلاحية",
+        "issuingAuthority": "جهة الإصدار",
+        "notes": "ملاحظات",
+        "file": "الملف",
+        "upTo10mb": "حتى 10 ميغابايت",
+        "chooseFileToUpload": "اختر ملفًا لرفعه.",
+        "upload": "رفع",
+        "uploadingFile": "جارٍ الرفع...",
+        "documentUploaded": "تم رفع المستند",
+        "editDocument": "تعديل المستند",
+        "documentUpdated": "تم تحديث المستند",
+        "expired": "منتهي الصلاحية",
+        "expiresInDays": "تنتهي الصلاحية خلال {days} يوم"
+      },
+      "leave": {
+        "leaveType": "نوع الإجازة",
+        "allocated": "المخصص ({year})",
+        "used": "المستخدم",
+        "pending": "معلّق",
+        "remaining": "المتبقي",
+        "noLeaveTypes": "لم يتم إعداد أنواع إجازات بعد.",
+        "invalidDays": "أدخل عددًا صحيحًا من الأيام.",
+        "allocationUpdated": "تم تحديث تخصيص {name}"
+      },
+      "appraisals": {
+        "period": "الفترة",
+        "dates": "التواريخ",
+        "reviewer": "المُقيِّم",
+        "overallScore": "الدرجة الإجمالية",
+        "noAppraisalsTitle": "لا يوجد سجل تقييمات بعد",
+        "noAppraisalsDescription": "ستظهر هنا تقييمات الأداء المُرسَلة لهذا الموظف.",
+        "review": "تقييم",
+        "overall": "الإجمالي",
+        "managerComments": "ملاحظات المدير",
+        "employeeComments": "ملاحظات الموظف"
+      },
+      "promotions": {
+        "newPromotion": "ترقية جديدة",
+        "effectiveDate": "تاريخ السريان",
+        "position": "الوظيفة",
+        "salary": "الراتب",
+        "reason": "السبب",
+        "approvedBy": "اعتمدها",
+        "noPromotionsTitle": "لا يوجد سجل ترقيات بعد",
+        "noPromotionsDescription": "ستظهر هنا تغييرات الوظيفة والراتب المسجّلة لهذا الموظف.",
+        "newPosition": "الوظيفة الجديدة",
+        "positionPlaceholder": "مطوّر أول",
+        "newSalary": "الراتب الجديد",
+        "reasonOptional": "السبب (اختياري)",
+        "recording": "جارٍ الحفظ...",
+        "recordPromotion": "تسجيل الترقية",
+        "promotionRecorded": "تم تسجيل الترقية"
+      },
+      "loans": {
+        "noLoansDescription": "ستظهر هنا القروض والسلف المُصدرة لهذا الموظف."
+      },
+      "skills": {
+        "skill": "المهارة",
+        "category": "الفئة",
+        "proficiency": "الكفاءة",
+        "notes": "ملاحظات",
+        "noSkillsTitle": "لم تتم إضافة مهارات",
+        "noSkillsDescription": "ستظهر هنا المهارات التي يضيفها هذا الموظف في المهارات والشهادات."
+      },
+      "onboarding": {
+        "noOnboardingTitle": "لا توجد حالة تهيئة",
+        "noOnboardingDescription": "التحق هذا الموظف قبل تطبيق تتبّع التهيئة، أو لم يتم إنشاء حالته مطلقًا.",
+        "doneOfTotal": "{done} من {total} مكتمل",
+        "markComplete": "وضع علامة اكتمال التهيئة",
+        "onboardingCompleted": "تم وضع علامة اكتمال على التهيئة",
+        "checklist": {
+          "account_created": "تم إنشاء حساب الموظف",
+          "email_created": "تم إنشاء البريد الإلكتروني للعمل",
+          "department_assigned": "تم تعيين القسم",
+          "manager_assigned": "تم تعيين المدير",
+          "contract_uploaded": "تم رفع العقد",
+          "documents_collected": "تم جمع المستندات",
+          "equipment_assigned": "تم تخصيص المعدات",
+          "orientation_completed": "تم إكمال التعريف بالشركة",
+          "policy_acknowledged": "الإقرار بالسياسات",
+          "hr_forms_completed": "تم إكمال نماذج الموارد البشرية"
+        }
       }
     }
   }

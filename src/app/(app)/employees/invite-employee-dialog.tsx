@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useMemo, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -30,10 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Branch, Department } from "@/lib/types/company";
-import {
-  EMPLOYMENT_TYPE_LABELS,
-  type Employee,
-} from "@/lib/types/employee";
+import type { Employee } from "@/lib/types/employee";
 import {
   ASSIGNABLE_ROLE_VALUES,
   EMPLOYMENT_TYPE_VALUES,
@@ -44,13 +42,6 @@ import {
 import { inviteEmployee } from "./actions";
 
 const NONE = "__none__";
-
-const ROLE_LABELS: Record<(typeof ASSIGNABLE_ROLE_VALUES)[number], string> = {
-  company_admin: "Company Admin",
-  hr: "HR",
-  manager: "Manager",
-  employee: "Employee",
-};
 
 export function InviteEmployeeDialog({
   open,
@@ -66,36 +57,46 @@ export function InviteEmployeeDialog({
   departments: Department[];
   managers: Employee[];
 }) {
+  const t = useTranslations("modules.employeeDirectory.invite");
+  const tEmploymentType = useTranslations("statusLabels.employmentType");
+  const tRole = useTranslations("statusLabels.role");
   const [isPending, startTransition] = useTransition();
 
   // Base UI's <Select.Value> needs an explicit value->label map — see
   // employee-directory.tsx for the full explanation.
   const departmentItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(departments.map((d) => [d.id, d.name])),
     }),
-    [departments],
+    [departments, t],
   );
   const branchItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(branches.map((b) => [b.id, b.name])),
     }),
-    [branches],
+    [branches, t],
   );
   const managerItems = useMemo(
     () => ({
-      [NONE]: "None",
+      [NONE]: t("none"),
       ...Object.fromEntries(
         managers.map((m) => [m.id, m.full_name ?? m.email]),
       ),
     }),
-    [managers],
+    [managers, t],
   );
   const employmentTypeItems = useMemo(
-    () => ({ [NONE]: "None", ...EMPLOYMENT_TYPE_LABELS }),
-    [],
+    () => ({
+      [NONE]: t("none"),
+      ...Object.fromEntries(EMPLOYMENT_TYPE_VALUES.map((type) => [type, tEmploymentType(type)])),
+    }),
+    [t, tEmploymentType],
+  );
+  const roleItems = useMemo(
+    () => Object.fromEntries(ASSIGNABLE_ROLE_VALUES.map((role) => [role, tRole(role)])),
+    [tRole],
   );
 
   const form = useForm({
@@ -120,7 +121,7 @@ export function InviteEmployeeDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Invite sent");
+      toast.success(t("inviteSent"));
       form.reset();
       onOpenChange(false);
     });
@@ -130,7 +131,7 @@ export function InviteEmployeeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add employee</DialogTitle>
+          <DialogTitle>{t("addEmployee")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -140,7 +141,7 @@ export function InviteEmployeeDialog({
                 name="full_name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full name</FormLabel>
+                    <FormLabel>{t("fullName")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -153,7 +154,7 @@ export function InviteEmployeeDialog({
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t("email")}</FormLabel>
                     <FormControl>
                       <Input type="email" {...field} />
                     </FormControl>
@@ -166,7 +167,7 @@ export function InviteEmployeeDialog({
                 name="job_title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Job title</FormLabel>
+                    <FormLabel>{t("jobTitle")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -179,9 +180,9 @@ export function InviteEmployeeDialog({
                 name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Role</FormLabel>
+                    <FormLabel>{t("role")}</FormLabel>
                     <Select
-                      items={ROLE_LABELS}
+                      items={roleItems}
                       value={field.value}
                       onValueChange={field.onChange}
                     >
@@ -193,7 +194,7 @@ export function InviteEmployeeDialog({
                       <SelectContent>
                         {ASSIGNABLE_ROLE_VALUES.map((role) => (
                           <SelectItem key={role} value={role}>
-                            {ROLE_LABELS[role]}
+                            {tRole(role)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -207,7 +208,7 @@ export function InviteEmployeeDialog({
                 name="branch_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Branch</FormLabel>
+                    <FormLabel>{t("branch")}</FormLabel>
                     <Select
                       items={branchItems}
                       value={field.value || NONE}
@@ -219,7 +220,7 @@ export function InviteEmployeeDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {branches.map((branch) => (
                           <SelectItem key={branch.id} value={branch.id}>
                             {branch.name}
@@ -236,7 +237,7 @@ export function InviteEmployeeDialog({
                 name="department_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Department</FormLabel>
+                    <FormLabel>{t("department")}</FormLabel>
                     <Select
                       items={departmentItems}
                       value={field.value || NONE}
@@ -248,7 +249,7 @@ export function InviteEmployeeDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {departments.map((dept) => (
                           <SelectItem key={dept.id} value={dept.id}>
                             {dept.name}
@@ -265,7 +266,7 @@ export function InviteEmployeeDialog({
                 name="manager_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Manager</FormLabel>
+                    <FormLabel>{t("manager")}</FormLabel>
                     <Select
                       items={managerItems}
                       value={field.value || NONE}
@@ -277,7 +278,7 @@ export function InviteEmployeeDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {managers.map((manager) => (
                           <SelectItem key={manager.id} value={manager.id}>
                             {manager.full_name ?? manager.email}
@@ -294,7 +295,7 @@ export function InviteEmployeeDialog({
                 name="employment_type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Employment type</FormLabel>
+                    <FormLabel>{t("employmentType")}</FormLabel>
                     <Select
                       items={employmentTypeItems}
                       value={field.value || NONE}
@@ -306,10 +307,10 @@ export function InviteEmployeeDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {EMPLOYMENT_TYPE_VALUES.map((type) => (
                           <SelectItem key={type} value={type}>
-                            {EMPLOYMENT_TYPE_LABELS[type]}
+                            {tEmploymentType(type)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -323,7 +324,7 @@ export function InviteEmployeeDialog({
                 name="joining_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Joining date</FormLabel>
+                    <FormLabel>{t("joiningDate")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -332,12 +333,10 @@ export function InviteEmployeeDialog({
                 )}
               />
             </div>
-            <p className="text-xs text-muted-foreground">
-              They&apos;ll get an email invite to set their own password.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("inviteHint")}</p>
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Sending invite..." : "Send invite"}
+                {isPending ? t("sendingInvite") : t("sendInvite")}
               </Button>
             </DialogFooter>
           </form>

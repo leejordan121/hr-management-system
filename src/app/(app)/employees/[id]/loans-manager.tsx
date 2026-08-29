@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { HandCoins, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -41,13 +42,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  LOAN_STATUS_LABELS,
-  LOAN_TYPE_LABELS,
-  type EmployeeLoan,
-  type LoanInstallment,
-  type LoanStatus,
-} from "@/lib/types/loan";
+import type { EmployeeLoan, LoanInstallment, LoanStatus, LoanType } from "@/lib/types/loan";
 import { loanSchema, type LoanInput } from "@/lib/validations/loan";
 import type { VariantProps } from "class-variance-authority";
 
@@ -73,6 +68,11 @@ export function LoansManager({
   loans: EmployeeLoan[];
   installmentsByLoanId: Record<string, LoanInstallment[]>;
 }) {
+  const t = useTranslations("modules.payroll.loans");
+  const tDirT = useTranslations("modules.employeeDirectory.loans");
+  const tc = useTranslations("common");
+  const tLoanType = useTranslations("statusLabels.loanType");
+  const tLoanStatus = useTranslations("statusLabels.loanStatus");
   const [formOpen, setFormOpen] = useState(false);
   const [viewingLoan, setViewingLoan] = useState<EmployeeLoan | null>(null);
 
@@ -95,7 +95,7 @@ export function LoansManager({
       <div className="flex justify-end">
         <Button onClick={() => setFormOpen(true)}>
           <Plus />
-          New loan
+          {t("newLoan")}
         </Button>
       </div>
 
@@ -103,10 +103,10 @@ export function LoansManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Type</TableHead>
-              <TableHead>Principal</TableHead>
-              <TableHead>Outstanding</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("principal")}</TableHead>
+              <TableHead>{t("outstanding")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -115,20 +115,20 @@ export function LoansManager({
                 <TableCell colSpan={4}>
                   <EmptyState
                     icon={HandCoins}
-                    title="No loans or advances yet"
-                    description="Loans and salary advances issued to this employee will show up here."
+                    title={t("noLoansTitle")}
+                    description={tDirT("noLoansDescription")}
                   />
                 </TableCell>
               </TableRow>
             ) : (
               loans.map((loan) => (
                 <TableRow key={loan.id} className="cursor-pointer" onClick={() => setViewingLoan(loan)}>
-                  <TableCell className="font-medium">{LOAN_TYPE_LABELS[loan.loan_type]}</TableCell>
+                  <TableCell className="font-medium">{tLoanType(loan.loan_type)}</TableCell>
                   <TableCell className="text-muted-foreground">{formatAmount(loan.principal_amount)}</TableCell>
                   <TableCell className="text-muted-foreground">{formatAmount(outstandingBalance(loan))}</TableCell>
                   <TableCell>
                     <Badge variant={LOAN_STATUS_BADGE_VARIANT[loan.status]}>
-                      {LOAN_STATUS_LABELS[loan.status]}
+                      {tLoanStatus(loan.status)}
                     </Badge>
                   </TableCell>
                 </TableRow>
@@ -161,6 +161,8 @@ function LoanFormDialog({
   onOpenChange: (open: boolean) => void;
   employeeId: string;
 }) {
+  const t = useTranslations("modules.payroll.loans");
+  const tLoanType = useTranslations("statusLabels.loanType");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -187,7 +189,7 @@ function LoanFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Loan created");
+      toast.success(t("loanCreated"));
       onOpenChange(false);
     });
   }
@@ -196,7 +198,7 @@ function LoanFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>New loan</DialogTitle>
+          <DialogTitle>{t("newLoan")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -205,9 +207,9 @@ function LoanFormDialog({
               name="loan_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Type</FormLabel>
+                  <FormLabel>{t("type")}</FormLabel>
                   <Select
-                    items={{ loan: "Loan", advance: "Advance" }}
+                    items={{ loan: tLoanType("loan" satisfies LoanType), advance: tLoanType("advance" satisfies LoanType) }}
                     value={field.value}
                     onValueChange={field.onChange}
                   >
@@ -217,8 +219,8 @@ function LoanFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="loan">Loan</SelectItem>
-                      <SelectItem value="advance">Advance</SelectItem>
+                      <SelectItem value="loan">{tLoanType("loan" satisfies LoanType)}</SelectItem>
+                      <SelectItem value="advance">{tLoanType("advance" satisfies LoanType)}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -231,7 +233,7 @@ function LoanFormDialog({
                 name="principal_amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Principal amount</FormLabel>
+                    <FormLabel>{t("principalAmount")}</FormLabel>
                     <FormControl>
                       <Input {...field} type="number" step="0.01" value={field.value as number} />
                     </FormControl>
@@ -244,7 +246,7 @@ function LoanFormDialog({
                 name="installment_count"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Installments</FormLabel>
+                    <FormLabel>{t("installments")}</FormLabel>
                     <FormControl>
                       <Input {...field} type="number" value={field.value as number} />
                     </FormControl>
@@ -255,8 +257,13 @@ function LoanFormDialog({
             </div>
             {previewAmount !== null && (
               <p className="text-sm text-muted-foreground">
-                ≈ {previewAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{" "}
-                per month × {count} installment{count === 1 ? "" : "s"}, starting the month below.
+                {t("previewLine", {
+                  amount: previewAmount.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }),
+                  count,
+                })}
               </p>
             )}
             <FormField
@@ -264,7 +271,7 @@ function LoanFormDialog({
               name="start_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>First installment due date</FormLabel>
+                  <FormLabel>{t("firstInstallmentDueDate")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -277,7 +284,7 @@ function LoanFormDialog({
               name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reason (optional)</FormLabel>
+                  <FormLabel>{t("reasonOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -287,7 +294,7 @@ function LoanFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Creating..." : "Create loan"}
+                {isPending ? t("creating") : t("createLoan")}
               </Button>
             </DialogFooter>
           </form>

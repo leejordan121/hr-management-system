@@ -444,6 +444,39 @@
       "submitted": "Soumis",
       "converted": "Converti",
       "declined": "Refusé"
+    },
+    "employeeStatus": {
+      "active": "Actif",
+      "probation": "Période d'essai",
+      "on_leave": "En congé",
+      "suspended": "Suspendu",
+      "resigned": "Démissionnaire",
+      "terminated": "Licencié",
+      "retired": "Retraité",
+      "archived": "Archivé"
+    },
+    "documentVisibility": {
+      "hr_only": "RH uniquement",
+      "employee_visible": "Visible par l'employé"
+    },
+    "performanceReviewPeriod": {
+      "monthly": "Mensuel",
+      "quarterly": "Trimestriel",
+      "half_year": "Semestriel",
+      "annual": "Annuel"
+    },
+    "performanceCategory": {
+      "communication": "Communication",
+      "teamwork": "Travail d'équipe",
+      "productivity": "Productivité",
+      "attendance": "Assiduité",
+      "leadership": "Leadership",
+      "technical_skills": "Compétences techniques",
+      "customer_service": "Service client"
+    },
+    "onboardingCaseStatus": {
+      "in_progress": "En cours",
+      "completed": "Terminé"
     }
   },
   "modules": {
@@ -1038,6 +1071,187 @@
         "convert": "Convertir",
         "referralConverted": "Recommandation convertie en candidat",
         "referralDeclined": "Recommandation refusée"
+      }
+    },
+    "employeeDirectory": {
+      "list": {
+        "searchPlaceholder": "Rechercher nom, e-mail, titre...",
+        "allDepartments": "Tous les départements",
+        "allBranches": "Toutes les agences",
+        "allStatuses": "Tous les statuts",
+        "department": "Département",
+        "branch": "Agence",
+        "status": "Statut",
+        "addEmployee": "Ajouter un employé",
+        "name": "Nom",
+        "jobTitle": "Poste",
+        "type": "Type",
+        "noEmployeesTitle": "Aucun employé pour le moment",
+        "noEmployeesDescription": "Ajoutez votre premier employé pour commencer à constituer votre annuaire.",
+        "noMatchesTitle": "Aucun employé ne correspond à ces filtres",
+        "noMatchesDescription": "Essayez un autre terme de recherche ou effacez les filtres ci-dessus."
+      },
+      "invite": {
+        "addEmployee": "Ajouter un employé",
+        "fullName": "Nom complet",
+        "email": "E-mail",
+        "jobTitle": "Poste",
+        "role": "Rôle",
+        "branch": "Agence",
+        "department": "Département",
+        "manager": "Responsable",
+        "employmentType": "Type de contrat",
+        "joiningDate": "Date d'entrée",
+        "none": "Aucun",
+        "inviteHint": "Il recevra une invitation par e-mail pour définir son propre mot de passe.",
+        "sendingInvite": "Envoi de l'invitation...",
+        "sendInvite": "Envoyer l'invitation",
+        "inviteSent": "Invitation envoyée"
+      },
+      "tabs": {
+        "profile": "Profil",
+        "documents": "Documents",
+        "leave": "Congés",
+        "appraisals": "Évaluations",
+        "promotions": "Promotions",
+        "loans": "Prêts",
+        "assets": "Actifs",
+        "skills": "Compétences",
+        "onboarding": "Intégration"
+      },
+      "profile": {
+        "employmentInformation": "Informations d'emploi",
+        "personalInformation": "Informations personnelles",
+        "fullName": "Nom complet",
+        "employeeNumber": "Matricule",
+        "jobTitle": "Poste",
+        "role": "Rôle",
+        "department": "Département",
+        "branch": "Agence",
+        "manager": "Responsable",
+        "shift": "Équipe",
+        "inheritFromDepartment": "Hériter du département",
+        "employmentType": "Type de contrat",
+        "status": "Statut",
+        "workLocation": "Lieu de travail",
+        "joiningDate": "Date d'entrée",
+        "confirmationDate": "Date de confirmation",
+        "probationEndDate": "Fin de la période d'essai",
+        "contractStart": "Début du contrat",
+        "contractEnd": "Fin du contrat",
+        "phone": "Téléphone",
+        "gender": "Genre",
+        "dateOfBirth": "Date de naissance",
+        "nationality": "Nationalité",
+        "address": "Adresse",
+        "city": "Ville",
+        "country": "Pays",
+        "emergencyContactName": "Nom du contact d'urgence",
+        "emergencyContactPhone": "Téléphone du contact d'urgence",
+        "changePhoto": "Changer la photo",
+        "uploading": "Envoi en cours...",
+        "photoUpdated": "Photo mise à jour",
+        "employeeUpdated": "Employé mis à jour",
+        "none": "Aucun"
+      },
+      "documents": {
+        "uploadDocument": "Téléverser un document",
+        "name": "Nom",
+        "type": "Type",
+        "expiry": "Expiration",
+        "visibility": "Visibilité",
+        "noDocumentsTitle": "Aucun document téléversé pour le moment",
+        "noDocumentsDescription": "Téléversez contrats, pièces d'identité, certificats et autres fichiers pour cet employé.",
+        "viewDownload": "Voir / télécharger",
+        "editDetails": "Modifier les détails",
+        "deleteDocument": "Supprimer le document",
+        "deleteConfirm": "Supprimer {name} ? Cette action est irréversible.",
+        "documentDeleted": "Document supprimé",
+        "documentName": "Nom du document",
+        "documentType": "Type de document",
+        "issuedDate": "Date d'émission",
+        "expiryDate": "Date d'expiration",
+        "issuingAuthority": "Autorité émettrice",
+        "notes": "Notes",
+        "file": "Fichier",
+        "upTo10mb": "Jusqu'à 10 Mo",
+        "chooseFileToUpload": "Choisissez un fichier à téléverser.",
+        "upload": "Téléverser",
+        "uploadingFile": "Téléversement...",
+        "documentUploaded": "Document téléversé",
+        "editDocument": "Modifier le document",
+        "documentUpdated": "Document mis à jour",
+        "expired": "Expiré",
+        "expiresInDays": "Expire dans {days}j"
+      },
+      "leave": {
+        "leaveType": "Type de congé",
+        "allocated": "Alloué ({year})",
+        "used": "Utilisé",
+        "pending": "En attente",
+        "remaining": "Restant",
+        "noLeaveTypes": "Aucun type de congé configuré pour le moment.",
+        "invalidDays": "Saisissez un nombre de jours valide.",
+        "allocationUpdated": "Allocation de {name} mise à jour"
+      },
+      "appraisals": {
+        "period": "Période",
+        "dates": "Dates",
+        "reviewer": "Évaluateur",
+        "overallScore": "Score global",
+        "noAppraisalsTitle": "Aucun historique d'évaluation pour le moment",
+        "noAppraisalsDescription": "Les évaluations de performance soumises pour cet employé apparaîtront ici.",
+        "review": "évaluation",
+        "overall": "Global",
+        "managerComments": "Commentaires du responsable",
+        "employeeComments": "Commentaires de l'employé"
+      },
+      "promotions": {
+        "newPromotion": "Nouvelle promotion",
+        "effectiveDate": "Date d'effet",
+        "position": "Poste",
+        "salary": "Salaire",
+        "reason": "Motif",
+        "approvedBy": "Approuvé par",
+        "noPromotionsTitle": "Aucun historique de promotion pour le moment",
+        "noPromotionsDescription": "Les changements de poste et de salaire enregistrés pour cet employé apparaîtront ici.",
+        "newPosition": "Nouveau poste",
+        "positionPlaceholder": "Développeur Senior",
+        "newSalary": "Nouveau salaire",
+        "reasonOptional": "Motif (optionnel)",
+        "recording": "Enregistrement...",
+        "recordPromotion": "Enregistrer la promotion",
+        "promotionRecorded": "Promotion enregistrée"
+      },
+      "loans": {
+        "noLoansDescription": "Les prêts et avances sur salaire accordés à cet employé apparaîtront ici."
+      },
+      "skills": {
+        "skill": "Compétence",
+        "category": "Catégorie",
+        "proficiency": "Niveau",
+        "notes": "Notes",
+        "noSkillsTitle": "Aucune compétence ajoutée",
+        "noSkillsDescription": "Les compétences que cet employé ajoute dans Compétences et certifications apparaîtront ici."
+      },
+      "onboarding": {
+        "noOnboardingTitle": "Aucun dossier d'intégration",
+        "noOnboardingDescription": "Cet employé a rejoint l'entreprise avant l'introduction du suivi d'intégration, ou son dossier n'a jamais été créé.",
+        "doneOfTotal": "{done} sur {total} complété",
+        "markComplete": "Marquer l'intégration comme terminée",
+        "onboardingCompleted": "Intégration marquée comme terminée",
+        "checklist": {
+          "account_created": "Compte employé créé",
+          "email_created": "E-mail professionnel créé",
+          "department_assigned": "Département attribué",
+          "manager_assigned": "Responsable attribué",
+          "contract_uploaded": "Contrat téléversé",
+          "documents_collected": "Documents collectés",
+          "equipment_assigned": "Équipement attribué",
+          "orientation_completed": "Orientation d'entreprise terminée",
+          "policy_acknowledged": "Confirmation des politiques",
+          "hr_forms_completed": "Formulaires RH complétés"
+        }
       }
     }
   }
