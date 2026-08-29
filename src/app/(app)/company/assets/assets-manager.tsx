@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Laptop, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -47,12 +48,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  ASSET_STATUS_LABELS,
-  type AssetAssignment,
-  type AssetStatus,
-  type CompanyAsset,
-} from "@/lib/types/asset";
+import type { AssetAssignment, AssetStatus, CompanyAsset } from "@/lib/types/asset";
 import {
   assetSchema,
   assignAssetSchema,
@@ -94,6 +90,9 @@ export function AssetsManager({
   assignmentsByAssetId: Record<string, AssetAssignment[]>;
   currency: string;
 }) {
+  const t = useTranslations("modules.company.assets");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.assetStatus");
   const [formOpen, setFormOpen] = useState(false);
   const [editingAsset, setEditingAsset] = useState<CompanyAsset | null>(null);
   const [viewingAsset, setViewingAsset] = useState<CompanyAsset | null>(null);
@@ -123,7 +122,7 @@ export function AssetsManager({
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New asset
+          {t("newAsset")}
         </Button>
       </div>
 
@@ -131,11 +130,11 @@ export function AssetsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Tag</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Current holder</TableHead>
+              <TableHead>{t("tag")}</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{t("category")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
+              <TableHead>{t("currentHolder")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -145,8 +144,8 @@ export function AssetsManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={Laptop}
-                    title="No assets yet"
-                    description="Add company property (laptops, phones, access cards...) to start tracking who has what."
+                    title={t("noAssetsTitle")}
+                    description={t("noAssetsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -157,7 +156,7 @@ export function AssetsManager({
                   <TableCell>{asset.name}</TableCell>
                   <TableCell className="text-muted-foreground">{asset.category ?? "—"}</TableCell>
                   <TableCell>
-                    <Badge variant={STATUS_BADGE_VARIANT[asset.status]}>{ASSET_STATUS_LABELS[asset.status]}</Badge>
+                    <Badge variant={STATUS_BADGE_VARIANT[asset.status]}>{tStatus(asset.status)}</Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">{currentHolder(asset.id) ?? "—"}</TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
@@ -172,10 +171,10 @@ export function AssetsManager({
                             setFormOpen(true);
                           }}
                         >
-                          Edit
+                          {tc("edit")}
                         </DropdownMenuItem>
                         <DropdownMenuItem variant="destructive" onClick={() => setDeletingAsset(asset)}>
-                          Delete
+                          {tc("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -208,15 +207,14 @@ export function AssetsManager({
       <Dialog open={!!deletingAsset} onOpenChange={(open) => !open && setDeletingAsset(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete asset</DialogTitle>
+            <DialogTitle>{t("deleteAsset")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingAsset?.name}</strong>? If it has assignment history, deleting will
-            fail — retire it instead.
+            {t("deleteConfirm", { name: deletingAsset?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingAsset(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -228,13 +226,13 @@ export function AssetsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Asset deleted");
+                    toast.success(t("assetDeleted"));
                     setDeletingAsset(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -252,6 +250,8 @@ function AssetFormDialog({
   onOpenChange: (open: boolean) => void;
   asset: CompanyAsset | null;
 }) {
+  const t = useTranslations("modules.company.assets");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -274,7 +274,7 @@ function AssetFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(asset ? "Asset updated" : "Asset created");
+      toast.success(asset ? t("assetUpdated") : t("assetCreated"));
       onOpenChange(false);
     });
   }
@@ -283,7 +283,7 @@ function AssetFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{asset ? "Edit asset" : "New asset"}</DialogTitle>
+          <DialogTitle>{asset ? t("editAsset") : t("newAssetTitle")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
@@ -293,9 +293,9 @@ function AssetFormDialog({
                 name="asset_tag"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Asset tag</FormLabel>
+                    <FormLabel>{t("assetTag")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="LAP-001" {...field} />
+                      <Input placeholder={t("assetTagPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -306,9 +306,9 @@ function AssetFormDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>{tc("name")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="MacBook Pro 14&quot;" {...field} />
+                      <Input placeholder={t("namePlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -321,9 +321,9 @@ function AssetFormDialog({
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Category</FormLabel>
+                    <FormLabel>{t("category")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Laptop, Phone, Vehicle..." {...field} />
+                      <Input placeholder={t("categoryPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -334,7 +334,7 @@ function AssetFormDialog({
                 name="serial_number"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Serial number</FormLabel>
+                    <FormLabel>{t("serialNumber")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -349,7 +349,7 @@ function AssetFormDialog({
                 name="purchase_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Purchase date</FormLabel>
+                    <FormLabel>{t("purchaseDate")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -362,7 +362,7 @@ function AssetFormDialog({
                 name="purchase_cost"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Purchase cost</FormLabel>
+                    <FormLabel>{t("purchaseCost")}</FormLabel>
                     <FormControl>
                       <Input {...field} type="number" min={0} step="0.01" value={field.value as number | string} />
                     </FormControl>
@@ -376,7 +376,7 @@ function AssetFormDialog({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes</FormLabel>
+                  <FormLabel>{tc("notes")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -386,7 +386,7 @@ function AssetFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : asset ? "Save changes" : "Create asset"}
+                {isPending ? tc("saving") : asset ? tc("saveChanges") : t("createAsset")}
               </Button>
             </DialogFooter>
           </form>
@@ -411,6 +411,9 @@ function AssetDetailDialog({
   formatAmount: (n: number) => string;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.company.assets");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.assetStatus");
   const [isPending, startTransition] = useTransition();
   const [assigning, setAssigning] = useState(false);
   const [returning, setReturning] = useState<AssetAssignment | null>(null);
@@ -421,7 +424,7 @@ function AssetDetailDialog({
     startTransition(async () => {
       const result = await setAssetStatus(asset.id, status);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Status updated");
+      else toast.success(t("statusUpdated"));
     });
   }
 
@@ -434,28 +437,32 @@ function AssetDetailDialog({
           </DialogHeader>
           <div className="space-y-1 text-sm">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Tag</span>
+              <span className="text-muted-foreground">{t("tag")}</span>
               <span>{asset.asset_tag}</span>
             </div>
             {asset.serial_number && (
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Serial number</span>
+                <span className="text-muted-foreground">{t("serialNumber")}</span>
                 <span>{asset.serial_number}</span>
               </div>
             )}
             {asset.purchase_cost !== null && (
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Purchase cost</span>
+                <span className="text-muted-foreground">{t("purchaseCost")}</span>
                 <span>{formatAmount(asset.purchase_cost)}</span>
               </div>
             )}
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Status</span>
+              <span className="text-muted-foreground">{tc("status")}</span>
               {asset.status === "assigned" ? (
-                <Badge variant="warning">{ASSET_STATUS_LABELS.assigned}</Badge>
+                <Badge variant="warning">{tStatus("assigned")}</Badge>
               ) : (
                 <Select
-                  items={{ available: "Available", under_maintenance: "Under maintenance", retired: "Retired" }}
+                  items={{
+                    available: tStatus("available"),
+                    under_maintenance: tStatus("under_maintenance"),
+                    retired: tStatus("retired"),
+                  }}
                   value={asset.status}
                   onValueChange={(v) => handleStatusChange(v as Exclude<AssetStatus, "assigned">)}
                 >
@@ -463,9 +470,9 @@ function AssetDetailDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="available">Available</SelectItem>
-                    <SelectItem value="under_maintenance">Under maintenance</SelectItem>
-                    <SelectItem value="retired">Retired</SelectItem>
+                    <SelectItem value="available">{tStatus("available")}</SelectItem>
+                    <SelectItem value="under_maintenance">{tStatus("under_maintenance")}</SelectItem>
+                    <SelectItem value="retired">{tStatus("retired")}</SelectItem>
                   </SelectContent>
                 </Select>
               )}
@@ -475,11 +482,11 @@ function AssetDetailDialog({
           <div className="flex justify-end">
             {activeAssignment ? (
               <Button variant="outline" disabled={isPending} onClick={() => setReturning(activeAssignment)}>
-                Return
+                {t("return")}
               </Button>
             ) : (
               <Button disabled={isPending || asset.status === "retired"} onClick={() => setAssigning(true)}>
-                Assign
+                {t("assign")}
               </Button>
             )}
           </div>
@@ -488,17 +495,17 @@ function AssetDetailDialog({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Employee</TableHead>
-                  <TableHead>Assigned</TableHead>
-                  <TableHead>Returned</TableHead>
-                  <TableHead>Condition</TableHead>
+                  <TableHead>{tc("employee")}</TableHead>
+                  <TableHead>{t("assignedCol")}</TableHead>
+                  <TableHead>{t("returnedCol")}</TableHead>
+                  <TableHead>{t("condition")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {assignments.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center text-sm text-muted-foreground">
-                      No assignment history yet.
+                      {t("noAssignmentHistory")}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -519,7 +526,7 @@ function AssetDetailDialog({
 
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Close
+              {t("close")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -552,6 +559,8 @@ function AssignAssetDialog({
   employees: AssetEmployee[];
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.company.assets");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
   const employeeItems = Object.fromEntries(employees.map((e) => [e.id, e.full_name ?? e.email]));
 
@@ -571,7 +580,7 @@ function AssignAssetDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Asset assigned");
+      toast.success(t("assetAssigned"));
       onOpenChange(false);
     });
   }
@@ -580,7 +589,7 @@ function AssignAssetDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Assign asset</DialogTitle>
+          <DialogTitle>{t("assignAsset")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -589,11 +598,11 @@ function AssignAssetDialog({
               name="employee_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Employee</FormLabel>
+                  <FormLabel>{tc("employee")}</FormLabel>
                   <Select items={employeeItems} value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose an employee" />
+                        <SelectValue placeholder={t("chooseEmployee")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -613,7 +622,7 @@ function AssignAssetDialog({
               name="assigned_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Assigned date</FormLabel>
+                  <FormLabel>{t("assignedDate")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -626,7 +635,7 @@ function AssignAssetDialog({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{t("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -636,7 +645,7 @@ function AssignAssetDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Assigning..." : "Assign"}
+                {isPending ? t("assigning") : t("assign")}
               </Button>
             </DialogFooter>
           </form>
@@ -653,6 +662,7 @@ function ReturnAssetDialog({
   assignmentId: string;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.company.assets");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -667,7 +677,7 @@ function ReturnAssetDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Asset returned");
+      toast.success(t("assetReturned"));
       onOpenChange(false);
     });
   }
@@ -676,7 +686,7 @@ function ReturnAssetDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Return asset</DialogTitle>
+          <DialogTitle>{t("returnAsset")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -685,9 +695,9 @@ function ReturnAssetDialog({
               name="returned_condition"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Condition on return (optional)</FormLabel>
+                  <FormLabel>{t("conditionOnReturn")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Good, minor scratches..." {...field} />
+                    <Input placeholder={t("conditionPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -695,7 +705,7 @@ function ReturnAssetDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Returning..." : "Return"}
+                {isPending ? t("returning") : t("return")}
               </Button>
             </DialogFooter>
           </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, FileText, Search, SearchX } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -24,12 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  DOCUMENT_TYPE_LABELS,
-  DOCUMENT_VISIBILITY_LABELS,
-  EXPIRY_WARNING_DAYS,
-  type EmployeeDocument,
-} from "@/lib/types/document";
+import { EXPIRY_WARNING_DAYS, type EmployeeDocument } from "@/lib/types/document";
 import { DOCUMENT_TYPE_VALUES } from "@/lib/validations/document";
 
 import { getDocumentSignedUrl } from "../../employees/[id]/documents-actions";
@@ -40,7 +36,7 @@ type DocumentRow = EmployeeDocument & {
   profiles: { full_name: string | null; email: string } | null;
 };
 
-function expiryBadge(expiryDate: string | null) {
+function expiryBadge(expiryDate: string | null, t: ReturnType<typeof useTranslations>) {
   if (!expiryDate) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -49,10 +45,10 @@ function expiryBadge(expiryDate: string | null) {
     (expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
   );
   if (diffDays < 0) {
-    return <Badge variant="destructive">Expired</Badge>;
+    return <Badge variant="destructive">{t("expired")}</Badge>;
   }
   if (diffDays <= EXPIRY_WARNING_DAYS) {
-    return <Badge variant="warning">Expires in {diffDays}d</Badge>;
+    return <Badge variant="warning">{t("expiresInDays", { days: diffDays })}</Badge>;
   }
   return null;
 }
@@ -78,13 +74,20 @@ export function CompanyDocumentsManager({
   initialExpiringOnly: boolean;
   initialTypeFilter?: string;
 }) {
+  const t = useTranslations("modules.company.documents");
+  const tc = useTranslations("common");
+  const tDocType = useTranslations("statusLabels.documentType");
+  const tVisibility = useTranslations("statusLabels.documentVisibility");
   const [query, setQuery] = useState("");
   const [expiringOnly, setExpiringOnly] = useState(initialExpiringOnly);
   const [typeFilter, setTypeFilter] = useState(initialTypeFilter || ALL);
 
   const typeItems = useMemo(
-    () => ({ [ALL]: "All types", ...DOCUMENT_TYPE_LABELS }),
-    [],
+    () => ({
+      [ALL]: t("allTypes"),
+      ...Object.fromEntries(DOCUMENT_TYPE_VALUES.map((type) => [type, tDocType(type)])),
+    }),
+    [t, tDocType],
   );
 
   const filtered = useMemo(() => {
@@ -116,7 +119,7 @@ export function CompanyDocumentsManager({
         <div className="relative max-w-sm flex-1 min-w-48">
           <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search employee or document name..."
+            placeholder={t("searchPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="pl-8"
@@ -131,10 +134,10 @@ export function CompanyDocumentsManager({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All types</SelectItem>
+            <SelectItem value={ALL}>{t("allTypes")}</SelectItem>
             {DOCUMENT_TYPE_VALUES.map((type) => (
               <SelectItem key={type} value={type}>
-                {DOCUMENT_TYPE_LABELS[type]}
+                {tDocType(type)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -144,7 +147,7 @@ export function CompanyDocumentsManager({
             checked={expiringOnly}
             onCheckedChange={(checked) => setExpiringOnly(checked === true)}
           />
-          Expiring soon only
+          {t("expiringSoonOnly")}
         </label>
       </div>
 
@@ -152,11 +155,11 @@ export function CompanyDocumentsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Document</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Expiry</TableHead>
-              <TableHead>Visibility</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("document")}</TableHead>
+              <TableHead>{tc("type")}</TableHead>
+              <TableHead>{t("expiry")}</TableHead>
+              <TableHead>{t("visibility")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -166,11 +169,11 @@ export function CompanyDocumentsManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={documents.length === 0 ? FileText : SearchX}
-                    title={documents.length === 0 ? "No documents yet" : "No matches"}
+                    title={documents.length === 0 ? t("noDocumentsTitle") : t("noMatchesTitle")}
                     description={
                       documents.length === 0
-                        ? "Documents uploaded to any employee's profile show up here."
-                        : "Try a different search term or clear the filters above."
+                        ? t("noDocumentsDescription")
+                        : t("noMatchesDescription")
                     }
                   />
                 </TableCell>
@@ -183,18 +186,18 @@ export function CompanyDocumentsManager({
                   </TableCell>
                   <TableCell>{doc.document_name}</TableCell>
                   <TableCell className="text-muted-foreground">
-                    {DOCUMENT_TYPE_LABELS[doc.document_type]}
+                    {tDocType(doc.document_type)}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <span className="text-muted-foreground">
                         {doc.expiry_date ?? "—"}
                       </span>
-                      {expiryBadge(doc.expiry_date)}
+                      {expiryBadge(doc.expiry_date, t)}
                     </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {DOCUMENT_VISIBILITY_LABELS[doc.visibility]}
+                    {tVisibility(doc.visibility)}
                   </TableCell>
                   <TableCell>
                     <Button
