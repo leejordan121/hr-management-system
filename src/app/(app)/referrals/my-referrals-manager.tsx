@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, Send, Share2, Trash2, Undo2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -41,8 +42,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { CANDIDATE_STATUS_LABELS, type CandidateStatus } from "@/lib/types/recruitment";
-import { EMPLOYEE_REFERRAL_STATUS_LABELS, type EmployeeReferralStatus } from "@/lib/types/referral";
+import type { CandidateStatus } from "@/lib/types/recruitment";
+import type { EmployeeReferralStatus } from "@/lib/types/referral";
 import { employeeReferralSchema, type EmployeeReferralInput } from "@/lib/validations/referral";
 import type { VariantProps } from "class-variance-authority";
 
@@ -71,6 +72,10 @@ export function MyReferralsManager({
   referrals: MyReferralRow[];
   positions: SelectablePosition[];
 }) {
+  const t = useTranslations("modules.referrals");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.employeeReferralStatus");
+  const tCandidateStatus = useTranslations("statusLabels.candidateStatus");
   const [formOpen, setFormOpen] = useState(false);
   const [editingReferral, setEditingReferral] = useState<MyReferralRow | null>(null);
   const [deletingReferral, setDeletingReferral] = useState<MyReferralRow | null>(null);
@@ -101,7 +106,7 @@ export function MyReferralsManager({
       <div className="flex justify-end">
         <Button onClick={openCreate} disabled={positions.length === 0}>
           <Share2 />
-          New referral
+          {t("newReferral")}
         </Button>
       </div>
 
@@ -109,10 +114,10 @@ export function MyReferralsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Position</TableHead>
-              <TableHead>Candidate</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Pipeline</TableHead>
+              <TableHead>{t("position")}</TableHead>
+              <TableHead>{t("candidate")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
+              <TableHead>{t("pipeline")}</TableHead>
               <TableHead className="w-32" />
             </TableRow>
           </TableHeader>
@@ -122,8 +127,8 @@ export function MyReferralsManager({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={Share2}
-                    title="No referrals yet"
-                    description="Refer someone for an open position and it'll show up here."
+                    title={t("noReferralsTitle")}
+                    description={t("noReferralsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -136,12 +141,12 @@ export function MyReferralsManager({
                   <TableCell className="text-muted-foreground">{referral.candidate_name}</TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[referral.status]}>
-                      {EMPLOYEE_REFERRAL_STATUS_LABELS[referral.status]}
+                      {tStatus(referral.status)}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {referral.candidates?.status
-                      ? CANDIDATE_STATUS_LABELS[referral.candidates.status as CandidateStatus]
+                      ? tCandidateStatus(referral.candidates.status as CandidateStatus)
                       : "—"}
                   </TableCell>
                   <TableCell>
@@ -153,7 +158,7 @@ export function MyReferralsManager({
                           disabled={isPending}
                           onClick={() => handleViewResume(referral.id)}
                         >
-                          Resume
+                          {t("resume")}
                         </Button>
                       )}
                       {referral.status === "draft" && (
@@ -173,7 +178,7 @@ export function MyReferralsManager({
                               startTransition(async () => {
                                 const result = await submitReferral(referral.id);
                                 if ("error" in result) toast.error(result.error);
-                                else toast.success("Referral submitted");
+                                else toast.success(t("referralSubmitted"));
                               })
                             }
                           >
@@ -197,7 +202,7 @@ export function MyReferralsManager({
                             startTransition(async () => {
                               const result = await withdrawReferral(referral.id);
                               if ("error" in result) toast.error(result.error);
-                              else toast.success("Referral withdrawn to draft");
+                              else toast.success(t("referralWithdrawn"));
                             })
                           }
                         >
@@ -224,14 +229,14 @@ export function MyReferralsManager({
       <Dialog open={!!deletingReferral} onOpenChange={(open) => !open && setDeletingReferral(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete referral</DialogTitle>
+            <DialogTitle>{t("deleteReferral")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete this draft referral? This can&apos;t be undone.
+            {t("deleteConfirm")}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingReferral(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -243,13 +248,13 @@ export function MyReferralsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Referral deleted");
+                    toast.success(t("referralDeleted"));
                     setDeletingReferral(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -269,6 +274,8 @@ function ReferralFormDialog({
   referral: MyReferralRow | null;
   positions: SelectablePosition[];
 }) {
+  const t = useTranslations("modules.referrals");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
   const [file, setFile] = useState<File | null>(null);
 
@@ -300,7 +307,7 @@ function ReferralFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(submit ? "Referral submitted" : "Draft saved");
+      toast.success(submit ? t("referralSubmitted") : t("draftSaved"));
       onOpenChange(false);
     });
   }
@@ -309,7 +316,7 @@ function ReferralFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{referral ? "Edit referral" : "New referral"}</DialogTitle>
+          <DialogTitle>{referral ? t("editReferral") : t("newReferral")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
@@ -318,7 +325,7 @@ function ReferralFormDialog({
               name="job_position_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Position</FormLabel>
+                  <FormLabel>{t("position")}</FormLabel>
                   <Select
                     items={positionItems}
                     value={field.value}
@@ -326,7 +333,7 @@ function ReferralFormDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose a position" />
+                        <SelectValue placeholder={t("choosePosition")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -346,9 +353,9 @@ function ReferralFormDialog({
               name="candidate_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Candidate name</FormLabel>
+                  <FormLabel>{t("candidateName")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Jane Doe" {...field} />
+                    <Input placeholder={t("namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -360,9 +367,9 @@ function ReferralFormDialog({
                 name="candidate_email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Candidate email</FormLabel>
+                    <FormLabel>{t("candidateEmail")}</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="jane@example.com" {...field} />
+                      <Input type="email" placeholder={t("emailPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -373,7 +380,7 @@ function ReferralFormDialog({
                 name="candidate_phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Phone (optional)</FormLabel>
+                    <FormLabel>{t("phoneOptional")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -387,7 +394,7 @@ function ReferralFormDialog({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Why are you referring them? (optional)</FormLabel>
+                  <FormLabel>{t("whyReferring")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -396,14 +403,14 @@ function ReferralFormDialog({
               )}
             />
             <div className="space-y-2">
-              <label className="text-sm font-medium">Resume (optional)</label>
+              <label className="text-sm font-medium">{t("resumeOptional")}</label>
               <Input
                 type="file"
                 accept=".pdf,.doc,.docx"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
               {referral?.resume_path && !file && (
-                <p className="text-xs text-muted-foreground">A resume is already attached.</p>
+                <p className="text-xs text-muted-foreground">{t("resumeAlreadyAttached")}</p>
               )}
             </div>
             <DialogFooter className="gap-2 sm:gap-2">
@@ -413,14 +420,14 @@ function ReferralFormDialog({
                 disabled={isPending}
                 onClick={form.handleSubmit((values) => submitForm(values, false))}
               >
-                Save as draft
+                {t("saveAsDraft")}
               </Button>
               <Button
                 type="button"
                 disabled={isPending}
                 onClick={form.handleSubmit((values) => submitForm(values, true))}
               >
-                {isPending ? "Saving..." : "Save & submit"}
+                {isPending ? tc("saving") : t("saveAndSubmit")}
               </Button>
             </DialogFooter>
           </form>

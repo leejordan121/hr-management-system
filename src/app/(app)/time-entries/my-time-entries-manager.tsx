@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock, Pencil, Plus, Send, Trash2, Undo2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -41,7 +42,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { TIME_ENTRY_STATUS_LABELS, type TimeEntryStatus } from "@/lib/types/time-entry";
+import type { TimeEntryStatus } from "@/lib/types/time-entry";
 import { timeEntrySchema, type TimeEntryInput } from "@/lib/validations/time-entry";
 import type { VariantProps } from "class-variance-authority";
 
@@ -79,6 +80,9 @@ export function MyTimeEntriesManager({
   entries: MyTimeEntryRow[];
   tasks: TaggableTask[];
 }) {
+  const t = useTranslations("modules.timeEntries");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.expense");
   const [formOpen, setFormOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<MyTimeEntryRow | null>(null);
   const [deletingEntry, setDeletingEntry] = useState<MyTimeEntryRow | null>(null);
@@ -103,7 +107,7 @@ export function MyTimeEntriesManager({
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New time entry
+          {t("newTimeEntry")}
         </Button>
       </div>
 
@@ -111,11 +115,11 @@ export function MyTimeEntriesManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Task</TableHead>
-              <TableHead>Hours</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("date")}</TableHead>
+              <TableHead>{t("task")}</TableHead>
+              <TableHead>{t("hours")}</TableHead>
+              <TableHead>{t("description")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-32" />
             </TableRow>
           </TableHeader>
@@ -125,8 +129,8 @@ export function MyTimeEntriesManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={Clock}
-                    title="No time entries yet"
-                    description="Log the hours you worked and it'll show up here."
+                    title={t("noEntriesTitle")}
+                    description={t("noEntriesDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -143,7 +147,7 @@ export function MyTimeEntriesManager({
                   </TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[entry.status]}>
-                      {TIME_ENTRY_STATUS_LABELS[entry.status]}
+                      {tStatus(entry.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -161,7 +165,7 @@ export function MyTimeEntriesManager({
                               startTransition(async () => {
                                 const result = await submitTimeEntry(entry.id);
                                 if ("error" in result) toast.error(result.error);
-                                else toast.success("Time entry submitted");
+                                else toast.success(t("entrySubmitted"));
                               })
                             }
                           >
@@ -185,7 +189,7 @@ export function MyTimeEntriesManager({
                             startTransition(async () => {
                               const result = await withdrawTimeEntry(entry.id);
                               if ("error" in result) toast.error(result.error);
-                              else toast.success("Time entry withdrawn to draft");
+                              else toast.success(t("entryWithdrawn"));
                             })
                           }
                         >
@@ -212,14 +216,14 @@ export function MyTimeEntriesManager({
       <Dialog open={!!deletingEntry} onOpenChange={(open) => !open && setDeletingEntry(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete time entry</DialogTitle>
+            <DialogTitle>{t("deleteTimeEntry")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete this draft entry? This can&apos;t be undone.
+            {t("deleteConfirm")}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingEntry(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -231,13 +235,13 @@ export function MyTimeEntriesManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Time entry deleted");
+                    toast.success(t("entryDeleted"));
                     setDeletingEntry(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -257,6 +261,8 @@ function TimeEntryFormDialog({
   tasks: TaggableTask[];
   entry: MyTimeEntryRow | null;
 }) {
+  const t = useTranslations("modules.timeEntries");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -270,8 +276,8 @@ function TimeEntryFormDialog({
   });
 
   const taskItems = useMemo(
-    () => ({ [NONE]: "None", ...Object.fromEntries(tasks.map((t) => [t.id, t.title])) }),
-    [tasks],
+    () => ({ [NONE]: t("none"), ...Object.fromEntries(tasks.map((task) => [task.id, task.title])) }),
+    [tasks, t],
   );
 
   function submitForm(values: TimeEntryInput, submit: boolean) {
@@ -282,7 +288,7 @@ function TimeEntryFormDialog({
         return;
       }
 
-      toast.success(submit ? "Time entry submitted" : "Draft saved");
+      toast.success(submit ? t("entrySubmitted") : t("draftSaved"));
       form.reset();
       onOpenChange(false);
     });
@@ -292,7 +298,7 @@ function TimeEntryFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{entry ? "Edit time entry" : "New time entry"}</DialogTitle>
+          <DialogTitle>{entry ? t("editTimeEntry") : t("newTimeEntry")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form className="space-y-4">
@@ -301,7 +307,7 @@ function TimeEntryFormDialog({
               name="task_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Task (optional)</FormLabel>
+                  <FormLabel>{t("taskOptional")}</FormLabel>
                   <Select
                     items={taskItems}
                     value={field.value || NONE}
@@ -309,11 +315,11 @@ function TimeEntryFormDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="No specific task" />
+                        <SelectValue placeholder={t("noSpecificTask")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value={NONE}>None</SelectItem>
+                      <SelectItem value={NONE}>{t("none")}</SelectItem>
                       {tasks.map((task) => (
                         <SelectItem key={task.id} value={task.id}>
                           {task.title}
@@ -331,7 +337,7 @@ function TimeEntryFormDialog({
                 name="entry_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Date</FormLabel>
+                    <FormLabel>{t("date")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -344,7 +350,7 @@ function TimeEntryFormDialog({
                 name="hours"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Hours</FormLabel>
+                    <FormLabel>{t("hours")}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -365,7 +371,7 @@ function TimeEntryFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("description")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -380,14 +386,14 @@ function TimeEntryFormDialog({
                 disabled={isPending}
                 onClick={form.handleSubmit((values) => submitForm(values, false))}
               >
-                Save as draft
+                {t("saveAsDraft")}
               </Button>
               <Button
                 type="button"
                 disabled={isPending}
                 onClick={form.handleSubmit((values) => submitForm(values, true))}
               >
-                {isPending ? "Saving..." : "Save & submit"}
+                {isPending ? tc("saving") : t("saveAndSubmit")}
               </Button>
             </DialogFooter>
           </form>

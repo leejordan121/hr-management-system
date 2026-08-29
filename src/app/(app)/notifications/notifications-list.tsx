@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, Check, Settings } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -16,17 +17,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/empty-state";
-import { NOTIFICATION_TYPE_LABELS, type Notification, type NotificationType } from "@/lib/types/notification";
+import type { Notification, NotificationType } from "@/lib/types/notification";
 
 import { markAllNotificationsRead, markNotificationRead, updateMutedNotificationTypes } from "./actions";
-
-const PREFERENCE_GROUPS: { label: string; types: NotificationType[] }[] = [
-  { label: "Approval decisions", types: ["approval_decision"] },
-  { label: "Policy updates", types: ["policy_published"] },
-  { label: "Asset assignments", types: ["asset_assigned"] },
-  { label: "Helpdesk activity", types: ["ticket_message", "ticket_status_changed"] },
-  { label: "Announcements", types: ["announcement"] },
-];
 
 function formatDateTime(d: string): string {
   return new Date(d).toLocaleString(undefined, {
@@ -44,6 +37,16 @@ export function NotificationsList({
   notifications: Notification[];
   mutedTypes: NotificationType[];
 }) {
+  const t = useTranslations("modules.notificationsList");
+  const tc = useTranslations("common");
+  const tType = useTranslations("statusLabels.notificationType");
+  const PREFERENCE_GROUPS: { label: string; types: NotificationType[] }[] = [
+    { label: t("preferenceGroups.approvalDecisions"), types: ["approval_decision"] },
+    { label: t("preferenceGroups.policyUpdates"), types: ["policy_published"] },
+    { label: t("preferenceGroups.assetAssignments"), types: ["asset_assigned"] },
+    { label: t("preferenceGroups.helpdeskActivity"), types: ["ticket_message", "ticket_status_changed"] },
+    { label: t("preferenceGroups.announcements"), types: ["announcement"] },
+  ];
   const [notifications, setNotifications] = useState(initial);
   const [isPending, startTransition] = useTransition();
   const [preferencesOpen, setPreferencesOpen] = useState(false);
@@ -82,7 +85,7 @@ export function NotificationsList({
       const result = await updateMutedNotificationTypes(Array.from(muted));
       if ("error" in result) toast.error(result.error);
       else {
-        toast.success("Preferences saved");
+        toast.success(t("preferencesSaved"));
         setPreferencesOpen(false);
         // notifications/page.tsx keys this component on mutedTypes, so this
         // remounts it with the freshly-filtered server list once it lands.
@@ -114,12 +117,12 @@ export function NotificationsList({
       <div className="flex justify-end gap-2">
         <Button variant="outline" size="sm" onClick={() => setPreferencesOpen(true)}>
           <Settings />
-          Preferences
+          {t("preferences")}
         </Button>
         {unreadCount > 0 && (
           <Button variant="outline" size="sm" disabled={isPending} onClick={handleMarkAllRead}>
             <Check />
-            Mark all read
+            {t("markAllRead")}
           </Button>
         )}
       </div>
@@ -133,15 +136,14 @@ export function NotificationsList({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Notification preferences</DialogTitle>
+            <DialogTitle>{t("notificationPreferences")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Choose which kinds of notifications you want to see. Unchecking a category hides it here and from the
-            notification bell -- it won&apos;t affect anyone else.
+            {t("preferencesHint")}
           </p>
           <div className="space-y-3">
             {PREFERENCE_GROUPS.map((group) => {
-              const checked = !group.types.every((t) => muted.has(t));
+              const checked = !group.types.every((type) => muted.has(type));
               return (
                 <button
                   key={group.label}
@@ -163,10 +165,10 @@ export function NotificationsList({
                 setPreferencesOpen(false);
               }}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button onClick={handleSavePreferences} disabled={isPending}>
-              Save
+              {tc("save")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -176,8 +178,8 @@ export function NotificationsList({
         {notifications.length === 0 ? (
           <EmptyState
             icon={Bell}
-            title="No notifications yet"
-            description="Approvals, policy publishes, asset assignments, ticket activity, and announcements will show up here."
+            title={t("noNotificationsTitle")}
+            description={t("noNotificationsDescription")}
           />
         ) : (
           <ul className="divide-y">
@@ -193,7 +195,7 @@ export function NotificationsList({
                   {!notification.is_read && <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" />}
                   <div className={notification.is_read ? "flex-1 pl-4" : "flex-1"}>
                     <div className="flex items-center gap-2">
-                      <Badge variant="secondary">{NOTIFICATION_TYPE_LABELS[notification.type]}</Badge>
+                      <Badge variant="secondary">{tType(notification.type)}</Badge>
                       <span className="text-xs text-muted-foreground">{formatDateTime(notification.created_at)}</span>
                     </div>
                     <p className={notification.is_read ? "text-sm text-muted-foreground" : "text-sm font-medium"}>

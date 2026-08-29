@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ListTodo, Trash2, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -47,8 +48,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { TASK_PRIORITY_LABELS, TASK_STATUS_LABELS, type TaskPriority, type TaskStatus } from "@/lib/types/task";
-import { PROJECT_STATUS_LABELS, type Project, type ProjectStatus } from "@/lib/types/project";
+import type { TaskPriority, TaskStatus } from "@/lib/types/task";
+import type { Project, ProjectStatus } from "@/lib/types/project";
 import { projectSchema, type ProjectInput } from "@/lib/validations/project";
 import type { VariantProps } from "class-variance-authority";
 
@@ -56,6 +57,8 @@ import type { AssignableEmployee, ProjectMemberRow, ProjectTaskRow } from "./pag
 import { addProjectMember, removeProjectMember, updateProject } from "../actions";
 
 type BadgeVariant = VariantProps<typeof badgeVariants>["variant"];
+
+const PROJECT_STATUS_VALUES = ["active", "on_hold", "completed", "archived"] as const;
 
 const PROJECT_STATUS_BADGE_VARIANT: Record<ProjectStatus, BadgeVariant> = {
   active: "success",
@@ -113,6 +116,11 @@ export function ProjectDetail({
   isAdminOrHr: boolean;
   employees: AssignableEmployee[];
 }) {
+  const t = useTranslations("modules.projects");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.projectStatus");
+  const tTaskStatus = useTranslations("statusLabels.taskStatus");
+  const tTaskPriority = useTranslations("statusLabels.taskPriority");
   const [editOpen, setEditOpen] = useState(false);
   const [addMemberId, setAddMemberId] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -126,7 +134,7 @@ export function ProjectDetail({
       const result = await addProjectMember(project.id, { employee_id: addMemberId });
       if ("error" in result) toast.error(result.error);
       else {
-        toast.success("Member added");
+        toast.success(t("memberAdded"));
         setAddMemberId("");
       }
     });
@@ -136,7 +144,7 @@ export function ProjectDetail({
     startTransition(async () => {
       const result = await removeProjectMember(project.id, memberId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Member removed");
+      else toast.success(t("memberRemoved"));
     });
   }
 
@@ -148,32 +156,32 @@ export function ProjectDetail({
             <CardTitle className="text-xl">{project.name}</CardTitle>
             <div className="flex items-center gap-2">
               <Badge variant={PROJECT_STATUS_BADGE_VARIANT[project.status]}>
-                {PROJECT_STATUS_LABELS[project.status]}
+                {tStatus(project.status)}
               </Badge>
               <span className="text-sm text-muted-foreground">
-                Owner: {project.owner?.full_name ?? project.owner?.email ?? "—"}
+                {t("ownerLabel", { name: project.owner?.full_name ?? project.owner?.email ?? "—" })}
               </span>
             </div>
           </div>
           {canManage && (
             <Button variant="outline" onClick={() => setEditOpen(true)}>
-              Edit
+              {tc("edit")}
             </Button>
           )}
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           {project.description && <p className="text-muted-foreground">{project.description}</p>}
           <div className="flex gap-6 text-muted-foreground">
-            <span>Start: {formatDate(project.start_date)}</span>
-            <span>End: {formatDate(project.end_date)}</span>
-            <span>Hours logged: {totalHours.toFixed(2)}</span>
+            <span>{t("start", { date: formatDate(project.start_date) })}</span>
+            <span>{t("end", { date: formatDate(project.end_date) })}</span>
+            <span>{t("hoursLogged", { hours: totalHours.toFixed(2) })}</span>
           </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Members</CardTitle>
+          <CardTitle className="text-base">{t("members")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {canManage && (
@@ -184,7 +192,7 @@ export function ProjectDetail({
                 onValueChange={(value) => setAddMemberId(value ?? "")}
               >
                 <SelectTrigger className="w-64">
-                  <SelectValue placeholder="Choose an employee" />
+                  <SelectValue placeholder={t("chooseEmployee")} />
                 </SelectTrigger>
                 <SelectContent>
                   {availableEmployees.map((e) => (
@@ -195,19 +203,19 @@ export function ProjectDetail({
                 </SelectContent>
               </Select>
               <Button onClick={handleAddMember} disabled={!addMemberId || isPending}>
-                Add
+                {t("add")}
               </Button>
             </div>
           )}
           {members.length === 0 ? (
-            <EmptyState icon={Users} title="No members yet" description="Add people to this project's roster." />
+            <EmptyState icon={Users} title={t("noMembersTitle")} description={t("noMembersDescription")} />
           ) : (
             <div className="overflow-hidden rounded-lg border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Added</TableHead>
+                    <TableHead>{t("name")}</TableHead>
+                    <TableHead>{t("added")}</TableHead>
                     {canManage && <TableHead className="w-10" />}
                   </TableRow>
                 </TableHeader>
@@ -241,41 +249,41 @@ export function ProjectDetail({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Tasks</CardTitle>
+          <CardTitle className="text-base">{t("tasks")}</CardTitle>
         </CardHeader>
         <CardContent>
           {tasks.length === 0 ? (
             <EmptyState
               icon={ListTodo}
-              title="No tasks tagged"
-              description="Tasks tagged to this project from My Tasks or Team Tasks will show up here."
+              title={t("noTasksTitle")}
+              description={t("noTasksDescription")}
             />
           ) : (
             <div className="overflow-hidden rounded-lg border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Assignee</TableHead>
-                    <TableHead>Priority</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>{t("title")}</TableHead>
+                    <TableHead>{t("assignee")}</TableHead>
+                    <TableHead>{t("priority")}</TableHead>
+                    <TableHead>{t("status")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {tasks.map((t) => (
-                    <TableRow key={t.id}>
-                      <TableCell className="font-medium">{t.title}</TableCell>
+                  {tasks.map((task) => (
+                    <TableRow key={task.id}>
+                      <TableCell className="font-medium">{task.title}</TableCell>
                       <TableCell className="text-muted-foreground">
-                        {t.assignee?.full_name ?? t.assignee?.email ?? "—"}
+                        {task.assignee?.full_name ?? task.assignee?.email ?? "—"}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={TASK_PRIORITY_BADGE_VARIANT[t.priority]}>
-                          {TASK_PRIORITY_LABELS[t.priority]}
+                        <Badge variant={TASK_PRIORITY_BADGE_VARIANT[task.priority]}>
+                          {tTaskPriority(task.priority)}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={TASK_STATUS_BADGE_VARIANT[t.status]}>
-                          {TASK_STATUS_LABELS[t.status]}
+                        <Badge variant={TASK_STATUS_BADGE_VARIANT[task.status]}>
+                          {tTaskStatus(task.status)}
                         </Badge>
                       </TableCell>
                     </TableRow>
@@ -311,6 +319,9 @@ function ProjectEditDialog({
   isAdminOrHr: boolean;
   employees: AssignableEmployee[];
 }) {
+  const t = useTranslations("modules.projects");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.projectStatus");
   const [isPending, startTransition] = useTransition();
 
   const employeeItems = Object.fromEntries(employees.map((e) => [e.id, e.full_name ?? e.email]));
@@ -334,16 +345,20 @@ function ProjectEditDialog({
         toast.error(result.error);
         return;
       }
-      toast.success("Project updated");
+      toast.success(t("projectUpdated"));
       onOpenChange(false);
     });
   }
+
+  const statusItems = Object.fromEntries(
+    PROJECT_STATUS_VALUES.map((s) => [s, tStatus(s)]),
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit project</DialogTitle>
+          <DialogTitle>{t("editProject")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -352,7 +367,7 @@ function ProjectEditDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{t("name")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -365,7 +380,7 @@ function ProjectEditDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("description")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -379,11 +394,11 @@ function ProjectEditDialog({
                 name="owner_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Owner</FormLabel>
+                    <FormLabel>{t("owner")}</FormLabel>
                     <Select items={employeeItems} value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Choose an owner" />
+                          <SelectValue placeholder={t("chooseOwner")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -404,18 +419,19 @@ function ProjectEditDialog({
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Status</FormLabel>
-                  <Select items={PROJECT_STATUS_LABELS} value={field.value} onValueChange={field.onChange}>
+                  <FormLabel>{t("status")}</FormLabel>
+                  <Select items={statusItems} value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="on_hold">On Hold</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
-                      <SelectItem value="archived">Archived</SelectItem>
+                      {PROJECT_STATUS_VALUES.map((value) => (
+                        <SelectItem key={value} value={value}>
+                          {tStatus(value)}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -428,7 +444,7 @@ function ProjectEditDialog({
                 name="start_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Start date</FormLabel>
+                    <FormLabel>{t("startDate")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -441,7 +457,7 @@ function ProjectEditDialog({
                 name="end_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>End date</FormLabel>
+                    <FormLabel>{t("endDate")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -452,7 +468,7 @@ function ProjectEditDialog({
             </div>
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save changes"}
+                {isPending ? tc("saving") : tc("saveChanges")}
               </Button>
             </DialogFooter>
           </form>

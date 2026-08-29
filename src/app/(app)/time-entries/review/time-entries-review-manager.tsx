@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Clock, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -33,7 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { TIME_ENTRY_STATUS_LABELS, type TimeEntryStatus } from "@/lib/types/time-entry";
+import type { TimeEntryStatus } from "@/lib/types/time-entry";
 import {
   timeEntryReviewSchema,
   type TimeEntryReviewInput,
@@ -61,6 +62,10 @@ function formatDate(dateStr: string): string {
 }
 
 export function TimeEntriesReviewManager({ entries }: { entries: ReviewTimeEntryRow[] }) {
+  const t = useTranslations("modules.timeEntries.review");
+  const tc = useTranslations("common");
+  const tTask = useTranslations("modules.timeEntries");
+  const tStatus = useTranslations("statusLabels.expense");
   const [reviewing, setReviewing] = useState<{
     entry: ReviewTimeEntryRow;
     action: "approved" | "rejected";
@@ -75,11 +80,11 @@ export function TimeEntriesReviewManager({ entries }: { entries: ReviewTimeEntry
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Task</TableHead>
-              <TableHead>Hours</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("employee")}</TableHead>
+              <TableHead>{tTask("date")}</TableHead>
+              <TableHead>{tTask("task")}</TableHead>
+              <TableHead>{tTask("hours")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-24" />
             </TableRow>
           </TableHeader>
@@ -89,8 +94,8 @@ export function TimeEntriesReviewManager({ entries }: { entries: ReviewTimeEntry
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={Clock}
-                    title="No time entries yet"
-                    description="Submitted entries from the company will show up here."
+                    title={t("noEntriesTitle")}
+                    description={t("noEntriesDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -109,7 +114,7 @@ export function TimeEntriesReviewManager({ entries }: { entries: ReviewTimeEntry
                   <TableCell>{entry.hours}</TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[entry.status]}>
-                      {TIME_ENTRY_STATUS_LABELS[entry.status]}
+                      {tStatus(entry.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -160,6 +165,8 @@ function ReviewDialog({
   action: "approved" | "rejected";
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.timeEntries.review");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -174,7 +181,7 @@ function ReviewDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(action === "approved" ? "Time entry approved" : "Time entry rejected");
+      toast.success(action === "approved" ? t("entryApproved") : t("entryRejected"));
       onOpenChange(false);
     });
   }
@@ -185,7 +192,7 @@ function ReviewDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{action === "approved" ? "Approve" : "Reject"} time entry</DialogTitle>
+          <DialogTitle>{action === "approved" ? t("approveTimeEntry") : t("rejectTimeEntry")}</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
           {employeeName} · {formatDate(entry.entry_date)} · {entry.hours}h
@@ -201,7 +208,7 @@ function ReviewDialog({
               name="review_notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{t("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -215,7 +222,7 @@ function ReviewDialog({
                 variant={action === "rejected" ? "destructive" : "default"}
                 disabled={isPending}
               >
-                {isPending ? "Saving..." : action === "approved" ? "Approve" : "Reject"}
+                {isPending ? tc("saving") : action === "approved" ? t("approve") : t("reject")}
               </Button>
             </DialogFooter>
           </form>

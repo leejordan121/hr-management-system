@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FolderKanban, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -48,7 +49,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { PROJECT_STATUS_LABELS, type ProjectStatus } from "@/lib/types/project";
+import type { ProjectStatus } from "@/lib/types/project";
 import { projectSchema, type ProjectInput } from "@/lib/validations/project";
 import type { VariantProps } from "class-variance-authority";
 
@@ -64,6 +65,8 @@ const STATUS_BADGE_VARIANT: Record<ProjectStatus, BadgeVariant> = {
   archived: "outline",
 };
 
+const PROJECT_STATUS_VALUES = ["active", "on_hold", "completed", "archived"] as const;
+
 export function ProjectsManager({
   projects,
   selfId,
@@ -75,6 +78,9 @@ export function ProjectsManager({
   isAdminOrHr: boolean;
   employees: AssignableEmployee[];
 }) {
+  const t = useTranslations("modules.projects");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.projectStatus");
   const [formOpen, setFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectRow | null>(null);
   const [newFormNonce, setNewFormNonce] = useState(0);
@@ -95,7 +101,7 @@ export function ProjectsManager({
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New project
+          {t("newProject")}
         </Button>
       </div>
 
@@ -103,10 +109,10 @@ export function ProjectsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Owner</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Members</TableHead>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("owner")}</TableHead>
+              <TableHead>{t("status")}</TableHead>
+              <TableHead>{t("members")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -116,8 +122,8 @@ export function ProjectsManager({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={FolderKanban}
-                    title="No projects yet"
-                    description="Create a project to start grouping tasks and tracking hours against it."
+                    title={t("noProjectsTitle")}
+                    description={t("noProjectsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -136,7 +142,7 @@ export function ProjectsManager({
                     </TableCell>
                     <TableCell>
                       <Badge variant={STATUS_BADGE_VARIANT[project.status]}>
-                        {PROJECT_STATUS_LABELS[project.status]}
+                        {tStatus(project.status)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{project.member_count}</TableCell>
@@ -147,7 +153,7 @@ export function ProjectsManager({
                             <MoreHorizontal />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => openEdit(project)}>Edit</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openEdit(project)}>{tc("edit")}</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       )}
@@ -185,6 +191,9 @@ function ProjectFormDialog({
   isAdminOrHr: boolean;
   employees: AssignableEmployee[];
 }) {
+  const t = useTranslations("modules.projects");
+  const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.projectStatus");
   const [isPending, startTransition] = useTransition();
 
   const employeeItems = Object.fromEntries(
@@ -212,16 +221,20 @@ function ProjectFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(project ? "Project updated" : "Project created");
+      toast.success(project ? t("projectUpdated") : t("projectCreated"));
       onOpenChange(false);
     });
   }
+
+  const statusItems = Object.fromEntries(
+    PROJECT_STATUS_VALUES.map((s) => [s, tStatus(s)]),
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{project ? "Edit project" : "New project"}</DialogTitle>
+          <DialogTitle>{project ? t("editProject") : t("newProjectTitle")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -230,9 +243,9 @@ function ProjectFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{t("name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Website redesign" {...field} />
+                    <Input placeholder={t("namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -243,7 +256,7 @@ function ProjectFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("description")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -257,7 +270,7 @@ function ProjectFormDialog({
                 name="owner_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Owner (optional, defaults to you)</FormLabel>
+                    <FormLabel>{t("ownerOptional")}</FormLabel>
                     <Select
                       items={employeeItems}
                       value={field.value}
@@ -265,7 +278,7 @@ function ProjectFormDialog({
                     >
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Choose an owner" />
+                          <SelectValue placeholder={t("chooseOwner")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -287,9 +300,9 @@ function ProjectFormDialog({
                 name="status"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Status</FormLabel>
+                    <FormLabel>{t("status")}</FormLabel>
                     <Select
-                      items={PROJECT_STATUS_LABELS}
+                      items={statusItems}
                       value={field.value}
                       onValueChange={field.onChange}
                     >
@@ -299,10 +312,11 @@ function ProjectFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="active">Active</SelectItem>
-                        <SelectItem value="on_hold">On Hold</SelectItem>
-                        <SelectItem value="completed">Completed</SelectItem>
-                        <SelectItem value="archived">Archived</SelectItem>
+                        {PROJECT_STATUS_VALUES.map((value) => (
+                          <SelectItem key={value} value={value}>
+                            {tStatus(value)}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -316,7 +330,7 @@ function ProjectFormDialog({
                 name="start_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Start date (optional)</FormLabel>
+                    <FormLabel>{t("startDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -329,7 +343,7 @@ function ProjectFormDialog({
                 name="end_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>End date (optional)</FormLabel>
+                    <FormLabel>{t("endDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -340,7 +354,7 @@ function ProjectFormDialog({
             </div>
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : project ? "Save changes" : "Create project"}
+                {isPending ? tc("saving") : project ? tc("saveChanges") : t("createProject")}
               </Button>
             </DialogFooter>
           </form>

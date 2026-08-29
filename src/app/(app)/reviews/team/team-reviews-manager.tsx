@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MoreHorizontal, Plus, Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -49,10 +50,7 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  PERFORMANCE_CATEGORY_LABELS,
   PERFORMANCE_CATEGORY_VALUES,
-  PERFORMANCE_REVIEW_PERIOD_LABELS,
-  PERFORMANCE_REVIEW_STATUS_LABELS,
   type PerformanceReviewStatus,
 } from "@/lib/types/performance-review";
 import {
@@ -88,6 +86,8 @@ const DEFAULT_RATINGS = Object.fromEntries(
   PERFORMANCE_CATEGORY_VALUES.map((c) => [c, 3]),
 ) as Record<(typeof PERFORMANCE_CATEGORY_VALUES)[number], number>;
 
+const PERFORMANCE_REVIEW_PERIOD_VALUES = ["monthly", "quarterly", "half_year", "annual"] as const;
+
 export function TeamReviewsManager({
   reviews,
   assignableEmployees,
@@ -97,6 +97,10 @@ export function TeamReviewsManager({
   assignableEmployees: AssignableEmployee[];
   selfId: string;
 }) {
+  const t = useTranslations("modules.reviews.team");
+  const tc = useTranslations("common");
+  const tPeriod = useTranslations("statusLabels.performanceReviewPeriod");
+  const tStatus = useTranslations("statusLabels.performanceReviewStatus");
   const [formOpen, setFormOpen] = useState(false);
   const [editingReview, setEditingReview] = useState<TeamReviewRow | null>(null);
   const [viewingReview, setViewingReview] = useState<TeamReviewRow | null>(null);
@@ -119,7 +123,7 @@ export function TeamReviewsManager({
     startTransition(async () => {
       const result = await submitReview(review.id);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Review submitted");
+      else toast.success(t("reviewSubmitted"));
     });
   }
 
@@ -128,7 +132,7 @@ export function TeamReviewsManager({
       <div className="flex justify-end">
         <Button onClick={openCreate} disabled={assignableEmployees.length === 0}>
           <Plus />
-          New review
+          {t("newReview")}
         </Button>
       </div>
 
@@ -136,11 +140,11 @@ export function TeamReviewsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Period</TableHead>
-              <TableHead>Dates</TableHead>
-              <TableHead>Overall score</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("employee")}</TableHead>
+              <TableHead>{t("period")}</TableHead>
+              <TableHead>{t("dates")}</TableHead>
+              <TableHead>{t("overallScore")}</TableHead>
+              <TableHead>{t("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -150,8 +154,8 @@ export function TeamReviewsManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={Star}
-                    title="No performance reviews yet"
-                    description="Create a review to start rating a report's performance."
+                    title={t("noReviewsTitle")}
+                    description={t("noReviewsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -169,7 +173,7 @@ export function TeamReviewsManager({
                       {review.employee?.full_name ?? review.employee?.email ?? "—"}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {PERFORMANCE_REVIEW_PERIOD_LABELS[review.period]}
+                      {tPeriod(review.period)}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {formatDate(review.period_start)} – {formatDate(review.period_end)}
@@ -179,7 +183,7 @@ export function TeamReviewsManager({
                     </TableCell>
                     <TableCell>
                       <Badge variant={STATUS_BADGE_VARIANT[review.status]}>
-                        {PERFORMANCE_REVIEW_STATUS_LABELS[review.status]}
+                        {tStatus(review.status)}
                       </Badge>
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
@@ -189,15 +193,15 @@ export function TeamReviewsManager({
                             <MoreHorizontal />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => openEdit(review)}>Edit</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openEdit(review)}>{tc("edit")}</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleSubmit(review)}>
-                              Submit
+                              {t("submit")}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               variant="destructive"
                               onClick={() => setDeletingReview(review)}
                             >
-                              Delete
+                              {tc("delete")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -226,18 +230,16 @@ export function TeamReviewsManager({
       <Dialog open={!!deletingReview} onOpenChange={(open) => !open && setDeletingReview(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete review</DialogTitle>
+            <DialogTitle>{t("deleteReview")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete this draft review for{" "}
-            <strong>
-              {deletingReview?.employee?.full_name ?? deletingReview?.employee?.email}
-            </strong>
-            ? This can&apos;t be undone.
+            {t("deleteConfirm", {
+              name: deletingReview?.employee?.full_name ?? deletingReview?.employee?.email ?? "",
+            })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingReview(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -249,13 +251,13 @@ export function TeamReviewsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Review deleted");
+                    toast.success(t("reviewDeleted"));
                     setDeletingReview(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -271,6 +273,10 @@ function ReviewDetailDialog({
   review: TeamReviewRow;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.reviews");
+  const tTeam = useTranslations("modules.reviews.team");
+  const tPeriod = useTranslations("statusLabels.performanceReviewPeriod");
+  const tCategory = useTranslations("statusLabels.performanceCategory");
   const ratingsByCategory = Object.fromEntries(review.ratings.map((r) => [r.category, r.rating]));
 
   return (
@@ -279,30 +285,30 @@ function ReviewDetailDialog({
         <DialogHeader>
           <DialogTitle>
             {review.employee?.full_name ?? review.employee?.email} ·{" "}
-            {PERFORMANCE_REVIEW_PERIOD_LABELS[review.period]}
+            {tPeriod(review.period)}
           </DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          {formatDate(review.period_start)} – {formatDate(review.period_end)} · Overall{" "}
+          {formatDate(review.period_start)} – {formatDate(review.period_end)} · {t("overall")}{" "}
           {review.overall_score !== null ? review.overall_score.toFixed(1) : "—"} / 5
         </p>
         <div className="space-y-2">
           {PERFORMANCE_CATEGORY_VALUES.map((category) => (
             <div key={category} className="flex items-center justify-between">
-              <span className="text-sm">{PERFORMANCE_CATEGORY_LABELS[category]}</span>
+              <span className="text-sm">{tCategory(category)}</span>
               <Rating value={ratingsByCategory[category] ?? null} readOnly />
             </div>
           ))}
         </div>
         {review.comments && (
           <div>
-            <p className="mb-1 text-xs font-medium text-muted-foreground">Manager comments</p>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">{t("managerComments")}</p>
             <div className="rounded-md bg-muted p-3 text-sm">{review.comments}</div>
           </div>
         )}
         {review.employee_comments && (
           <div>
-            <p className="mb-1 text-xs font-medium text-muted-foreground">Employee comments</p>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">{tTeam("employeeComments")}</p>
             <div className="rounded-md bg-muted p-3 text-sm">{review.employee_comments}</div>
           </div>
         )}
@@ -322,6 +328,10 @@ function ReviewFormDialog({
   review: TeamReviewRow | null;
   assignableEmployees: AssignableEmployee[];
 }) {
+  const t = useTranslations("modules.reviews.team");
+  const tc = useTranslations("common");
+  const tCategory = useTranslations("statusLabels.performanceCategory");
+  const tPeriod = useTranslations("statusLabels.performanceReviewPeriod");
   const [isPending, startTransition] = useTransition();
 
   const employeeItems = Object.fromEntries(
@@ -353,16 +363,20 @@ function ReviewFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(review ? "Draft updated" : "Draft created");
+      toast.success(review ? t("draftUpdated") : t("draftCreated"));
       onOpenChange(false);
     });
   }
+
+  const periodItems = Object.fromEntries(
+    PERFORMANCE_REVIEW_PERIOD_VALUES.map((p) => [p, tPeriod(p)]),
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{review ? "Edit draft review" : "New performance review"}</DialogTitle>
+          <DialogTitle>{review ? t("editDraftReview") : t("newPerformanceReview")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -371,7 +385,7 @@ function ReviewFormDialog({
               name="employee_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Employee</FormLabel>
+                  <FormLabel>{t("employee")}</FormLabel>
                   <Select
                     items={employeeItems}
                     value={field.value}
@@ -380,7 +394,7 @@ function ReviewFormDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose an employee" />
+                        <SelectValue placeholder={t("chooseEmployee")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -400,9 +414,9 @@ function ReviewFormDialog({
               name="period"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Review period</FormLabel>
+                  <FormLabel>{t("reviewPeriod")}</FormLabel>
                   <Select
-                    items={PERFORMANCE_REVIEW_PERIOD_LABELS}
+                    items={periodItems}
                     value={field.value}
                     onValueChange={field.onChange}
                   >
@@ -412,9 +426,9 @@ function ReviewFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {Object.entries(PERFORMANCE_REVIEW_PERIOD_LABELS).map(([value, label]) => (
+                      {PERFORMANCE_REVIEW_PERIOD_VALUES.map((value) => (
                         <SelectItem key={value} value={value}>
-                          {label}
+                          {tPeriod(value)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -429,7 +443,7 @@ function ReviewFormDialog({
                 name="period_start"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Period start</FormLabel>
+                    <FormLabel>{t("periodStart")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -442,7 +456,7 @@ function ReviewFormDialog({
                 name="period_end"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Period end</FormLabel>
+                    <FormLabel>{t("periodEnd")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -460,7 +474,7 @@ function ReviewFormDialog({
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between gap-2 space-y-0">
                       <FormLabel className="font-normal">
-                        {PERFORMANCE_CATEGORY_LABELS[category]}
+                        {tCategory(category)}
                       </FormLabel>
                       <FormControl>
                         <Rating value={field.value} onChange={field.onChange} />
@@ -475,7 +489,7 @@ function ReviewFormDialog({
               name="comments"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Comments (optional)</FormLabel>
+                  <FormLabel>{t("commentsOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -485,7 +499,7 @@ function ReviewFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : review ? "Save draft" : "Create draft"}
+                {isPending ? tc("saving") : review ? t("saveDraft") : t("createDraft")}
               </Button>
             </DialogFooter>
           </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -22,11 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  PERFORMANCE_CATEGORY_LABELS,
-  PERFORMANCE_CATEGORY_VALUES,
-  PERFORMANCE_REVIEW_PERIOD_LABELS,
-} from "@/lib/types/performance-review";
+import { PERFORMANCE_CATEGORY_VALUES } from "@/lib/types/performance-review";
 
 import type { MyReviewRow } from "./page";
 import { updateMyReviewComment } from "./actions";
@@ -40,6 +37,8 @@ function formatDate(d: string): string {
 }
 
 export function MyReviewsManager({ reviews }: { reviews: MyReviewRow[] }) {
+  const t = useTranslations("modules.reviews");
+  const tPeriod = useTranslations("statusLabels.performanceReviewPeriod");
   const [viewingReview, setViewingReview] = useState<MyReviewRow | null>(null);
 
   return (
@@ -48,10 +47,10 @@ export function MyReviewsManager({ reviews }: { reviews: MyReviewRow[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Period</TableHead>
-              <TableHead>Dates</TableHead>
-              <TableHead>Reviewer</TableHead>
-              <TableHead>Overall score</TableHead>
+              <TableHead>{t("period")}</TableHead>
+              <TableHead>{t("dates")}</TableHead>
+              <TableHead>{t("reviewer")}</TableHead>
+              <TableHead>{t("overallScore")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -60,8 +59,8 @@ export function MyReviewsManager({ reviews }: { reviews: MyReviewRow[] }) {
                 <TableCell colSpan={4}>
                   <EmptyState
                     icon={Star}
-                    title="No reviews yet"
-                    description="Completed performance reviews will show up here once submitted."
+                    title={t("noReviewsTitle")}
+                    description={t("noReviewsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -73,7 +72,7 @@ export function MyReviewsManager({ reviews }: { reviews: MyReviewRow[] }) {
                   onClick={() => setViewingReview(review)}
                 >
                   <TableCell className="font-medium">
-                    {PERFORMANCE_REVIEW_PERIOD_LABELS[review.period]}
+                    {tPeriod(review.period)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatDate(review.period_start)} – {formatDate(review.period_end)}
@@ -109,6 +108,10 @@ function ReviewDetailDialog({
   review: MyReviewRow;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.reviews");
+  const tc = useTranslations("common");
+  const tPeriod = useTranslations("statusLabels.performanceReviewPeriod");
+  const tCategory = useTranslations("statusLabels.performanceCategory");
   const ratingsByCategory = Object.fromEntries(review.ratings.map((r) => [r.category, r.rating]));
   const [comment, setComment] = useState(review.employee_comments ?? "");
   const [isPending, startTransition] = useTransition();
@@ -118,7 +121,7 @@ function ReviewDetailDialog({
     startTransition(async () => {
       const result = await updateMyReviewComment(review.id, comment);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Comment saved");
+      else toast.success(t("commentSaved"));
     });
   }
 
@@ -126,38 +129,38 @@ function ReviewDetailDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{PERFORMANCE_REVIEW_PERIOD_LABELS[review.period]} review</DialogTitle>
+          <DialogTitle>{tPeriod(review.period)} {t("review")}</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          {formatDate(review.period_start)} – {formatDate(review.period_end)} · Overall{" "}
+          {formatDate(review.period_start)} – {formatDate(review.period_end)} · {t("overall")}{" "}
           {review.overall_score !== null ? review.overall_score.toFixed(1) : "—"} / 5
         </p>
         <div className="space-y-2">
           {PERFORMANCE_CATEGORY_VALUES.map((category) => (
             <div key={category} className="flex items-center justify-between">
-              <span className="text-sm">{PERFORMANCE_CATEGORY_LABELS[category]}</span>
+              <span className="text-sm">{tCategory(category)}</span>
               <Rating value={ratingsByCategory[category] ?? null} readOnly />
             </div>
           ))}
         </div>
         {review.comments && (
           <div>
-            <p className="mb-1 text-xs font-medium text-muted-foreground">Manager comments</p>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">{t("managerComments")}</p>
             <div className="rounded-md bg-muted p-3 text-sm">{review.comments}</div>
           </div>
         )}
         <div>
-          <p className="mb-1 text-xs font-medium text-muted-foreground">Your comments</p>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">{t("yourComments")}</p>
           <Textarea
             rows={3}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="Add your own comments on this review..."
+            placeholder={t("commentsPlaceholder")}
           />
           {dirty && (
             <div className="mt-2 flex justify-end">
               <Button size="sm" disabled={isPending} onClick={save}>
-                {isPending ? "Saving..." : "Save"}
+                {isPending ? tc("saving") : tc("save")}
               </Button>
             </div>
           )}
