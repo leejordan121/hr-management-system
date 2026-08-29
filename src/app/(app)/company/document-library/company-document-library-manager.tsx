@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -47,12 +48,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { DOCUMENT_VISIBILITY_LABELS, EXPIRY_WARNING_DAYS, type DocumentVisibility } from "@/lib/types/document";
-import {
-  COMPANY_DOCUMENT_CATEGORY_LABELS,
-  type CompanyDocument,
-  type CompanyDocumentCategory,
-} from "@/lib/types/company-document";
+import { EXPIRY_WARNING_DAYS, type DocumentVisibility } from "@/lib/types/document";
+import type { CompanyDocument, CompanyDocumentCategory } from "@/lib/types/company-document";
 import { companyDocumentSchema, type CompanyDocumentInput } from "@/lib/validations/company-document";
 import type { VariantProps } from "class-variance-authority";
 
@@ -69,19 +66,26 @@ function formatDate(d: string | null): string {
   });
 }
 
-function expiryBadge(expiryDate: string | null): { variant: BadgeVariant; label: string } | null {
+function expiryBadge(
+  expiryDate: string | null,
+  t: ReturnType<typeof useTranslations>,
+): { variant: BadgeVariant; label: string } | null {
   if (!expiryDate) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const diffDays = Math.ceil(
     (new Date(`${expiryDate}T00:00:00`).getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
   );
-  if (diffDays < 0) return { variant: "destructive", label: "Expired" };
-  if (diffDays <= EXPIRY_WARNING_DAYS) return { variant: "warning", label: `Expires in ${diffDays}d` };
+  if (diffDays < 0) return { variant: "destructive", label: t("expired") };
+  if (diffDays <= EXPIRY_WARNING_DAYS) return { variant: "warning", label: t("expiresInDays", { days: diffDays }) };
   return null;
 }
 
 export function CompanyDocumentLibraryManager({ documents }: { documents: CompanyDocument[] }) {
+  const t = useTranslations("modules.company.documentLibrary");
+  const tc = useTranslations("common");
+  const tCategory = useTranslations("statusLabels.companyDocumentCategory");
+  const tVisibility = useTranslations("statusLabels.documentVisibility");
   const [formOpen, setFormOpen] = useState(false);
   const [editingDoc, setEditingDoc] = useState<CompanyDocument | null>(null);
   const [deletingDoc, setDeletingDoc] = useState<CompanyDocument | null>(null);
@@ -112,7 +116,7 @@ export function CompanyDocumentLibraryManager({ documents }: { documents: Compan
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New document
+          {t("newDocument")}
         </Button>
       </div>
 
@@ -120,10 +124,10 @@ export function CompanyDocumentLibraryManager({ documents }: { documents: Compan
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Expiry</TableHead>
-              <TableHead>Visibility</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{tc("category")}</TableHead>
+              <TableHead>{t("expiry")}</TableHead>
+              <TableHead>{t("visibility")}</TableHead>
               <TableHead className="w-24" />
             </TableRow>
           </TableHeader>
@@ -133,19 +137,19 @@ export function CompanyDocumentLibraryManager({ documents }: { documents: Compan
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={FileText}
-                    title="No company documents yet"
-                    description="Store legal, HR, finance, and other company-level documents here."
+                    title={t("noDocumentsTitle")}
+                    description={t("noDocumentsDescription")}
                   />
                 </TableCell>
               </TableRow>
             ) : (
               documents.map((doc) => {
-                const badge = expiryBadge(doc.expiry_date);
+                const badge = expiryBadge(doc.expiry_date, t);
                 return (
                   <TableRow key={doc.id}>
                     <TableCell className="font-medium">{doc.name}</TableCell>
                     <TableCell className="text-muted-foreground">
-                      {COMPANY_DOCUMENT_CATEGORY_LABELS[doc.category]}
+                      {tCategory(doc.category)}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
@@ -154,13 +158,13 @@ export function CompanyDocumentLibraryManager({ documents }: { documents: Compan
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {DOCUMENT_VISIBILITY_LABELS[doc.visibility]}
+                      {tVisibility(doc.visibility)}
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
                         {doc.file_path && (
                           <Button variant="ghost" size="sm" disabled={isPending} onClick={() => handleView(doc.id)}>
-                            View
+                            {t("view")}
                           </Button>
                         )}
                         <DropdownMenu>
@@ -168,9 +172,9 @@ export function CompanyDocumentLibraryManager({ documents }: { documents: Compan
                             <MoreHorizontal />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => openEdit(doc)}>Edit</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openEdit(doc)}>{tc("edit")}</DropdownMenuItem>
                             <DropdownMenuItem variant="destructive" onClick={() => setDeletingDoc(doc)}>
-                              Delete
+                              {tc("delete")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -194,14 +198,14 @@ export function CompanyDocumentLibraryManager({ documents }: { documents: Compan
       <Dialog open={!!deletingDoc} onOpenChange={(open) => !open && setDeletingDoc(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete document</DialogTitle>
+            <DialogTitle>{t("deleteDocument")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingDoc?.name}</strong>? This can&apos;t be undone.
+            {t("deleteConfirm", { name: deletingDoc?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingDoc(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -213,13 +217,13 @@ export function CompanyDocumentLibraryManager({ documents }: { documents: Compan
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Document deleted");
+                    toast.success(t("documentDeleted"));
                     setDeletingDoc(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -237,6 +241,10 @@ function DocumentFormDialog({
   onOpenChange: (open: boolean) => void;
   document: CompanyDocument | null;
 }) {
+  const t = useTranslations("modules.company.documentLibrary");
+  const tc = useTranslations("common");
+  const tCategory = useTranslations("statusLabels.companyDocumentCategory");
+  const tVisibility = useTranslations("statusLabels.documentVisibility");
   const [isPending, startTransition] = useTransition();
   const [file, setFile] = useState<File | null>(null);
 
@@ -272,7 +280,7 @@ function DocumentFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(document ? "Document updated" : "Document created");
+      toast.success(document ? t("documentUpdated") : t("documentCreated"));
       onOpenChange(false);
     });
   }
@@ -281,7 +289,7 @@ function DocumentFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{document ? "Edit document" : "New document"}</DialogTitle>
+          <DialogTitle>{document ? t("editDocument") : t("newDocument")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form
@@ -293,9 +301,9 @@ function DocumentFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{tc("name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Business Registration Certificate" {...field} />
+                    <Input placeholder={t("namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -307,9 +315,19 @@ function DocumentFormDialog({
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Category</FormLabel>
+                    <FormLabel>{tc("category")}</FormLabel>
                     <Select
-                      items={COMPANY_DOCUMENT_CATEGORY_LABELS}
+                      items={{
+                        legal: tCategory("legal"),
+                        hr: tCategory("hr"),
+                        finance: tCategory("finance"),
+                        policies: tCategory("policies"),
+                        contracts: tCategory("contracts"),
+                        insurance: tCategory("insurance"),
+                        licenses: tCategory("licenses"),
+                        certificates: tCategory("certificates"),
+                        other: tCategory("other"),
+                      }}
                       value={field.value}
                       onValueChange={field.onChange}
                     >
@@ -319,15 +337,15 @@ function DocumentFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="legal">Legal</SelectItem>
-                        <SelectItem value="hr">HR</SelectItem>
-                        <SelectItem value="finance">Finance</SelectItem>
-                        <SelectItem value="policies">Policies</SelectItem>
-                        <SelectItem value="contracts">Contracts</SelectItem>
-                        <SelectItem value="insurance">Insurance</SelectItem>
-                        <SelectItem value="licenses">Licenses</SelectItem>
-                        <SelectItem value="certificates">Certificates</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
+                        <SelectItem value="legal">{tCategory("legal")}</SelectItem>
+                        <SelectItem value="hr">{tCategory("hr")}</SelectItem>
+                        <SelectItem value="finance">{tCategory("finance")}</SelectItem>
+                        <SelectItem value="policies">{tCategory("policies")}</SelectItem>
+                        <SelectItem value="contracts">{tCategory("contracts")}</SelectItem>
+                        <SelectItem value="insurance">{tCategory("insurance")}</SelectItem>
+                        <SelectItem value="licenses">{tCategory("licenses")}</SelectItem>
+                        <SelectItem value="certificates">{tCategory("certificates")}</SelectItem>
+                        <SelectItem value="other">{tCategory("other")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -339,9 +357,9 @@ function DocumentFormDialog({
                 name="visibility"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Visibility</FormLabel>
+                    <FormLabel>{t("visibility")}</FormLabel>
                     <Select
-                      items={DOCUMENT_VISIBILITY_LABELS}
+                      items={{ hr_only: tVisibility("hr_only"), employee_visible: tVisibility("employee_visible") }}
                       value={field.value}
                       onValueChange={field.onChange}
                     >
@@ -351,8 +369,8 @@ function DocumentFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="hr_only">HR only</SelectItem>
-                        <SelectItem value="employee_visible">Visible to employee</SelectItem>
+                        <SelectItem value="hr_only">{tVisibility("hr_only")}</SelectItem>
+                        <SelectItem value="employee_visible">{tVisibility("employee_visible")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -365,7 +383,7 @@ function DocumentFormDialog({
               name="issuing_authority"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Issuing authority (optional)</FormLabel>
+                  <FormLabel>{t("issuingAuthorityOptional")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -379,7 +397,7 @@ function DocumentFormDialog({
                 name="issued_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Issued date (optional)</FormLabel>
+                    <FormLabel>{t("issuedDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -392,7 +410,7 @@ function DocumentFormDialog({
                 name="expiry_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Expiry date (optional)</FormLabel>
+                    <FormLabel>{t("expiryDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -406,7 +424,7 @@ function DocumentFormDialog({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{t("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -415,19 +433,19 @@ function DocumentFormDialog({
               )}
             />
             <div className="space-y-2">
-              <label className="text-sm font-medium">File (optional)</label>
+              <label className="text-sm font-medium">{t("fileOptional")}</label>
               <Input
                 type="file"
                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
               {document?.file_path && !file && (
-                <p className="text-xs text-muted-foreground">A file is already attached.</p>
+                <p className="text-xs text-muted-foreground">{t("fileAlreadyAttached")}</p>
               )}
             </div>
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : document ? "Save changes" : "Create document"}
+                {isPending ? tc("saving") : document ? tc("saveChanges") : t("createDocument")}
               </Button>
             </DialogFooter>
           </form>

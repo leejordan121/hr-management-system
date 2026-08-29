@@ -497,6 +497,21 @@
     "benefitCoverageLevel": {
       "individual": "Individual",
       "family": "Familiar"
+    },
+    "companyPropertyCategory": {
+      "office_equipment": "Equipo de oficina",
+      "furniture": "Mobiliario",
+      "vehicle": "Vehículo",
+      "computer": "Computadora",
+      "software_license": "Licencia de software",
+      "access_card": "Tarjeta de acceso",
+      "other": "Otro"
+    },
+    "companyPropertyStatus": {
+      "active": "Activo",
+      "in_storage": "En almacenamiento",
+      "under_maintenance": "En mantenimiento",
+      "retired": "Retirado"
     }
   },
   "modules": {
@@ -1593,6 +1608,56 @@
         "noRecordsTitle": "Aún no hay registros de capacitación",
         "noRecordsDescription": "Inscribe a un empleado arriba, o puede inscribirse él mismo desde Mi capacitación.",
         "certificate": "Certificado"
+      },
+      "property": {
+        "newItem": "Nuevo artículo",
+        "location": "Ubicación",
+        "qty": "Cant.",
+        "cost": "Costo",
+        "noPropertyTitle": "Aún no hay propiedad de la empresa",
+        "noPropertyDescription": "Registra equipos de oficina, mobiliario, vehículos y otros bienes propiedad de la empresa aquí.",
+        "deleteItem": "Eliminar artículo",
+        "deleteConfirm": "¿Eliminar {name}? Esto no se puede deshacer.",
+        "itemDeleted": "Artículo eliminado",
+        "editItem": "Editar artículo",
+        "namePlaceholder": "Proyector de sala de conferencias",
+        "quantity": "Cantidad",
+        "branchOptional": "Sucursal (opcional)",
+        "departmentOptional": "Departamento (opcional)",
+        "none": "Ninguno",
+        "vendorOptional": "Proveedor (opcional)",
+        "purchaseDateOptional": "Fecha de compra (opcional)",
+        "purchaseCostOptional": "Costo de compra (opcional)",
+        "warrantyExpiryOptional": "Vencimiento de garantía (opcional)",
+        "descriptionOptional": "Descripción (opcional)",
+        "notesOptional": "Notas (opcional)",
+        "itemUpdated": "Artículo actualizado",
+        "itemCreated": "Artículo creado",
+        "createItem": "Crear artículo"
+      },
+      "documentLibrary": {
+        "newDocument": "Nuevo documento",
+        "expiry": "Vencimiento",
+        "visibility": "Visibilidad",
+        "noDocumentsTitle": "Aún no hay documentos de la empresa",
+        "noDocumentsDescription": "Guarda documentos legales, de RR. HH., financieros y otros documentos a nivel de empresa aquí.",
+        "view": "Ver",
+        "deleteDocument": "Eliminar documento",
+        "deleteConfirm": "¿Eliminar {name}? Esto no se puede deshacer.",
+        "documentDeleted": "Documento eliminado",
+        "editDocument": "Editar documento",
+        "namePlaceholder": "Certificado de registro empresarial",
+        "issuingAuthorityOptional": "Autoridad emisora (opcional)",
+        "issuedDateOptional": "Fecha de emisión (opcional)",
+        "expiryDateOptional": "Fecha de vencimiento (opcional)",
+        "notesOptional": "Notas (opcional)",
+        "fileOptional": "Archivo (opcional)",
+        "fileAlreadyAttached": "Ya hay un archivo adjunto.",
+        "documentUpdated": "Documento actualizado",
+        "documentCreated": "Documento creado",
+        "createDocument": "Crear documento",
+        "expired": "Vencido",
+        "expiresInDays": "Vence en {days}d"
       }
     },
     "benefits": {

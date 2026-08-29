@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Boxes, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -48,12 +49,7 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import type { Branch, Department } from "@/lib/types/company";
-import {
-  COMPANY_PROPERTY_CATEGORY_LABELS,
-  COMPANY_PROPERTY_STATUS_LABELS,
-  type CompanyPropertyCategory,
-  type CompanyPropertyStatus,
-} from "@/lib/types/company-property";
+import type { CompanyPropertyCategory, CompanyPropertyStatus } from "@/lib/types/company-property";
 import { companyPropertySchema, type CompanyPropertyInput } from "@/lib/validations/company-property";
 import type { VariantProps } from "class-variance-authority";
 
@@ -82,6 +78,10 @@ export function CompanyPropertyManager({
   branches: Branch[];
   departments: Department[];
 }) {
+  const t = useTranslations("modules.company.property");
+  const tc = useTranslations("common");
+  const tCategory = useTranslations("statusLabels.companyPropertyCategory");
+  const tStatus = useTranslations("statusLabels.companyPropertyStatus");
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<CompanyPropertyRow | null>(null);
   const [deletingItem, setDeletingItem] = useState<CompanyPropertyRow | null>(null);
@@ -104,7 +104,7 @@ export function CompanyPropertyManager({
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New item
+          {t("newItem")}
         </Button>
       </div>
 
@@ -112,12 +112,12 @@ export function CompanyPropertyManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Qty</TableHead>
-              <TableHead>Cost</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{tc("category")}</TableHead>
+              <TableHead>{t("location")}</TableHead>
+              <TableHead>{t("qty")}</TableHead>
+              <TableHead>{t("cost")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -127,8 +127,8 @@ export function CompanyPropertyManager({
                 <TableCell colSpan={7}>
                   <EmptyState
                     icon={Boxes}
-                    title="No company property yet"
-                    description="Track office equipment, furniture, vehicles, and other company-owned property here."
+                    title={t("noPropertyTitle")}
+                    description={t("noPropertyDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -137,7 +137,7 @@ export function CompanyPropertyManager({
                 <TableRow key={item.id}>
                   <TableCell className="font-medium">{item.name}</TableCell>
                   <TableCell className="text-muted-foreground">
-                    {COMPANY_PROPERTY_CATEGORY_LABELS[item.category]}
+                    {tCategory(item.category)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {item.branches?.name ?? item.departments?.name ?? "—"}
@@ -148,7 +148,7 @@ export function CompanyPropertyManager({
                   </TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[item.status]}>
-                      {COMPANY_PROPERTY_STATUS_LABELS[item.status]}
+                      {tStatus(item.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -157,12 +157,12 @@ export function CompanyPropertyManager({
                         <MoreHorizontal />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => openEdit(item)}>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(item)}>{tc("edit")}</DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => setDeletingItem(item)}
                         >
-                          Delete
+                          {tc("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -186,14 +186,14 @@ export function CompanyPropertyManager({
       <Dialog open={!!deletingItem} onOpenChange={(open) => !open && setDeletingItem(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete item</DialogTitle>
+            <DialogTitle>{t("deleteItem")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingItem?.name}</strong>? This can&apos;t be undone.
+            {t("deleteConfirm", { name: deletingItem?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingItem(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -205,13 +205,13 @@ export function CompanyPropertyManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Item deleted");
+                    toast.success(t("itemDeleted"));
                     setDeletingItem(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -233,10 +233,14 @@ function PropertyFormDialog({
   branches: Branch[];
   departments: Department[];
 }) {
+  const t = useTranslations("modules.company.property");
+  const tc = useTranslations("common");
+  const tCategory = useTranslations("statusLabels.companyPropertyCategory");
+  const tStatus = useTranslations("statusLabels.companyPropertyStatus");
   const [isPending, startTransition] = useTransition();
 
-  const branchItems = { "": "None", ...Object.fromEntries(branches.map((b) => [b.id, b.name])) };
-  const departmentItems = { "": "None", ...Object.fromEntries(departments.map((d) => [d.id, d.name])) };
+  const branchItems = { "": t("none"), ...Object.fromEntries(branches.map((b) => [b.id, b.name])) };
+  const departmentItems = { "": t("none"), ...Object.fromEntries(departments.map((d) => [d.id, d.name])) };
 
   const form = useForm({
     resolver: zodResolver(companyPropertySchema),
@@ -265,7 +269,7 @@ function PropertyFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(item ? "Item updated" : "Item created");
+      toast.success(item ? t("itemUpdated") : t("itemCreated"));
       onOpenChange(false);
     });
   }
@@ -274,7 +278,7 @@ function PropertyFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{item ? "Edit item" : "New item"}</DialogTitle>
+          <DialogTitle>{item ? t("editItem") : t("newItem")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form
@@ -286,9 +290,9 @@ function PropertyFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{tc("name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Conference room projector" {...field} />
+                    <Input placeholder={t("namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -300,9 +304,17 @@ function PropertyFormDialog({
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Category</FormLabel>
+                    <FormLabel>{tc("category")}</FormLabel>
                     <Select
-                      items={COMPANY_PROPERTY_CATEGORY_LABELS}
+                      items={{
+                        office_equipment: tCategory("office_equipment"),
+                        furniture: tCategory("furniture"),
+                        vehicle: tCategory("vehicle"),
+                        computer: tCategory("computer"),
+                        software_license: tCategory("software_license"),
+                        access_card: tCategory("access_card"),
+                        other: tCategory("other"),
+                      }}
                       value={field.value}
                       onValueChange={field.onChange}
                     >
@@ -312,13 +324,13 @@ function PropertyFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="office_equipment">Office Equipment</SelectItem>
-                        <SelectItem value="furniture">Furniture</SelectItem>
-                        <SelectItem value="vehicle">Vehicle</SelectItem>
-                        <SelectItem value="computer">Computer</SelectItem>
-                        <SelectItem value="software_license">Software License</SelectItem>
-                        <SelectItem value="access_card">Access Card</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
+                        <SelectItem value="office_equipment">{tCategory("office_equipment")}</SelectItem>
+                        <SelectItem value="furniture">{tCategory("furniture")}</SelectItem>
+                        <SelectItem value="vehicle">{tCategory("vehicle")}</SelectItem>
+                        <SelectItem value="computer">{tCategory("computer")}</SelectItem>
+                        <SelectItem value="software_license">{tCategory("software_license")}</SelectItem>
+                        <SelectItem value="access_card">{tCategory("access_card")}</SelectItem>
+                        <SelectItem value="other">{tCategory("other")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -330,7 +342,7 @@ function PropertyFormDialog({
                 name="quantity"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Quantity</FormLabel>
+                    <FormLabel>{t("quantity")}</FormLabel>
                     <FormControl>
                       <Input type="number" min="1" step="1" {...field} value={field.value as number} />
                     </FormControl>
@@ -345,7 +357,7 @@ function PropertyFormDialog({
                 name="branch_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Branch (optional)</FormLabel>
+                    <FormLabel>{t("branchOptional")}</FormLabel>
                     <Select
                       items={branchItems}
                       value={field.value}
@@ -353,11 +365,11 @@ function PropertyFormDialog({
                     >
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="None" />
+                          <SelectValue placeholder={t("none")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">None</SelectItem>
+                        <SelectItem value="">{t("none")}</SelectItem>
                         {branches.map((b) => (
                           <SelectItem key={b.id} value={b.id}>
                             {b.name}
@@ -374,7 +386,7 @@ function PropertyFormDialog({
                 name="department_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Department (optional)</FormLabel>
+                    <FormLabel>{t("departmentOptional")}</FormLabel>
                     <Select
                       items={departmentItems}
                       value={field.value}
@@ -382,11 +394,11 @@ function PropertyFormDialog({
                     >
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="None" />
+                          <SelectValue placeholder={t("none")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">None</SelectItem>
+                        <SelectItem value="">{t("none")}</SelectItem>
                         {departments.map((d) => (
                           <SelectItem key={d.id} value={d.id}>
                             {d.name}
@@ -404,7 +416,7 @@ function PropertyFormDialog({
               name="vendor"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Vendor (optional)</FormLabel>
+                  <FormLabel>{t("vendorOptional")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -418,7 +430,7 @@ function PropertyFormDialog({
                 name="purchase_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Purchase date (optional)</FormLabel>
+                    <FormLabel>{t("purchaseDateOptional")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -431,7 +443,7 @@ function PropertyFormDialog({
                 name="purchase_cost"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Purchase cost (optional)</FormLabel>
+                    <FormLabel>{t("purchaseCostOptional")}</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" min="0" {...field} value={field.value as number | string} />
                     </FormControl>
@@ -445,7 +457,7 @@ function PropertyFormDialog({
               name="warranty_expiry_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Warranty expiry (optional)</FormLabel>
+                  <FormLabel>{t("warrantyExpiryOptional")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -458,9 +470,14 @@ function PropertyFormDialog({
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Status</FormLabel>
+                  <FormLabel>{tc("status")}</FormLabel>
                   <Select
-                    items={COMPANY_PROPERTY_STATUS_LABELS}
+                    items={{
+                      active: tStatus("active"),
+                      in_storage: tStatus("in_storage"),
+                      under_maintenance: tStatus("under_maintenance"),
+                      retired: tStatus("retired"),
+                    }}
                     value={field.value}
                     onValueChange={field.onChange}
                   >
@@ -470,10 +487,10 @@ function PropertyFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="in_storage">In Storage</SelectItem>
-                      <SelectItem value="under_maintenance">Under Maintenance</SelectItem>
-                      <SelectItem value="retired">Retired</SelectItem>
+                      <SelectItem value="active">{tStatus("active")}</SelectItem>
+                      <SelectItem value="in_storage">{tStatus("in_storage")}</SelectItem>
+                      <SelectItem value="under_maintenance">{tStatus("under_maintenance")}</SelectItem>
+                      <SelectItem value="retired">{tStatus("retired")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -485,7 +502,7 @@ function PropertyFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <FormLabel>{t("descriptionOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -498,7 +515,7 @@ function PropertyFormDialog({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{t("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={2} {...field} />
                   </FormControl>
@@ -508,7 +525,7 @@ function PropertyFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : item ? "Save changes" : "Create item"}
+                {isPending ? tc("saving") : item ? tc("saveChanges") : t("createItem")}
               </Button>
             </DialogFooter>
           </form>

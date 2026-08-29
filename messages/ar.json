@@ -497,6 +497,21 @@
     "benefitCoverageLevel": {
       "individual": "فردي",
       "family": "عائلي"
+    },
+    "companyPropertyCategory": {
+      "office_equipment": "معدات مكتبية",
+      "furniture": "أثاث",
+      "vehicle": "مركبة",
+      "computer": "حاسوب",
+      "software_license": "ترخيص برمجي",
+      "access_card": "بطاقة دخول",
+      "other": "أخرى"
+    },
+    "companyPropertyStatus": {
+      "active": "نشط",
+      "in_storage": "في التخزين",
+      "under_maintenance": "قيد الصيانة",
+      "retired": "متقاعد"
     }
   },
   "modules": {
@@ -1593,6 +1608,56 @@
         "noRecordsTitle": "لا توجد سجلات تدريب بعد",
         "noRecordsDescription": "اشترك موظفًا أعلاه، أو يمكنه الاشتراك بنفسه من صفحة تدريبي.",
         "certificate": "الشهادة"
+      },
+      "property": {
+        "newItem": "عنصر جديد",
+        "location": "الموقع",
+        "qty": "الكمية",
+        "cost": "التكلفة",
+        "noPropertyTitle": "لا توجد ممتلكات للشركة بعد",
+        "noPropertyDescription": "تتبّع هنا معدات المكتب والأثاث والمركبات والممتلكات الأخرى المملوكة للشركة.",
+        "deleteItem": "حذف العنصر",
+        "deleteConfirm": "هل تريد حذف {name}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "itemDeleted": "تم حذف العنصر",
+        "editItem": "تعديل العنصر",
+        "namePlaceholder": "جهاز عرض قاعة الاجتماعات",
+        "quantity": "الكمية",
+        "branchOptional": "الفرع (اختياري)",
+        "departmentOptional": "القسم (اختياري)",
+        "none": "بلا",
+        "vendorOptional": "المورّد (اختياري)",
+        "purchaseDateOptional": "تاريخ الشراء (اختياري)",
+        "purchaseCostOptional": "تكلفة الشراء (اختياري)",
+        "warrantyExpiryOptional": "انتهاء الضمان (اختياري)",
+        "descriptionOptional": "الوصف (اختياري)",
+        "notesOptional": "ملاحظات (اختياري)",
+        "itemUpdated": "تم تحديث العنصر",
+        "itemCreated": "تم إنشاء العنصر",
+        "createItem": "إنشاء العنصر"
+      },
+      "documentLibrary": {
+        "newDocument": "مستند جديد",
+        "expiry": "انتهاء الصلاحية",
+        "visibility": "الظهور",
+        "noDocumentsTitle": "لا توجد مستندات للشركة بعد",
+        "noDocumentsDescription": "خزّن هنا المستندات القانونية والموارد البشرية والمالية وغيرها من مستندات الشركة.",
+        "view": "عرض",
+        "deleteDocument": "حذف المستند",
+        "deleteConfirm": "هل تريد حذف {name}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "documentDeleted": "تم حذف المستند",
+        "editDocument": "تعديل المستند",
+        "namePlaceholder": "شهادة تسجيل الشركة",
+        "issuingAuthorityOptional": "جهة الإصدار (اختياري)",
+        "issuedDateOptional": "تاريخ الإصدار (اختياري)",
+        "expiryDateOptional": "تاريخ انتهاء الصلاحية (اختياري)",
+        "notesOptional": "ملاحظات (اختياري)",
+        "fileOptional": "الملف (اختياري)",
+        "fileAlreadyAttached": "يوجد ملف مرفق بالفعل.",
+        "documentUpdated": "تم تحديث المستند",
+        "documentCreated": "تم إنشاء المستند",
+        "createDocument": "إنشاء المستند",
+        "expired": "منتهي الصلاحية",
+        "expiresInDays": "تنتهي الصلاحية خلال {days} يوم"
       }
     },
     "benefits": {

@@ -497,6 +497,21 @@
     "benefitCoverageLevel": {
       "individual": "Individual",
       "family": "Family"
+    },
+    "companyPropertyCategory": {
+      "office_equipment": "Office Equipment",
+      "furniture": "Furniture",
+      "vehicle": "Vehicle",
+      "computer": "Computer",
+      "software_license": "Software License",
+      "access_card": "Access Card",
+      "other": "Other"
+    },
+    "companyPropertyStatus": {
+      "active": "Active",
+      "in_storage": "In Storage",
+      "under_maintenance": "Under Maintenance",
+      "retired": "Retired"
     }
   },
   "modules": {
@@ -1593,6 +1608,56 @@
         "noRecordsTitle": "No training records yet",
         "noRecordsDescription": "Enroll an employee above, or they can self-enroll from My Training.",
         "certificate": "Certificate"
+      },
+      "property": {
+        "newItem": "New item",
+        "location": "Location",
+        "qty": "Qty",
+        "cost": "Cost",
+        "noPropertyTitle": "No company property yet",
+        "noPropertyDescription": "Track office equipment, furniture, vehicles, and other company-owned property here.",
+        "deleteItem": "Delete item",
+        "deleteConfirm": "Delete {name}? This can't be undone.",
+        "itemDeleted": "Item deleted",
+        "editItem": "Edit item",
+        "namePlaceholder": "Conference room projector",
+        "quantity": "Quantity",
+        "branchOptional": "Branch (optional)",
+        "departmentOptional": "Department (optional)",
+        "none": "None",
+        "vendorOptional": "Vendor (optional)",
+        "purchaseDateOptional": "Purchase date (optional)",
+        "purchaseCostOptional": "Purchase cost (optional)",
+        "warrantyExpiryOptional": "Warranty expiry (optional)",
+        "descriptionOptional": "Description (optional)",
+        "notesOptional": "Notes (optional)",
+        "itemUpdated": "Item updated",
+        "itemCreated": "Item created",
+        "createItem": "Create item"
+      },
+      "documentLibrary": {
+        "newDocument": "New document",
+        "expiry": "Expiry",
+        "visibility": "Visibility",
+        "noDocumentsTitle": "No company documents yet",
+        "noDocumentsDescription": "Store legal, HR, finance, and other company-level documents here.",
+        "view": "View",
+        "deleteDocument": "Delete document",
+        "deleteConfirm": "Delete {name}? This can't be undone.",
+        "documentDeleted": "Document deleted",
+        "editDocument": "Edit document",
+        "namePlaceholder": "Business Registration Certificate",
+        "issuingAuthorityOptional": "Issuing authority (optional)",
+        "issuedDateOptional": "Issued date (optional)",
+        "expiryDateOptional": "Expiry date (optional)",
+        "notesOptional": "Notes (optional)",
+        "fileOptional": "File (optional)",
+        "fileAlreadyAttached": "A file is already attached.",
+        "documentUpdated": "Document updated",
+        "documentCreated": "Document created",
+        "createDocument": "Create document",
+        "expired": "Expired",
+        "expiresInDays": "Expires in {days}d"
       }
     },
     "benefits": {

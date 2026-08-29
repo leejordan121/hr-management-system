@@ -497,6 +497,21 @@
     "benefitCoverageLevel": {
       "individual": "Individuelle",
       "family": "Familiale"
+    },
+    "companyPropertyCategory": {
+      "office_equipment": "Équipement de bureau",
+      "furniture": "Mobilier",
+      "vehicle": "Véhicule",
+      "computer": "Ordinateur",
+      "software_license": "Licence logicielle",
+      "access_card": "Carte d'accès",
+      "other": "Autre"
+    },
+    "companyPropertyStatus": {
+      "active": "Actif",
+      "in_storage": "En stockage",
+      "under_maintenance": "En maintenance",
+      "retired": "Retiré"
     }
   },
   "modules": {
@@ -1593,6 +1608,56 @@
         "noRecordsTitle": "Aucun registre de formation pour le moment",
         "noRecordsDescription": "Inscrivez un employé ci-dessus, ou il peut s'auto-inscrire depuis Ma formation.",
         "certificate": "Certificat"
+      },
+      "property": {
+        "newItem": "Nouvel article",
+        "location": "Emplacement",
+        "qty": "Qté",
+        "cost": "Coût",
+        "noPropertyTitle": "Aucun bien de l'entreprise pour le moment",
+        "noPropertyDescription": "Suivez ici l'équipement de bureau, le mobilier, les véhicules et autres biens appartenant à l'entreprise.",
+        "deleteItem": "Supprimer l'article",
+        "deleteConfirm": "Supprimer {name} ? Cette action est irréversible.",
+        "itemDeleted": "Article supprimé",
+        "editItem": "Modifier l'article",
+        "namePlaceholder": "Projecteur de salle de conférence",
+        "quantity": "Quantité",
+        "branchOptional": "Agence (optionnel)",
+        "departmentOptional": "Département (optionnel)",
+        "none": "Aucun",
+        "vendorOptional": "Fournisseur (optionnel)",
+        "purchaseDateOptional": "Date d'achat (optionnel)",
+        "purchaseCostOptional": "Coût d'achat (optionnel)",
+        "warrantyExpiryOptional": "Expiration de la garantie (optionnel)",
+        "descriptionOptional": "Description (optionnel)",
+        "notesOptional": "Notes (optionnel)",
+        "itemUpdated": "Article mis à jour",
+        "itemCreated": "Article créé",
+        "createItem": "Créer l'article"
+      },
+      "documentLibrary": {
+        "newDocument": "Nouveau document",
+        "expiry": "Expiration",
+        "visibility": "Visibilité",
+        "noDocumentsTitle": "Aucun document d'entreprise pour le moment",
+        "noDocumentsDescription": "Stockez ici les documents juridiques, RH, financiers et autres documents au niveau de l'entreprise.",
+        "view": "Voir",
+        "deleteDocument": "Supprimer le document",
+        "deleteConfirm": "Supprimer {name} ? Cette action est irréversible.",
+        "documentDeleted": "Document supprimé",
+        "editDocument": "Modifier le document",
+        "namePlaceholder": "Certificat d'immatriculation d'entreprise",
+        "issuingAuthorityOptional": "Autorité émettrice (optionnel)",
+        "issuedDateOptional": "Date d'émission (optionnel)",
+        "expiryDateOptional": "Date d'expiration (optionnel)",
+        "notesOptional": "Notes (optionnel)",
+        "fileOptional": "Fichier (optionnel)",
+        "fileAlreadyAttached": "Un fichier est déjà joint.",
+        "documentUpdated": "Document mis à jour",
+        "documentCreated": "Document créé",
+        "createDocument": "Créer le document",
+        "expired": "Expiré",
+        "expiresInDays": "Expire dans {days}j"
       }
     },
     "benefits": {
