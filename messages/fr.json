@@ -809,6 +809,28 @@
       "none": "Aucun",
       "leaveEmptyHintEvent": "Laissez la succursale et le département vides pour un événement valable pour toute l'entreprise.",
       "createEvent": "Créer l'événement"
+    },
+    "profile": {
+      "uploading": "Envoi en cours...",
+      "changePhoto": "Changer la photo",
+      "fieldsComplete": "{filled} sur {total} champs remplis",
+      "personalInformation": "Informations personnelles",
+      "phone": "Téléphone",
+      "gender": "Genre",
+      "dateOfBirth": "Date de naissance",
+      "changePendingApproval": "Changement vers le {date} en attente d'approbation des RH",
+      "changingAgainNeedsApproval": "Modifier ceci à nouveau nécessitera l'approbation des RH.",
+      "nationality": "Nationalité",
+      "address": "Adresse",
+      "city": "Ville",
+      "country": "Pays",
+      "emergencyContactName": "Nom du contact d'urgence",
+      "emergencyContactPhone": "Téléphone du contact d'urgence",
+      "photoUpdated": "Photo mise à jour",
+      "profileUpdated": "Profil mis à jour",
+      "pendingApprovalMessage": "Enregistré. Votre changement de date de naissance est en attente d'approbation des RH.",
+      "changeRequestWithdrawn": "Demande de changement retirée",
+      "withdraw": "Retirer"
     }
   }
 }

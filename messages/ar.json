@@ -809,6 +809,28 @@
       "none": "بلا",
       "leaveEmptyHintEvent": "اترك الفرع والقسم فارغين لفعالية على مستوى الشركة بالكامل.",
       "createEvent": "إنشاء الفعالية"
+    },
+    "profile": {
+      "uploading": "جارٍ الرفع...",
+      "changePhoto": "تغيير الصورة",
+      "fieldsComplete": "{filled} من {total} حقول مكتملة",
+      "personalInformation": "المعلومات الشخصية",
+      "phone": "الهاتف",
+      "gender": "الجنس",
+      "dateOfBirth": "تاريخ الميلاد",
+      "changePendingApproval": "التغيير إلى {date} بانتظار موافقة الموارد البشرية",
+      "changingAgainNeedsApproval": "تغيير هذا مرة أخرى سيتطلب موافقة الموارد البشرية.",
+      "nationality": "الجنسية",
+      "address": "العنوان",
+      "city": "المدينة",
+      "country": "البلد",
+      "emergencyContactName": "اسم جهة اتصال الطوارئ",
+      "emergencyContactPhone": "هاتف جهة اتصال الطوارئ",
+      "photoUpdated": "تم تحديث الصورة",
+      "profileUpdated": "تم تحديث الملف الشخصي",
+      "pendingApprovalMessage": "تم الحفظ. تغيير تاريخ ميلادك بانتظار موافقة الموارد البشرية.",
+      "changeRequestWithdrawn": "تم سحب طلب التغيير",
+      "withdraw": "سحب"
     }
   }
 }

@@ -809,6 +809,28 @@
       "none": "Ninguno",
       "leaveEmptyHintEvent": "Deja tanto la sucursal como el departamento vacíos para un evento de toda la empresa.",
       "createEvent": "Crear evento"
+    },
+    "profile": {
+      "uploading": "Subiendo...",
+      "changePhoto": "Cambiar foto",
+      "fieldsComplete": "{filled} de {total} campos completados",
+      "personalInformation": "Información personal",
+      "phone": "Teléfono",
+      "gender": "Género",
+      "dateOfBirth": "Fecha de nacimiento",
+      "changePendingApproval": "Cambio a {date} pendiente de aprobación de RR. HH.",
+      "changingAgainNeedsApproval": "Cambiar esto de nuevo requerirá aprobación de RR. HH.",
+      "nationality": "Nacionalidad",
+      "address": "Dirección",
+      "city": "Ciudad",
+      "country": "País",
+      "emergencyContactName": "Nombre de contacto de emergencia",
+      "emergencyContactPhone": "Teléfono de contacto de emergencia",
+      "photoUpdated": "Foto actualizada",
+      "profileUpdated": "Perfil actualizado",
+      "pendingApprovalMessage": "Guardado. Tu cambio de fecha de nacimiento está pendiente de aprobación de RR. HH.",
+      "changeRequestWithdrawn": "Solicitud de cambio retirada",
+      "withdraw": "Retirar"
     }
   }
 }

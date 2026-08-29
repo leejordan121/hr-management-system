@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -52,6 +53,8 @@ export function MyProfileManager({
   profile: MyProfileData;
   pendingDateOfBirthChange: ProfileChangeRequest | null;
 }) {
+  const t = useTranslations("modules.profile");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url);
@@ -83,9 +86,7 @@ export function MyProfileManager({
         return;
       }
       toast.success(
-        result.pendingApproval
-          ? "Saved. Your date of birth change is pending HR approval."
-          : "Profile updated",
+        result.pendingApproval ? t("pendingApprovalMessage") : t("profileUpdated"),
       );
     });
   }
@@ -98,7 +99,7 @@ export function MyProfileManager({
         toast.error(result.error);
         return;
       }
-      toast.success("Change request withdrawn");
+      toast.success(t("changeRequestWithdrawn"));
     });
   }
 
@@ -117,7 +118,7 @@ export function MyProfileManager({
       return;
     }
     setAvatarUrl(URL.createObjectURL(file));
-    toast.success("Photo updated");
+    toast.success(t("photoUpdated"));
   }
 
   return (
@@ -146,14 +147,17 @@ export function MyProfileManager({
                 disabled={isUploading}
                 onClick={() => fileInputRef.current?.click()}
               >
-                {isUploading ? "Uploading..." : "Change photo"}
+                {isUploading ? t("uploading") : t("changePhoto")}
               </Button>
               <p className="mt-1 text-xs text-muted-foreground">{profile.email}</p>
             </div>
             <div className="text-right">
               <p className="text-2xl font-semibold">{completion.percent}%</p>
               <p className="text-xs text-muted-foreground">
-                {completion.filledCount} of {completion.totalCount} fields complete
+                {t("fieldsComplete", {
+                  filled: completion.filledCount,
+                  total: completion.totalCount,
+                })}
               </p>
             </div>
           </CardContent>
@@ -161,7 +165,7 @@ export function MyProfileManager({
 
         <Card>
           <CardHeader>
-            <CardTitle>Personal information</CardTitle>
+            <CardTitle>{t("personalInformation")}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -169,7 +173,7 @@ export function MyProfileManager({
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone</FormLabel>
+                  <FormLabel>{t("phone")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -182,7 +186,7 @@ export function MyProfileManager({
               name="gender"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Gender</FormLabel>
+                  <FormLabel>{t("gender")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -195,15 +199,16 @@ export function MyProfileManager({
               name="date_of_birth"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Date of birth</FormLabel>
+                  <FormLabel>{t("dateOfBirth")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} disabled={!!pendingDateOfBirthChange} />
                   </FormControl>
                   {pendingDateOfBirthChange ? (
                     <div className="flex items-center justify-between gap-2 rounded-md bg-warning/10 p-2 text-xs text-warning">
                       <span>
-                        Change to {formatDate(pendingDateOfBirthChange.new_value)} pending HR
-                        approval
+                        {t("changePendingApproval", {
+                          date: formatDate(pendingDateOfBirthChange.new_value),
+                        })}
                       </span>
                       <Button
                         type="button"
@@ -212,13 +217,13 @@ export function MyProfileManager({
                         disabled={isPending}
                         onClick={handleWithdraw}
                       >
-                        Withdraw
+                        {t("withdraw")}
                       </Button>
                     </div>
                   ) : (
                     profile.date_of_birth && (
                       <p className="text-xs text-muted-foreground">
-                        Changing this again will need HR approval.
+                        {t("changingAgainNeedsApproval")}
                       </p>
                     )
                   )}
@@ -231,7 +236,7 @@ export function MyProfileManager({
               name="nationality"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nationality</FormLabel>
+                  <FormLabel>{t("nationality")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -244,7 +249,7 @@ export function MyProfileManager({
               name="address_line1"
               render={({ field }) => (
                 <FormItem className="sm:col-span-2">
-                  <FormLabel>Address</FormLabel>
+                  <FormLabel>{t("address")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -257,7 +262,7 @@ export function MyProfileManager({
               name="city"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>City</FormLabel>
+                  <FormLabel>{t("city")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -270,7 +275,7 @@ export function MyProfileManager({
               name="country"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Country</FormLabel>
+                  <FormLabel>{t("country")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -283,7 +288,7 @@ export function MyProfileManager({
               name="emergency_contact_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Emergency contact name</FormLabel>
+                  <FormLabel>{t("emergencyContactName")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -296,7 +301,7 @@ export function MyProfileManager({
               name="emergency_contact_phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Emergency contact phone</FormLabel>
+                  <FormLabel>{t("emergencyContactPhone")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -309,7 +314,7 @@ export function MyProfileManager({
 
         <div className="flex justify-end">
           <Button type="submit" disabled={isPending}>
-            {isPending ? "Saving..." : "Save changes"}
+            {isPending ? tc("saving") : tc("saveChanges")}
           </Button>
         </div>
       </form>

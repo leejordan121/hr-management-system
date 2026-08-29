@@ -809,6 +809,28 @@
       "none": "None",
       "leaveEmptyHintEvent": "Leave both branch and department empty for a company-wide event.",
       "createEvent": "Create event"
+    },
+    "profile": {
+      "uploading": "Uploading...",
+      "changePhoto": "Change photo",
+      "fieldsComplete": "{filled} of {total} fields complete",
+      "personalInformation": "Personal information",
+      "phone": "Phone",
+      "gender": "Gender",
+      "dateOfBirth": "Date of birth",
+      "changePendingApproval": "Change to {date} pending HR approval",
+      "changingAgainNeedsApproval": "Changing this again will need HR approval.",
+      "nationality": "Nationality",
+      "address": "Address",
+      "city": "City",
+      "country": "Country",
+      "emergencyContactName": "Emergency contact name",
+      "emergencyContactPhone": "Emergency contact phone",
+      "photoUpdated": "Photo updated",
+      "profileUpdated": "Profile updated",
+      "pendingApprovalMessage": "Saved. Your date of birth change is pending HR approval.",
+      "changeRequestWithdrawn": "Change request withdrawn",
+      "withdraw": "Withdraw"
     }
   }
 }
