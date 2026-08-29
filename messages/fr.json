@@ -657,6 +657,31 @@
       "noMatchesDescription": "Essayez un autre terme de recherche ou filtre.",
       "reportsTo": "Rend compte à",
       "directReports": "Subordonnés directs"
+    },
+    "announcements": {
+      "newAnnouncement": "Nouvelle annonce",
+      "noAnnouncements": "Aucune annonce",
+      "noAnnouncementsAdmin": "Publiez une annonce pour tenir tout le monde informé.",
+      "noAnnouncementsEmployee": "Rien de publié pour le moment — revenez plus tard.",
+      "pinned": "Épinglée",
+      "branchScope": "Succursale",
+      "departmentScope": "Département",
+      "companyWide": "Toute l'entreprise",
+      "expires": "Expire le {date}",
+      "announcementDeleted": "Annonce supprimée",
+      "deleteAnnouncementTitle": "Supprimer l'annonce",
+      "deleteAnnouncementConfirm": "Supprimer {title} ? Cette action est irréversible.",
+      "editAnnouncement": "Modifier l'annonce",
+      "body": "Contenu",
+      "branchOptional": "Succursale (facultatif)",
+      "departmentOptional": "Département (facultatif)",
+      "none": "Aucun",
+      "leaveEmptyHint": "Laissez la succursale et le département vides pour publier dans toute l'entreprise.",
+      "expiresOnOptional": "Expire le (facultatif)",
+      "pinToTop": "Épingler en haut",
+      "postAnnouncement": "Publier l'annonce",
+      "announcementUpdated": "Annonce mise à jour",
+      "announcementPosted": "Annonce publiée"
     }
   }
 }

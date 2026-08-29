@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Megaphone, MoreHorizontal, Pin, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -79,6 +80,8 @@ export function AnnouncementsManager({
   // previous creation in this session -- otherwise leftover field values
   // (e.g. a checked checkbox) silently carry into the next new entry.
   const [newFormNonce, setNewFormNonce] = useState(0);
+  const t = useTranslations("modules.announcements");
+  const tc = useTranslations("common");
 
   const branchesById = useMemo(() => new Map(branches.map((b) => [b.id, b])), [branches]);
   const departmentsById = useMemo(
@@ -87,10 +90,10 @@ export function AnnouncementsManager({
   );
 
   function scopeLabel(announcement: Announcement) {
-    if (announcement.branch_id) return branchesById.get(announcement.branch_id)?.name ?? "Branch";
+    if (announcement.branch_id) return branchesById.get(announcement.branch_id)?.name ?? t("branchScope");
     if (announcement.department_id)
-      return departmentsById.get(announcement.department_id)?.name ?? "Department";
-    return "Company-wide";
+      return departmentsById.get(announcement.department_id)?.name ?? t("departmentScope");
+    return t("companyWide");
   }
 
   function openCreate() {
@@ -110,7 +113,7 @@ export function AnnouncementsManager({
         <div className="flex justify-end">
           <Button onClick={openCreate}>
             <Plus />
-            New announcement
+            {t("newAnnouncement")}
           </Button>
         </div>
       )}
@@ -119,11 +122,11 @@ export function AnnouncementsManager({
         <div className="rounded-lg border bg-card p-4 shadow-sm">
           <EmptyState
             icon={Megaphone}
-            title="No announcements"
+            title={t("noAnnouncements")}
             description={
               canManage
-                ? "Post an announcement to keep everyone in the loop."
-                : "Nothing posted yet — check back later."
+                ? t("noAnnouncementsAdmin")
+                : t("noAnnouncementsEmployee")
             }
           />
         </div>
@@ -136,7 +139,7 @@ export function AnnouncementsManager({
                   {announcement.is_pinned && (
                     <Badge variant="warning">
                       <Pin className="size-3" />
-                      Pinned
+                      {t("pinned")}
                     </Badge>
                   )}
                   <h3 className="font-medium">{announcement.title}</h3>
@@ -148,13 +151,13 @@ export function AnnouncementsManager({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => openEdit(announcement)}>
-                        Edit
+                        {tc("edit")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         variant="destructive"
                         onClick={() => setDeletingAnnouncement(announcement)}
                       >
-                        Delete
+                        {tc("delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -170,7 +173,7 @@ export function AnnouncementsManager({
                 {announcement.expires_at && (
                   <>
                     <span>·</span>
-                    <span>Expires {formatDate(announcement.expires_at)}</span>
+                    <span>{t("expires", { date: formatDate(announcement.expires_at) })}</span>
                   </>
                 )}
               </div>
@@ -194,10 +197,10 @@ export function AnnouncementsManager({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete announcement</DialogTitle>
+            <DialogTitle>{t("deleteAnnouncementTitle")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingAnnouncement?.title}</strong>? This can&apos;t be undone.
+            {t("deleteAnnouncementConfirm", { title: deletingAnnouncement?.title ?? "" })}
           </p>
           <DialogFooter>
             <Button
@@ -205,7 +208,7 @@ export function AnnouncementsManager({
               onClick={() => setDeletingAnnouncement(null)}
               disabled={isPending}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -217,13 +220,13 @@ export function AnnouncementsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Announcement deleted");
+                    toast.success(t("announcementDeleted"));
                     setDeletingAnnouncement(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -246,6 +249,8 @@ function AnnouncementFormDialog({
   departments: Department[];
 }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("modules.announcements");
+  const tc = useTranslations("common");
 
   const form = useForm({
     resolver: zodResolver(announcementSchema),
@@ -260,12 +265,12 @@ function AnnouncementFormDialog({
   });
 
   const branchItems = useMemo(
-    () => ({ [NONE]: "None", ...Object.fromEntries(branches.map((b) => [b.id, b.name])) }),
-    [branches],
+    () => ({ [NONE]: t("none"), ...Object.fromEntries(branches.map((b) => [b.id, b.name])) }),
+    [branches, t],
   );
   const departmentItems = useMemo(
-    () => ({ [NONE]: "None", ...Object.fromEntries(departments.map((d) => [d.id, d.name])) }),
-    [departments],
+    () => ({ [NONE]: t("none"), ...Object.fromEntries(departments.map((d) => [d.id, d.name])) }),
+    [departments, t],
   );
 
   function onSubmit(values: AnnouncementInput) {
@@ -278,7 +283,7 @@ function AnnouncementFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(announcement ? "Announcement updated" : "Announcement posted");
+      toast.success(announcement ? t("announcementUpdated") : t("announcementPosted"));
       onOpenChange(false);
     });
   }
@@ -287,7 +292,7 @@ function AnnouncementFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{announcement ? "Edit announcement" : "New announcement"}</DialogTitle>
+          <DialogTitle>{announcement ? t("editAnnouncement") : t("newAnnouncement")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
@@ -296,7 +301,7 @@ function AnnouncementFormDialog({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Title</FormLabel>
+                  <FormLabel>{tc("title")}</FormLabel>
                   <FormControl>
                     <Input placeholder="Office closed for the holiday" {...field} />
                   </FormControl>
@@ -309,7 +314,7 @@ function AnnouncementFormDialog({
               name="body"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Body</FormLabel>
+                  <FormLabel>{t("body")}</FormLabel>
                   <FormControl>
                     <Textarea rows={5} {...field} />
                   </FormControl>
@@ -323,7 +328,7 @@ function AnnouncementFormDialog({
                 name="branch_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Branch (optional)</FormLabel>
+                    <FormLabel>{t("branchOptional")}</FormLabel>
                     <Select
                       items={branchItems}
                       value={field.value || NONE}
@@ -335,7 +340,7 @@ function AnnouncementFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {branches.map((branch) => (
                           <SelectItem key={branch.id} value={branch.id}>
                             {branch.name}
@@ -352,7 +357,7 @@ function AnnouncementFormDialog({
                 name="department_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Department (optional)</FormLabel>
+                    <FormLabel>{t("departmentOptional")}</FormLabel>
                     <Select
                       items={departmentItems}
                       value={field.value || NONE}
@@ -364,7 +369,7 @@ function AnnouncementFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={NONE}>None</SelectItem>
+                        <SelectItem value={NONE}>{t("none")}</SelectItem>
                         {departments.map((dept) => (
                           <SelectItem key={dept.id} value={dept.id}>
                             {dept.name}
@@ -378,14 +383,14 @@ function AnnouncementFormDialog({
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Leave both branch and department empty to post company-wide.
+              {t("leaveEmptyHint")}
             </p>
             <FormField
               control={form.control}
               name="expires_at"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Expires on (optional)</FormLabel>
+                  <FormLabel>{t("expiresOnOptional")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -401,13 +406,13 @@ function AnnouncementFormDialog({
                   <FormControl>
                     <Checkbox checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
-                  <FormLabel className="font-normal">Pin to the top</FormLabel>
+                  <FormLabel className="font-normal">{t("pinToTop")}</FormLabel>
                 </FormItem>
               )}
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : announcement ? "Save changes" : "Post announcement"}
+                {isPending ? tc("saving") : announcement ? tc("saveChanges") : t("postAnnouncement")}
               </Button>
             </DialogFooter>
           </form>

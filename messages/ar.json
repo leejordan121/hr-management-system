@@ -657,6 +657,31 @@
       "noMatchesDescription": "جرّب مصطلح بحث أو تصفية مختلفة.",
       "reportsTo": "يرفع تقاريره إلى",
       "directReports": "المرؤوسون المباشرون"
+    },
+    "announcements": {
+      "newAnnouncement": "إعلان جديد",
+      "noAnnouncements": "لا توجد إعلانات",
+      "noAnnouncementsAdmin": "انشر إعلانًا لإبقاء الجميع على اطلاع.",
+      "noAnnouncementsEmployee": "لم يُنشر أي شيء بعد — تحقق لاحقًا.",
+      "pinned": "مثبّت",
+      "branchScope": "الفرع",
+      "departmentScope": "القسم",
+      "companyWide": "على مستوى الشركة",
+      "expires": "ينتهي في {date}",
+      "announcementDeleted": "تم حذف الإعلان",
+      "deleteAnnouncementTitle": "حذف الإعلان",
+      "deleteAnnouncementConfirm": "هل تريد حذف {title}؟ لا يمكن التراجع عن هذا الإجراء.",
+      "editAnnouncement": "تعديل الإعلان",
+      "body": "المحتوى",
+      "branchOptional": "الفرع (اختياري)",
+      "departmentOptional": "القسم (اختياري)",
+      "none": "بلا",
+      "leaveEmptyHint": "اترك الفرع والقسم فارغين للنشر على مستوى الشركة بالكامل.",
+      "expiresOnOptional": "ينتهي في (اختياري)",
+      "pinToTop": "تثبيت في الأعلى",
+      "postAnnouncement": "نشر الإعلان",
+      "announcementUpdated": "تم تحديث الإعلان",
+      "announcementPosted": "تم نشر الإعلان"
     }
   }
 }

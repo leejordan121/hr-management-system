@@ -657,6 +657,31 @@
       "noMatchesDescription": "Try a different search term or filter.",
       "reportsTo": "Reports to",
       "directReports": "Direct reports"
+    },
+    "announcements": {
+      "newAnnouncement": "New announcement",
+      "noAnnouncements": "No announcements",
+      "noAnnouncementsAdmin": "Post an announcement to keep everyone in the loop.",
+      "noAnnouncementsEmployee": "Nothing posted yet — check back later.",
+      "pinned": "Pinned",
+      "branchScope": "Branch",
+      "departmentScope": "Department",
+      "companyWide": "Company-wide",
+      "expires": "Expires {date}",
+      "announcementDeleted": "Announcement deleted",
+      "deleteAnnouncementTitle": "Delete announcement",
+      "deleteAnnouncementConfirm": "Delete {title}? This can't be undone.",
+      "editAnnouncement": "Edit announcement",
+      "body": "Body",
+      "branchOptional": "Branch (optional)",
+      "departmentOptional": "Department (optional)",
+      "none": "None",
+      "leaveEmptyHint": "Leave both branch and department empty to post company-wide.",
+      "expiresOnOptional": "Expires on (optional)",
+      "pinToTop": "Pin to the top",
+      "postAnnouncement": "Post announcement",
+      "announcementUpdated": "Announcement updated",
+      "announcementPosted": "Announcement posted"
     }
   }
 }
