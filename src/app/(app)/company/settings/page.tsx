@@ -30,41 +30,6 @@ import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr"
 
 type SettingsLink = { title: string; description: string; href: string; icon: LucideIcon };
 
-const COMPANY_SETTINGS: SettingsLink[] = [
-  { title: "Company Profile", description: "Name, logo, currency, timezone, fiscal year", href: "/company/profile", icon: Building2 },
-  { title: "Branches", description: "Offices, working hours, holiday calendars", href: "/company/branches", icon: Building },
-  { title: "Departments", description: "Org structure, department heads", href: "/company/departments", icon: Network },
-];
-
-const HR_SETTINGS: SettingsLink[] = [
-  { title: "Shifts", description: "Working hours, breaks, grace period", href: "/company/shifts", icon: Clock },
-  { title: "Leave Types", description: "Annual, sick, unpaid, and custom leave types", href: "/company/leave-types", icon: CalendarIcon },
-  { title: "Expense Categories", description: "Categories employees can file expenses under", href: "/company/expense-categories", icon: Receipt },
-  { title: "Company Policies", description: "Publish and version company policies", href: "/company/policies", icon: ScrollText },
-  { title: "Document Library", description: "Company-wide document catalog", href: "/company/document-library", icon: Library },
-  { title: "Company Property", description: "Office equipment, vehicles, software licenses", href: "/company/property", icon: Boxes },
-  { title: "Skills & Certifications", description: "Company skill catalog", href: "/company/skills-certifications", icon: GraduationCap },
-  { title: "Employee Training", description: "Training course catalog", href: "/company/training", icon: Briefcase },
-  { title: "Company Benefits", description: "Benefit plans employees can enroll in", href: "/company/benefits", icon: HeartPulse },
-];
-
-const PAYROLL_SETTINGS: SettingsLink[] = [
-  { title: "Salary Components", description: "Earnings and deductions used in salary structures", href: "/company/salary-components", icon: Coins },
-  { title: "Salary Structures", description: "Per-employee basic salary and effective dates", href: "/payroll/salary-structures", icon: Wallet },
-  { title: "Pay Runs", description: "Process and finalize payroll", href: "/payroll/runs", icon: FileText },
-  { title: "Loans & Advances", description: "Employee loans and repayment schedules", href: "/payroll/loans", icon: HandCoins },
-];
-
-const NOTIFICATION_SETTINGS: SettingsLink[] = [
-  { title: "Notification Preferences", description: "Personal -- choose which notification categories you see (Preferences button)", href: "/notifications", icon: Bell },
-];
-
-const SECURITY_SETTINGS: SettingsLink[] = [
-  { title: "Roles & Permissions", description: "What each role can actually do", href: "/company/roles-permissions", icon: ShieldCheck },
-  { title: "Approval Chains", description: "Configure approval steps for leave, expenses, and more", href: "/company/approval-chains", icon: Workflow },
-  { title: "Audit Logs", description: "Who changed what, and when", href: "/company/audit-logs", icon: Activity },
-];
-
 function SettingsSection({ title, links }: { title: string; links: SettingsLink[] }) {
   return (
     <div>
@@ -92,18 +57,54 @@ function SettingsSection({ title, links }: { title: string; links: SettingsLink[
 
 export default async function CompanySettingsPage() {
   const t = await getTranslations("pageTitles");
+  const th = await getTranslations("modules.company.settingsHub");
   const check = await requireCompanyAdminOrHr();
   if (!check.ok) redirect("/");
+
+  const COMPANY_SETTINGS: SettingsLink[] = [
+    { title: th("companyProfileTitle"), description: th("companyProfileDescription"), href: "/company/profile", icon: Building2 },
+    { title: th("branchesTitle"), description: th("branchesDescription"), href: "/company/branches", icon: Building },
+    { title: th("departmentsTitle"), description: th("departmentsDescription"), href: "/company/departments", icon: Network },
+  ];
+
+  const HR_SETTINGS: SettingsLink[] = [
+    { title: th("shiftsTitle"), description: th("shiftsDescription"), href: "/company/shifts", icon: Clock },
+    { title: th("leaveTypesTitle"), description: th("leaveTypesDescription"), href: "/company/leave-types", icon: CalendarIcon },
+    { title: th("expenseCategoriesTitle"), description: th("expenseCategoriesDescription"), href: "/company/expense-categories", icon: Receipt },
+    { title: th("companyPoliciesTitle"), description: th("companyPoliciesDescription"), href: "/company/policies", icon: ScrollText },
+    { title: th("documentLibraryTitle"), description: th("documentLibraryDescription"), href: "/company/document-library", icon: Library },
+    { title: th("companyPropertyTitle"), description: th("companyPropertyDescription"), href: "/company/property", icon: Boxes },
+    { title: th("skillsCertificationsTitle"), description: th("skillsCertificationsDescription"), href: "/company/skills-certifications", icon: GraduationCap },
+    { title: th("employeeTrainingTitle"), description: th("employeeTrainingDescription"), href: "/company/training", icon: Briefcase },
+    { title: th("companyBenefitsTitle"), description: th("companyBenefitsDescription"), href: "/company/benefits", icon: HeartPulse },
+  ];
+
+  const PAYROLL_SETTINGS: SettingsLink[] = [
+    { title: th("salaryComponentsTitle"), description: th("salaryComponentsDescription"), href: "/company/salary-components", icon: Coins },
+    { title: th("salaryStructuresTitle"), description: th("salaryStructuresDescription"), href: "/payroll/salary-structures", icon: Wallet },
+    { title: th("payRunsTitle"), description: th("payRunsDescription"), href: "/payroll/runs", icon: FileText },
+    { title: th("loansAdvancesTitle"), description: th("loansAdvancesDescription"), href: "/payroll/loans", icon: HandCoins },
+  ];
+
+  const NOTIFICATION_SETTINGS: SettingsLink[] = [
+    { title: th("notificationPreferencesTitle"), description: th("notificationPreferencesDescription"), href: "/notifications", icon: Bell },
+  ];
+
+  const SECURITY_SETTINGS: SettingsLink[] = [
+    { title: th("rolesPermissionsTitle"), description: th("rolesPermissionsDescription"), href: "/company/roles-permissions", icon: ShieldCheck },
+    { title: th("approvalChainsTitle"), description: th("approvalChainsDescription"), href: "/company/approval-chains", icon: Workflow },
+    { title: th("auditLogsTitle"), description: th("auditLogsDescription"), href: "/company/audit-logs", icon: Activity },
+  ];
 
   return (
     <>
       <SiteHeader title={t("/company/settings")} />
       <div className="flex-1 space-y-8 p-6">
-        <SettingsSection title="Company" links={COMPANY_SETTINGS} />
-        <SettingsSection title="HR" links={HR_SETTINGS} />
-        <SettingsSection title="Payroll" links={PAYROLL_SETTINGS} />
-        <SettingsSection title="Notifications" links={NOTIFICATION_SETTINGS} />
-        <SettingsSection title="Security & Access" links={SECURITY_SETTINGS} />
+        <SettingsSection title={th("companySection")} links={COMPANY_SETTINGS} />
+        <SettingsSection title={th("hrSection")} links={HR_SETTINGS} />
+        <SettingsSection title={th("payrollSection")} links={PAYROLL_SETTINGS} />
+        <SettingsSection title={th("notificationsSection")} links={NOTIFICATION_SETTINGS} />
+        <SettingsSection title={th("securitySection")} links={SECURITY_SETTINGS} />
       </div>
     </>
   );

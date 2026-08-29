@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -32,21 +33,6 @@ import {
 } from "@/lib/validations/company";
 import { updateCompanyProfile, uploadCompanyLogo } from "./actions";
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
 const DATE_FORMATS = ["YYYY-MM-DD", "DD/MM/YYYY", "MM/DD/YYYY"];
 
 // Base UI's <Select.Value> needs an explicit value->label map — see
@@ -54,9 +40,11 @@ const DATE_FORMATS = ["YYYY-MM-DD", "DD/MM/YYYY", "MM/DD/YYYY"];
 const DATE_FORMAT_ITEMS = Object.fromEntries(
   DATE_FORMATS.map((format) => [format, format]),
 );
-const MONTH_ITEMS = Object.fromEntries(
-  MONTHS.map((month, index) => [String(index + 1), month]),
-);
+
+function getMonthNames(locale: string): string[] {
+  const formatter = new Intl.DateTimeFormat(locale, { month: "long" });
+  return Array.from({ length: 12 }, (_, month) => formatter.format(new Date(2000, month, 1)));
+}
 
 export function CompanyProfileForm({
   company,
@@ -65,6 +53,14 @@ export function CompanyProfileForm({
   company: Company;
   readOnly: boolean;
 }) {
+  const t = useTranslations("modules.company.profile");
+  const tc = useTranslations("common");
+  const locale = useLocale();
+  const monthNames = useMemo(() => getMonthNames(locale), [locale]);
+  const monthItems = useMemo(
+    () => Object.fromEntries(monthNames.map((month, index) => [String(index + 1), month])),
+    [monthNames],
+  );
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
   const [logoUrl, setLogoUrl] = useState(company.logo_url);
@@ -101,7 +97,7 @@ export function CompanyProfileForm({
       if ("error" in result) {
         toast.error(result.error);
       } else {
-        toast.success("Company profile updated");
+        toast.success(t("profileUpdated"));
       }
     });
   }
@@ -121,7 +117,7 @@ export function CompanyProfileForm({
       return;
     }
     setLogoUrl(URL.createObjectURL(file));
-    toast.success("Logo updated");
+    toast.success(t("logoUpdated"));
   }
 
   return (
@@ -151,10 +147,10 @@ export function CompanyProfileForm({
                 disabled={readOnly || isUploading}
                 onClick={() => fileInputRef.current?.click()}
               >
-                {isUploading ? "Uploading..." : "Change logo"}
+                {isUploading ? t("uploading") : t("changeLogo")}
               </Button>
               <p className="mt-1 text-xs text-muted-foreground">
-                PNG or JPG, up to 2MB
+                {t("logoHint")}
               </p>
             </div>
           </CardContent>
@@ -162,7 +158,7 @@ export function CompanyProfileForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>General</CardTitle>
+            <CardTitle>{t("general")}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -170,7 +166,7 @@ export function CompanyProfileForm({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Company name</FormLabel>
+                  <FormLabel>{t("companyName")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -183,7 +179,7 @@ export function CompanyProfileForm({
               name="legal_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Legal name</FormLabel>
+                  <FormLabel>{t("legalName")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -196,7 +192,7 @@ export function CompanyProfileForm({
               name="industry"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Industry</FormLabel>
+                  <FormLabel>{t("industry")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -209,11 +205,11 @@ export function CompanyProfileForm({
               name="company_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Company type</FormLabel>
+                  <FormLabel>{t("companyType")}</FormLabel>
                   <FormControl>
                     <Input
                       disabled={readOnly}
-                      placeholder="e.g. LLC, Corporation"
+                      placeholder={t("companyTypePlaceholder")}
                       {...field}
                     />
                   </FormControl>
@@ -226,7 +222,7 @@ export function CompanyProfileForm({
               name="registration_number"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Registration number</FormLabel>
+                  <FormLabel>{t("registrationNumber")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -239,7 +235,7 @@ export function CompanyProfileForm({
               name="tax_number"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tax / VAT number</FormLabel>
+                  <FormLabel>{t("taxNumber")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -252,7 +248,7 @@ export function CompanyProfileForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>Contact</CardTitle>
+            <CardTitle>{t("contact")}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -260,7 +256,7 @@ export function CompanyProfileForm({
               name="website"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Website</FormLabel>
+                  <FormLabel>{t("website")}</FormLabel>
                   <FormControl>
                     <Input
                       disabled={readOnly}
@@ -277,7 +273,7 @@ export function CompanyProfileForm({
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{tc("email")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} type="email" {...field} />
                   </FormControl>
@@ -290,7 +286,7 @@ export function CompanyProfileForm({
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone</FormLabel>
+                  <FormLabel>{t("phone")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -303,7 +299,7 @@ export function CompanyProfileForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>Address</CardTitle>
+            <CardTitle>{t("address")}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -311,7 +307,7 @@ export function CompanyProfileForm({
               name="address_line1"
               render={({ field }) => (
                 <FormItem className="sm:col-span-2">
-                  <FormLabel>Address</FormLabel>
+                  <FormLabel>{t("address")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -324,7 +320,7 @@ export function CompanyProfileForm({
               name="city"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>City</FormLabel>
+                  <FormLabel>{t("city")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -337,7 +333,7 @@ export function CompanyProfileForm({
               name="state_province"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>State / province</FormLabel>
+                  <FormLabel>{t("stateProvince")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -350,7 +346,7 @@ export function CompanyProfileForm({
               name="postal_code"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Postal code</FormLabel>
+                  <FormLabel>{t("postalCode")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -363,7 +359,7 @@ export function CompanyProfileForm({
               name="country"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Country</FormLabel>
+                  <FormLabel>{t("country")}</FormLabel>
                   <FormControl>
                     <Input disabled={readOnly} {...field} />
                   </FormControl>
@@ -376,7 +372,7 @@ export function CompanyProfileForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>Regional settings</CardTitle>
+            <CardTitle>{t("regionalSettings")}</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
@@ -384,7 +380,7 @@ export function CompanyProfileForm({
               name="timezone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Time zone</FormLabel>
+                  <FormLabel>{t("timeZone")}</FormLabel>
                   <FormControl>
                     <Input
                       disabled={readOnly}
@@ -401,7 +397,7 @@ export function CompanyProfileForm({
               name="currency"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Currency</FormLabel>
+                  <FormLabel>{t("currency")}</FormLabel>
                   <FormControl>
                     <Input
                       disabled={readOnly}
@@ -419,7 +415,7 @@ export function CompanyProfileForm({
               name="date_format"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Date format</FormLabel>
+                  <FormLabel>{t("dateFormat")}</FormLabel>
                   <Select
                     items={DATE_FORMAT_ITEMS}
                     disabled={readOnly}
@@ -448,9 +444,9 @@ export function CompanyProfileForm({
               name="fiscal_year_start_month"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Fiscal year start</FormLabel>
+                  <FormLabel>{t("fiscalYearStart")}</FormLabel>
                   <Select
-                    items={MONTH_ITEMS}
+                    items={monthItems}
                     disabled={readOnly}
                     value={String(field.value)}
                     onValueChange={(value) => field.onChange(Number(value))}
@@ -461,7 +457,7 @@ export function CompanyProfileForm({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {MONTHS.map((month, index) => (
+                      {monthNames.map((month, index) => (
                         <SelectItem key={month} value={String(index + 1)}>
                           {month}
                         </SelectItem>
@@ -477,7 +473,7 @@ export function CompanyProfileForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>About</CardTitle>
+            <CardTitle>{t("about")}</CardTitle>
           </CardHeader>
           <CardContent>
             <FormField
@@ -485,7 +481,7 @@ export function CompanyProfileForm({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Company description</FormLabel>
+                  <FormLabel>{t("companyDescription")}</FormLabel>
                   <FormControl>
                     <Textarea disabled={readOnly} rows={4} {...field} />
                   </FormControl>
@@ -498,7 +494,7 @@ export function CompanyProfileForm({
 
         {!readOnly && (
           <Button type="submit" disabled={isPending}>
-            {isPending ? "Saving..." : "Save changes"}
+            {isPending ? tc("saving") : tc("saveChanges")}
           </Button>
         )}
       </form>
