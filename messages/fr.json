@@ -523,6 +523,16 @@
       "draft": "Brouillon",
       "published": "Publiée",
       "archived": "Archivée"
+    },
+    "approvalChainPreset": {
+      "manager_only": "Responsable uniquement",
+      "admin_hr_only": "Admin/RH uniquement",
+      "manager_then_admin_hr": "Responsable, puis Admin/RH",
+      "admin_hr_then_manager": "Admin/RH, puis Responsable"
+    },
+    "approvalStepType": {
+      "manager_of_record": "Responsable",
+      "admin_hr": "Admin/RH"
     }
   },
   "modules": {
@@ -1753,6 +1763,31 @@
         "acknowledgedOn": "Confirmée le {date}",
         "needsReAcknowledgment": "Nécessite une nouvelle confirmation",
         "close": "Fermer"
+      },
+      "approvalChains": {
+        "intro": "Choisissez qui doit valider avant que chaque type de demande soit finalisé. Les départs et les feuilles de temps sont toujours examinés uniquement par Admin/RH.",
+        "fixed": "Fixe",
+        "chainUpdated": "Chaîne d'approbation mise à jour"
+      },
+      "rolesPermissions": {
+        "readOnlyTitle": "Cette page est en lecture seule",
+        "readOnlyDescription": "Les rôles et ce qu'ils peuvent faire sont fixés par les règles de sécurité de la base de données du système, pas configurés ici. Cette page existe pour rendre cette application des règles lisible, pas pour vous permettre de la modifier.",
+        "superAdminName": "Super Admin",
+        "superAdminDescription": "Propriétaire de la plateforme. Opère sur toutes les entreprises.",
+        "companyAdminName": "Admin de l'entreprise",
+        "companyAdminDescription": "Contrôle total d'une entreprise, y compris son profil.",
+        "hrName": "RH",
+        "hrDescription": "Même accès quotidien que l'Admin de l'entreprise, sauf que le profil de l'entreprise lui-même est en lecture seule.",
+        "managerName": "Responsable",
+        "managerDescription": "Accès élevé limité à ses propres subordonnés directs, dans les modules qui le prennent en charge.",
+        "employeeName": "Employé",
+        "employeeDescription": "Accès en libre-service à ses propres dossiers.",
+        "adminVsHrTitle": "Admin de l'entreprise vs. RH",
+        "adminVsHrDescription": "Ces deux rôles ont un accès identique à la base de données partout sauf à un endroit : seul l'Admin de l'entreprise peut modifier le profil de l'entreprise (nom, informations fiscales, devise, fuseau horaire) — les RH n'y ont qu'un accès en lecture. Notez également que la modification du rôle d'un employé est masquée aux RH dans l'interface de cette application, mais n'est pas bloquée par la base de données elle-même — considérez cela comme une commodité d'interface, pas une véritable limite de sécurité.",
+        "searchPlaceholder": "Rechercher des modules...",
+        "module": "Module",
+        "noMatchesTitle": "Aucun résultat",
+        "noMatchesDescription": "Aucun module ne correspond à votre recherche."
       }
     },
     "benefits": {

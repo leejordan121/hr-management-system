@@ -523,6 +523,16 @@
       "draft": "Draft",
       "published": "Published",
       "archived": "Archived"
+    },
+    "approvalChainPreset": {
+      "manager_only": "Manager only",
+      "admin_hr_only": "Admin/HR only",
+      "manager_then_admin_hr": "Manager, then Admin/HR",
+      "admin_hr_then_manager": "Admin/HR, then Manager"
+    },
+    "approvalStepType": {
+      "manager_of_record": "Manager",
+      "admin_hr": "Admin/HR"
     }
   },
   "modules": {
@@ -1753,6 +1763,31 @@
         "acknowledgedOn": "Acknowledged {date}",
         "needsReAcknowledgment": "Needs re-acknowledgment",
         "close": "Close"
+      },
+      "approvalChains": {
+        "intro": "Choose who must sign off before each type of request is finalized. Offboarding and Time Entries are always reviewed by Admin/HR only.",
+        "fixed": "Fixed",
+        "chainUpdated": "Approval chain updated"
+      },
+      "rolesPermissions": {
+        "readOnlyTitle": "This page is read-only",
+        "readOnlyDescription": "Roles and what they can do are fixed by the system's database security rules, not configured here. This page exists to make that enforcement legible, not to let you change it.",
+        "superAdminName": "Super Admin",
+        "superAdminDescription": "Platform owner. Operates across every company.",
+        "companyAdminName": "Company Admin",
+        "companyAdminDescription": "Full control of one company, including its profile.",
+        "hrName": "HR",
+        "hrDescription": "Same day-to-day access as Company Admin, except the company profile itself is read-only.",
+        "managerName": "Manager",
+        "managerDescription": "Elevated access limited to their own direct reports, in the modules that support it.",
+        "employeeName": "Employee",
+        "employeeDescription": "Self-service access to their own records.",
+        "adminVsHrTitle": "Company Admin vs. HR",
+        "adminVsHrDescription": "These two roles have identical database access everywhere except one place: only Company Admin can edit the company profile (name, tax details, currency, timezone) -- HR has view-only access there. Note also that changing an employee's role is hidden from HR in this app's interface, but is not blocked by the database itself -- treat that as a UI convenience, not a real security boundary.",
+        "searchPlaceholder": "Search modules...",
+        "module": "Module",
+        "noMatchesTitle": "No matches",
+        "noMatchesDescription": "No module matches your search."
       }
     },
     "benefits": {

@@ -523,6 +523,16 @@
       "draft": "Borrador",
       "published": "Publicada",
       "archived": "Archivada"
+    },
+    "approvalChainPreset": {
+      "manager_only": "Solo gerente",
+      "admin_hr_only": "Solo Admin/RR. HH.",
+      "manager_then_admin_hr": "Gerente, luego Admin/RR. HH.",
+      "admin_hr_then_manager": "Admin/RR. HH., luego Gerente"
+    },
+    "approvalStepType": {
+      "manager_of_record": "Gerente",
+      "admin_hr": "Admin/RR. HH."
     }
   },
   "modules": {
@@ -1753,6 +1763,31 @@
         "acknowledgedOn": "Confirmada el {date}",
         "needsReAcknowledgment": "Requiere reconfirmación",
         "close": "Cerrar"
+      },
+      "approvalChains": {
+        "intro": "Elige quién debe dar el visto bueno antes de finalizar cada tipo de solicitud. Las bajas y los registros de tiempo siempre son revisados únicamente por Admin/RR. HH.",
+        "fixed": "Fijo",
+        "chainUpdated": "Cadena de aprobación actualizada"
+      },
+      "rolesPermissions": {
+        "readOnlyTitle": "Esta página es de solo lectura",
+        "readOnlyDescription": "Los roles y lo que pueden hacer están fijados por las reglas de seguridad de la base de datos del sistema, no se configuran aquí. Esta página existe para hacer visible esa aplicación de reglas, no para permitirte cambiarla.",
+        "superAdminName": "Super Admin",
+        "superAdminDescription": "Propietario de la plataforma. Opera en todas las empresas.",
+        "companyAdminName": "Admin de la empresa",
+        "companyAdminDescription": "Control total de una empresa, incluido su perfil.",
+        "hrName": "RR. HH.",
+        "hrDescription": "Mismo acceso diario que el Admin de la empresa, excepto que el perfil de la empresa en sí es de solo lectura.",
+        "managerName": "Gerente",
+        "managerDescription": "Acceso elevado limitado a sus propios subordinados directos, en los módulos que lo admiten.",
+        "employeeName": "Empleado",
+        "employeeDescription": "Acceso de autoservicio a sus propios registros.",
+        "adminVsHrTitle": "Admin de la empresa vs. RR. HH.",
+        "adminVsHrDescription": "Estos dos roles tienen acceso idéntico a la base de datos en todas partes excepto en un lugar: solo el Admin de la empresa puede editar el perfil de la empresa (nombre, datos fiscales, moneda, zona horaria); RR. HH. tiene acceso de solo lectura ahí. Ten en cuenta también que cambiar el rol de un empleado está oculto para RR. HH. en la interfaz de esta app, pero no está bloqueado por la base de datos en sí; considéralo una comodidad de interfaz, no un límite de seguridad real.",
+        "searchPlaceholder": "Buscar módulos...",
+        "module": "Módulo",
+        "noMatchesTitle": "Sin coincidencias",
+        "noMatchesDescription": "Ningún módulo coincide con tu búsqueda."
       }
     },
     "benefits": {

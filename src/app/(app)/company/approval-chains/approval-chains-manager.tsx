@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -12,13 +13,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  APPROVAL_CHAIN_PRESET_LABELS,
-  APPROVAL_STEP_TYPE_LABELS,
-  APPROVAL_SUBJECT_TYPE_LABELS,
   CONFIGURABLE_SUBJECT_TYPES,
   stepsToPreset,
   type ApprovalChainPreset,
   type ApprovalSubjectType,
+  type ApprovalStepType,
 } from "@/lib/types/approval";
 
 import type { ChainWithSteps } from "./page";
@@ -34,31 +33,33 @@ const SUBJECT_TYPE_ORDER: ApprovalSubjectType[] = [
   "benefit_claim",
 ];
 
-const PRESET_ITEMS: Record<ApprovalChainPreset, string> = {
-  manager_only: APPROVAL_CHAIN_PRESET_LABELS.manager_only,
-  admin_hr_only: APPROVAL_CHAIN_PRESET_LABELS.admin_hr_only,
-  manager_then_admin_hr: APPROVAL_CHAIN_PRESET_LABELS.manager_then_admin_hr,
-  admin_hr_then_manager: APPROVAL_CHAIN_PRESET_LABELS.admin_hr_then_manager,
-};
+const PRESET_VALUES: ApprovalChainPreset[] = [
+  "manager_only",
+  "admin_hr_only",
+  "manager_then_admin_hr",
+  "admin_hr_then_manager",
+];
 
 export function ApprovalChainsManager({ chains }: { chains: ChainWithSteps[] }) {
+  const t = useTranslations("modules.company.approvalChains");
+  const tSubjectType = useTranslations("statusLabels.approvalSubjectType");
+  const tPreset = useTranslations("statusLabels.approvalChainPreset");
+  const tStepType = useTranslations("statusLabels.approvalStepType");
   const [isPending, startTransition] = useTransition();
   const chainsByType = new Map(chains.map((c) => [c.subject_type, c]));
+  const presetItems = Object.fromEntries(PRESET_VALUES.map((preset) => [preset, tPreset(preset)]));
 
   function handlePresetChange(subjectType: ApprovalSubjectType, preset: ApprovalChainPreset) {
     startTransition(async () => {
       const result = await updateApprovalChainPreset(subjectType, { preset });
       if ("error" in result) toast.error(result.error);
-      else toast.success("Approval chain updated");
+      else toast.success(t("chainUpdated"));
     });
   }
 
   return (
     <div className="space-y-4">
-      <p className="max-w-2xl text-sm text-muted-foreground">
-        Choose who must sign off before each type of request is finalized. Offboarding and Time
-        Entries are always reviewed by Admin/HR only.
-      </p>
+      <p className="max-w-2xl text-sm text-muted-foreground">{t("intro")}</p>
 
       <div className="space-y-3">
         {SUBJECT_TYPE_ORDER.map((subjectType) => {
@@ -73,19 +74,19 @@ export function ApprovalChainsManager({ chains }: { chains: ChainWithSteps[] }) 
               className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <h3 className="font-medium">{APPROVAL_SUBJECT_TYPE_LABELS[subjectType]}</h3>
+                <h3 className="font-medium">{tSubjectType(subjectType)}</h3>
                 <div className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                  {steps.map((step, index) => (
+                  {steps.map((step: ApprovalStepType, index) => (
                     <span key={index} className="flex items-center gap-1.5">
                       {index > 0 && <ArrowRight className="size-3.5" />}
-                      {APPROVAL_STEP_TYPE_LABELS[step]}
+                      {tStepType(step)}
                     </span>
                   ))}
                 </div>
               </div>
               {configurable ? (
                 <Select
-                  items={PRESET_ITEMS}
+                  items={presetItems}
                   value={currentPreset ?? undefined}
                   onValueChange={(v) => handlePresetChange(subjectType, v as ApprovalChainPreset)}
                   disabled={isPending}
@@ -94,9 +95,9 @@ export function ApprovalChainsManager({ chains }: { chains: ChainWithSteps[] }) 
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.entries(APPROVAL_CHAIN_PRESET_LABELS).map(([preset, label]) => (
+                    {PRESET_VALUES.map((preset) => (
                       <SelectItem key={preset} value={preset}>
-                        {label}
+                        {tPreset(preset)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -104,7 +105,7 @@ export function ApprovalChainsManager({ chains }: { chains: ChainWithSteps[] }) 
               ) : (
                 <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                   <ShieldCheck className="size-4" />
-                  Fixed
+                  {t("fixed")}
                 </div>
               )}
             </div>
