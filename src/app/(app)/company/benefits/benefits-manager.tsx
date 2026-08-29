@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { HeartPulse, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -48,12 +49,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  BENEFIT_ENROLLMENT_STATUS_LABELS,
-  BENEFIT_PLAN_STATUS_LABELS,
-  BENEFIT_PLAN_TYPE_LABELS,
-  type BenefitEnrollmentStatus,
-  type BenefitPlanStatus,
+import type {
+  BenefitEnrollmentStatus,
+  BenefitPlanStatus,
 } from "@/lib/types/benefit";
 import type { BenefitPlan } from "@/lib/types/benefit";
 import { benefitPlanSchema, type BenefitPlanInput } from "@/lib/validations/benefit";
@@ -105,11 +103,12 @@ export function BenefitsManager({
   employees: SelectableEmployee[];
   usedByEnrollment: Record<string, number>;
 }) {
+  const t = useTranslations("modules.company.benefits");
   return (
     <Tabs defaultValue="plans">
       <TabsList>
-        <TabsTrigger value="plans">Plans</TabsTrigger>
-        <TabsTrigger value="enrollments">Enrollments</TabsTrigger>
+        <TabsTrigger value="plans">{t("plans")}</TabsTrigger>
+        <TabsTrigger value="enrollments">{t("enrollments")}</TabsTrigger>
       </TabsList>
       <TabsContent value="plans">
         <PlansTab plans={plans} />
@@ -127,6 +126,9 @@ export function BenefitsManager({
 }
 
 function PlansTab({ plans }: { plans: BenefitPlan[] }) {
+  const t = useTranslations("modules.company.benefits");
+  const tc = useTranslations("common");
+  const tType = useTranslations("statusLabels.benefitPlanType");
   const [formOpen, setFormOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<BenefitPlan | null>(null);
   const [deletingPlan, setDeletingPlan] = useState<BenefitPlan | null>(null);
@@ -149,7 +151,7 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
       <div className="flex justify-end">
         <Button onClick={openCreate}>
           <Plus />
-          New plan
+          {t("newPlan")}
         </Button>
       </div>
 
@@ -157,13 +159,13 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Provider</TableHead>
-              <TableHead>Employee cost</TableHead>
-              <TableHead>Employer cost</TableHead>
-              <TableHead>Annual limit</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("name")}</TableHead>
+              <TableHead>{tc("type")}</TableHead>
+              <TableHead>{t("provider")}</TableHead>
+              <TableHead>{t("employeeCost")}</TableHead>
+              <TableHead>{t("employerCost")}</TableHead>
+              <TableHead>{t("annualLimit")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -173,8 +175,8 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
                 <TableCell colSpan={8}>
                   <EmptyState
                     icon={HeartPulse}
-                    title="No benefit plans yet"
-                    description="Create a plan to start enrolling employees in company benefits."
+                    title={t("noPlansTitle")}
+                    description={t("noPlansDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -183,7 +185,7 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
                 <TableRow key={plan.id}>
                   <TableCell className="font-medium">{plan.name}</TableCell>
                   <TableCell className="text-muted-foreground">
-                    {BENEFIT_PLAN_TYPE_LABELS[plan.type]}
+                    {tType(plan.type)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">{plan.provider ?? "—"}</TableCell>
                   <TableCell className="text-muted-foreground">
@@ -197,7 +199,7 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
                   </TableCell>
                   <TableCell>
                     <Badge variant={PLAN_STATUS_BADGE_VARIANT[plan.status]}>
-                      {BENEFIT_PLAN_STATUS_LABELS[plan.status]}
+                      {plan.status === "active" ? tc("active") : tc("inactive")}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -206,12 +208,12 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
                         <MoreHorizontal />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => openEdit(plan)}>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(plan)}>{tc("edit")}</DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onClick={() => setDeletingPlan(plan)}
                         >
-                          Delete
+                          {tc("delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -233,15 +235,14 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
       <Dialog open={!!deletingPlan} onOpenChange={(open) => !open && setDeletingPlan(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete plan</DialogTitle>
+            <DialogTitle>{t("deletePlan")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete <strong>{deletingPlan?.name}</strong>? If anyone has ever enrolled in it, it
-            will be deactivated instead of deleted so their enrollment history is preserved.
+            {t("deleteConfirm", { name: deletingPlan?.name ?? "" })}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingPlan(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -253,13 +254,13 @@ function PlansTab({ plans }: { plans: BenefitPlan[] }) {
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Plan removed");
+                    toast.success(t("planRemoved"));
                     setDeletingPlan(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -277,6 +278,9 @@ function PlanFormDialog({
   onOpenChange: (open: boolean) => void;
   plan: BenefitPlan | null;
 }) {
+  const t = useTranslations("modules.company.benefits");
+  const tc = useTranslations("common");
+  const tType = useTranslations("statusLabels.benefitPlanType");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -300,7 +304,7 @@ function PlanFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(plan ? "Plan updated" : "Plan created");
+      toast.success(plan ? t("planUpdated") : t("planCreated"));
       onOpenChange(false);
     });
   }
@@ -309,7 +313,7 @@ function PlanFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{plan ? "Edit plan" : "New plan"}</DialogTitle>
+          <DialogTitle>{plan ? t("editPlan") : t("newPlan")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -318,9 +322,9 @@ function PlanFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{tc("name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Gold PPO" {...field} />
+                    <Input placeholder={t("namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -332,9 +336,16 @@ function PlanFormDialog({
                 name="type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Type</FormLabel>
+                    <FormLabel>{tc("type")}</FormLabel>
                     <Select
-                      items={BENEFIT_PLAN_TYPE_LABELS}
+                      items={{
+                        health: tType("health"),
+                        dental: tType("dental"),
+                        vision: tType("vision"),
+                        life: tType("life"),
+                        retirement: tType("retirement"),
+                        other: tType("other"),
+                      }}
                       value={field.value}
                       onValueChange={field.onChange}
                     >
@@ -344,12 +355,12 @@ function PlanFormDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="health">Health</SelectItem>
-                        <SelectItem value="dental">Dental</SelectItem>
-                        <SelectItem value="vision">Vision</SelectItem>
-                        <SelectItem value="life">Life Insurance</SelectItem>
-                        <SelectItem value="retirement">Retirement</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
+                        <SelectItem value="health">{tType("health")}</SelectItem>
+                        <SelectItem value="dental">{tType("dental")}</SelectItem>
+                        <SelectItem value="vision">{tType("vision")}</SelectItem>
+                        <SelectItem value="life">{tType("life")}</SelectItem>
+                        <SelectItem value="retirement">{tType("retirement")}</SelectItem>
+                        <SelectItem value="other">{tType("other")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -361,9 +372,9 @@ function PlanFormDialog({
                 name="provider"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Provider (optional)</FormLabel>
+                    <FormLabel>{t("providerOptional")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Blue Cross" {...field} />
+                      <Input placeholder={t("providerPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -375,7 +386,7 @@ function PlanFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{tc("description")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -389,7 +400,7 @@ function PlanFormDialog({
                 name="employee_cost"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Employee cost / mo</FormLabel>
+                    <FormLabel>{t("employeeCostPerMonth")}</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" min="0" {...field} value={field.value as number | string} />
                     </FormControl>
@@ -402,7 +413,7 @@ function PlanFormDialog({
                 name="employer_cost"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Employer cost / mo</FormLabel>
+                    <FormLabel>{t("employerCostPerMonth")}</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" min="0" {...field} value={field.value as number | string} />
                     </FormControl>
@@ -416,13 +427,13 @@ function PlanFormDialog({
               name="annual_limit"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Annual limit (optional)</FormLabel>
+                  <FormLabel>{t("annualLimitOptional")}</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
                       step="0.01"
                       min="0"
-                      placeholder="No limit"
+                      placeholder={t("noLimit")}
                       {...field}
                       value={field.value as number | string}
                     />
@@ -436,9 +447,9 @@ function PlanFormDialog({
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Status</FormLabel>
+                  <FormLabel>{tc("status")}</FormLabel>
                   <Select
-                    items={BENEFIT_PLAN_STATUS_LABELS}
+                    items={{ active: tc("active"), inactive: tc("inactive") }}
                     value={field.value}
                     onValueChange={field.onChange}
                   >
@@ -448,8 +459,8 @@ function PlanFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="inactive">Inactive</SelectItem>
+                      <SelectItem value="active">{tc("active")}</SelectItem>
+                      <SelectItem value="inactive">{tc("inactive")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -458,7 +469,7 @@ function PlanFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : plan ? "Save changes" : "Create plan"}
+                {isPending ? tc("saving") : plan ? tc("saveChanges") : t("createPlan")}
               </Button>
             </DialogFooter>
           </form>
@@ -479,6 +490,10 @@ function EnrollmentsTab({
   employees: SelectableEmployee[];
   usedByEnrollment: Record<string, number>;
 }) {
+  const t = useTranslations("modules.company.benefits");
+  const tc = useTranslations("common");
+  const tEnrollStatus = useTranslations("statusLabels.benefitEnrollmentStatus");
+  const tCoverage = useTranslations("statusLabels.benefitCoverageLevel");
   const [planId, setPlanId] = useState("");
   const [employeeId, setEmployeeId] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -491,7 +506,7 @@ function EnrollmentsTab({
       const result = await enrollEmployeeInPlan(planId, employeeId);
       if ("error" in result) toast.error(result.error);
       else {
-        toast.success("Employee enrolled");
+        toast.success(t("employeeEnrolled"));
         setPlanId("");
         setEmployeeId("");
       }
@@ -502,7 +517,7 @@ function EnrollmentsTab({
     startTransition(async () => {
       const result = await terminateEnrollment(enrollmentId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Enrollment terminated");
+      else toast.success(t("enrollmentTerminated"));
     });
   }
 
@@ -515,7 +530,7 @@ function EnrollmentsTab({
           onValueChange={(v) => setPlanId(v ?? "")}
         >
           <SelectTrigger className="w-56">
-            <SelectValue placeholder="Choose a plan" />
+            <SelectValue placeholder={t("choosePlan")} />
           </SelectTrigger>
           <SelectContent>
             {activePlans.map((p) => (
@@ -531,7 +546,7 @@ function EnrollmentsTab({
           onValueChange={(v) => setEmployeeId(v ?? "")}
         >
           <SelectTrigger className="w-56">
-            <SelectValue placeholder="Choose an employee" />
+            <SelectValue placeholder={t("chooseEmployee")} />
           </SelectTrigger>
           <SelectContent>
             {employees.map((e) => (
@@ -542,7 +557,7 @@ function EnrollmentsTab({
           </SelectContent>
         </Select>
         <Button onClick={handleEnroll} disabled={!planId || !employeeId || isPending}>
-          Enroll
+          {t("enroll")}
         </Button>
       </div>
 
@@ -550,12 +565,12 @@ function EnrollmentsTab({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Plan</TableHead>
-              <TableHead>Coverage</TableHead>
-              <TableHead>Enrolled</TableHead>
-              <TableHead>Usage</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("plan")}</TableHead>
+              <TableHead>{t("coverage")}</TableHead>
+              <TableHead>{t("enrolledCol")}</TableHead>
+              <TableHead>{t("usage")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-24" />
             </TableRow>
           </TableHeader>
@@ -565,8 +580,8 @@ function EnrollmentsTab({
                 <TableCell colSpan={7}>
                   <EmptyState
                     icon={HeartPulse}
-                    title="No enrollments yet"
-                    description="Enroll an employee above, or they can self-enroll from their Benefits page."
+                    title={t("noEnrollmentsTitle")}
+                    description={t("noEnrollmentsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -577,16 +592,19 @@ function EnrollmentsTab({
                     {e.employee?.full_name ?? e.employee?.email ?? "—"}
                   </TableCell>
                   <TableCell>{e.plan?.name ?? "—"}</TableCell>
-                  <TableCell className="text-muted-foreground capitalize">{e.coverage_level}</TableCell>
+                  <TableCell className="text-muted-foreground">{tCoverage(e.coverage_level)}</TableCell>
                   <TableCell className="text-muted-foreground">{formatDate(e.enrolled_date)}</TableCell>
                   <TableCell className="text-muted-foreground">
                     {e.plan?.annual_limit != null
-                      ? `${formatMoney(usedByEnrollment[e.id] ?? 0)} of ${formatMoney(e.plan.annual_limit)}`
+                      ? t("usedOf", {
+                          used: formatMoney(usedByEnrollment[e.id] ?? 0),
+                          total: formatMoney(e.plan.annual_limit),
+                        })
                       : "—"}
                   </TableCell>
                   <TableCell>
                     <Badge variant={ENROLLMENT_STATUS_BADGE_VARIANT[e.status]}>
-                      {BENEFIT_ENROLLMENT_STATUS_LABELS[e.status]}
+                      {tEnrollStatus(e.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -597,7 +615,7 @@ function EnrollmentsTab({
                         disabled={isPending}
                         onClick={() => handleTerminate(e.id)}
                       >
-                        Terminate
+                        {t("terminate")}
                       </Button>
                     )}
                   </TableCell>

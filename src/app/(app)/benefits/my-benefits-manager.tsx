@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { HeartPulse, Pencil, Send, Trash2, Undo2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -41,17 +42,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  BENEFIT_CLAIM_STATUS_LABELS,
-  BENEFIT_COVERAGE_LEVEL_LABELS,
-  BENEFIT_ENROLLMENT_STATUS_LABELS,
-  BENEFIT_PLAN_TYPE_LABELS,
-  type BenefitClaim,
-  type BenefitClaimStatus,
-  type BenefitCoverageLevel,
-  type BenefitEnrollment,
-  type BenefitEnrollmentStatus,
-  type BenefitPlan,
+import type {
+  BenefitClaim,
+  BenefitClaimStatus,
+  BenefitCoverageLevel,
+  BenefitEnrollment,
+  BenefitEnrollmentStatus,
+  BenefitPlan,
 } from "@/lib/types/benefit";
 import { benefitClaimSchema, type BenefitClaimInput } from "@/lib/validations/benefit";
 import type { VariantProps } from "class-variance-authority";
@@ -106,6 +103,12 @@ export function MyBenefitsManager({
   claims: BenefitClaim[];
   usedByEnrollment: Record<string, number>;
 }) {
+  const t = useTranslations("modules.benefits");
+  const tc = useTranslations("common");
+  const tType = useTranslations("statusLabels.benefitPlanType");
+  const tEnrollStatus = useTranslations("statusLabels.benefitEnrollmentStatus");
+  const tCoverage = useTranslations("statusLabels.benefitCoverageLevel");
+  const tClaimStatus = useTranslations("statusLabels.expense");
   const [coverageDialog, setCoverageDialog] = useState<{
     plan: BenefitPlan;
     enrollment: BenefitEnrollment | null;
@@ -136,7 +139,7 @@ export function MyBenefitsManager({
     startTransition(async () => {
       const result = await waiveOwnEnrollment(enrollmentId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Coverage waived");
+      else toast.success(t("coverageWaived"));
     });
   }
 
@@ -144,7 +147,7 @@ export function MyBenefitsManager({
     startTransition(async () => {
       const result = await resumeOwnEnrollment(enrollmentId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Enrollment resumed");
+      else toast.success(t("enrollmentResumed"));
     });
   }
 
@@ -152,7 +155,7 @@ export function MyBenefitsManager({
     startTransition(async () => {
       const result = await terminateOwnEnrollment(enrollmentId);
       if ("error" in result) toast.error(result.error);
-      else toast.success("Coverage terminated");
+      else toast.success(t("coverageTerminated"));
     });
   }
 
@@ -162,10 +165,10 @@ export function MyBenefitsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Plan</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Your monthly cost</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("plan")}</TableHead>
+              <TableHead>{tc("type")}</TableHead>
+              <TableHead>{t("yourMonthlyCost")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-64" />
             </TableRow>
           </TableHeader>
@@ -175,8 +178,8 @@ export function MyBenefitsManager({
                 <TableCell colSpan={5}>
                   <EmptyState
                     icon={HeartPulse}
-                    title="No benefit plans available"
-                    description="Your company hasn't published any benefit plans yet."
+                    title={t("noPlansAvailableTitle")}
+                    description={t("noPlansAvailableDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -187,7 +190,7 @@ export function MyBenefitsManager({
                   <TableRow key={plan.id}>
                     <TableCell className="font-medium">{plan.name}</TableCell>
                     <TableCell className="text-muted-foreground">
-                      {BENEFIT_PLAN_TYPE_LABELS[plan.type]}
+                      {tType(plan.type)}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {formatMoney(plan.employee_cost)}/mo
@@ -197,23 +200,25 @@ export function MyBenefitsManager({
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <Badge variant={STATUS_BADGE_VARIANT[enrollment.status]}>
-                              {BENEFIT_ENROLLMENT_STATUS_LABELS[enrollment.status]}
+                              {tEnrollStatus(enrollment.status)}
                             </Badge>
                             {enrollment.status === "enrolled" && (
                               <span className="text-xs text-muted-foreground">
-                                {BENEFIT_COVERAGE_LEVEL_LABELS[enrollment.coverage_level]}
+                                {tCoverage(enrollment.coverage_level)}
                               </span>
                             )}
                           </div>
                           {enrollment.status === "enrolled" && plan.annual_limit !== null && (
                             <p className="text-xs text-muted-foreground">
-                              {formatMoney(usedByEnrollment[enrollment.id] ?? 0)} of{" "}
-                              {formatMoney(plan.annual_limit)} used
+                              {t("usedOf", {
+                                used: formatMoney(usedByEnrollment[enrollment.id] ?? 0),
+                                total: formatMoney(plan.annual_limit),
+                              })}
                             </p>
                           )}
                         </div>
                       ) : (
-                        <span className="text-sm text-muted-foreground">Not enrolled</span>
+                        <span className="text-sm text-muted-foreground">{t("notEnrolled")}</span>
                       )}
                     </TableCell>
                     <TableCell className="space-x-2">
@@ -223,7 +228,7 @@ export function MyBenefitsManager({
                           disabled={isPending}
                           onClick={() => setCoverageDialog({ plan, enrollment: null })}
                         >
-                          Enroll
+                          {t("enroll")}
                         </Button>
                       )}
                       {enrollment?.status === "enrolled" && (
@@ -234,7 +239,7 @@ export function MyBenefitsManager({
                             disabled={isPending}
                             onClick={() => setCoverageDialog({ plan, enrollment })}
                           >
-                            Change coverage
+                            {t("changeCoverage")}
                           </Button>
                           <Button
                             variant="outline"
@@ -242,7 +247,7 @@ export function MyBenefitsManager({
                             disabled={isPending}
                             onClick={() => handleWaive(enrollment.id)}
                           >
-                            Waive
+                            {t("waive")}
                           </Button>
                           <Button
                             variant="ghost"
@@ -250,7 +255,7 @@ export function MyBenefitsManager({
                             disabled={isPending}
                             onClick={() => handleTerminate(enrollment.id)}
                           >
-                            Terminate
+                            {t("terminate")}
                           </Button>
                         </>
                       )}
@@ -261,7 +266,7 @@ export function MyBenefitsManager({
                             disabled={isPending}
                             onClick={() => handleResume(enrollment.id)}
                           >
-                            Resume
+                            {t("resume")}
                           </Button>
                           <Button
                             variant="ghost"
@@ -269,7 +274,7 @@ export function MyBenefitsManager({
                             disabled={isPending}
                             onClick={() => handleTerminate(enrollment.id)}
                           >
-                            Terminate
+                            {t("terminate")}
                           </Button>
                         </>
                       )}
@@ -291,9 +296,9 @@ export function MyBenefitsManager({
       )}
 
       <div className="flex items-center justify-between pt-4">
-        <h2 className="text-lg font-medium">My Claims</h2>
+        <h2 className="text-lg font-medium">{t("myClaims")}</h2>
         <Button onClick={openNewClaim} disabled={enrolledPlans.length === 0}>
-          New claim
+          {t("newClaim")}
         </Button>
       </div>
 
@@ -301,11 +306,11 @@ export function MyBenefitsManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Plan</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("plan")}</TableHead>
+              <TableHead>{t("date")}</TableHead>
+              <TableHead>{t("amount")}</TableHead>
+              <TableHead>{t("description")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-32" />
             </TableRow>
           </TableHeader>
@@ -315,8 +320,8 @@ export function MyBenefitsManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={HeartPulse}
-                    title="No claims yet"
-                    description="Submit a claim once you've used a benefit and it'll show up here."
+                    title={t("noClaimsTitle")}
+                    description={t("noClaimsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -336,7 +341,7 @@ export function MyBenefitsManager({
                     </TableCell>
                     <TableCell>
                       <Badge variant={CLAIM_STATUS_BADGE_VARIANT[claim.status]}>
-                        {BENEFIT_CLAIM_STATUS_LABELS[claim.status]}
+                        {tClaimStatus(claim.status)}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -358,7 +363,7 @@ export function MyBenefitsManager({
                                 startTransition(async () => {
                                   const result = await submitBenefitClaim(claim.id);
                                   if ("error" in result) toast.error(result.error);
-                                  else toast.success("Claim submitted");
+                                  else toast.success(t("claimSubmitted"));
                                 })
                               }
                             >
@@ -382,7 +387,7 @@ export function MyBenefitsManager({
                               startTransition(async () => {
                                 const result = await withdrawBenefitClaim(claim.id);
                                 if ("error" in result) toast.error(result.error);
-                                else toast.success("Claim withdrawn to draft");
+                                else toast.success(t("claimWithdrawn"));
                               })
                             }
                           >
@@ -411,14 +416,14 @@ export function MyBenefitsManager({
       <Dialog open={!!deletingClaim} onOpenChange={(open) => !open && setDeletingClaim(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete claim</DialogTitle>
+            <DialogTitle>{t("deleteClaim")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Delete this draft claim? This can&apos;t be undone.
+            {t("deleteClaimConfirm")}
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingClaim(null)} disabled={isPending}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -430,13 +435,13 @@ export function MyBenefitsManager({
                   if ("error" in result) {
                     toast.error(result.error);
                   } else {
-                    toast.success("Claim deleted");
+                    toast.success(t("claimDeleted"));
                     setDeletingClaim(null);
                   }
                 })
               }
             >
-              Delete
+              {tc("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -458,6 +463,8 @@ function ClaimFormDialog({
   enrolledPlans: BenefitPlan[];
   enrollmentByPlan: Map<string, BenefitEnrollment>;
 }) {
+  const t = useTranslations("modules.benefits");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const planItems = Object.fromEntries(
@@ -481,7 +488,7 @@ function ClaimFormDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(submit ? "Claim submitted" : "Draft saved");
+      toast.success(submit ? t("claimSubmitted") : t("draftSaved"));
       onOpenChange(false);
     });
   }
@@ -490,7 +497,7 @@ function ClaimFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{claim ? "Edit claim" : "New claim"}</DialogTitle>
+          <DialogTitle>{claim ? t("editClaim") : t("newClaimTitle")}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form className="space-y-4">
@@ -499,7 +506,7 @@ function ClaimFormDialog({
               name="enrollment_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Plan</FormLabel>
+                  <FormLabel>{t("plan")}</FormLabel>
                   <Select
                     items={planItems}
                     value={field.value}
@@ -508,7 +515,7 @@ function ClaimFormDialog({
                   >
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Choose a plan" />
+                        <SelectValue placeholder={t("choosePlan")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -529,7 +536,7 @@ function ClaimFormDialog({
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount</FormLabel>
+                    <FormLabel>{t("amount")}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -548,7 +555,7 @@ function ClaimFormDialog({
                 name="claim_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Date</FormLabel>
+                    <FormLabel>{t("date")}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -562,7 +569,7 @@ function ClaimFormDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <FormLabel>{t("descriptionOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -577,14 +584,14 @@ function ClaimFormDialog({
                 disabled={isPending}
                 onClick={form.handleSubmit((values) => submitForm(values, false))}
               >
-                Save as draft
+                {t("saveAsDraft")}
               </Button>
               <Button
                 type="button"
                 disabled={isPending}
                 onClick={form.handleSubmit((values) => submitForm(values, true))}
               >
-                {isPending ? "Saving..." : "Save & submit"}
+                {isPending ? tc("saving") : t("saveAndSubmit")}
               </Button>
             </DialogFooter>
           </form>
@@ -603,6 +610,9 @@ function CoverageDialog({
   enrollment: BenefitEnrollment | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.benefits");
+  const tc = useTranslations("common");
+  const tCoverage = useTranslations("statusLabels.benefitCoverageLevel");
   const [coverageLevel, setCoverageLevel] = useState<BenefitCoverageLevel>(
     enrollment?.coverage_level ?? "individual",
   );
@@ -617,7 +627,7 @@ function CoverageDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(enrollment ? "Coverage updated" : "Enrolled");
+      toast.success(enrollment ? t("coverageUpdated") : t("enrolled"));
       onOpenChange(false);
     });
   }
@@ -626,12 +636,12 @@ function CoverageDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{enrollment ? "Change coverage" : `Enroll in ${plan.name}`}</DialogTitle>
+          <DialogTitle>{enrollment ? t("changeCoverage") : t("enrollInPlan", { plan: plan.name })}</DialogTitle>
         </DialogHeader>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Coverage level</label>
+          <label className="text-sm font-medium">{t("coverageLevel")}</label>
           <Select
-            items={BENEFIT_COVERAGE_LEVEL_LABELS}
+            items={{ individual: tCoverage("individual"), family: tCoverage("family") }}
             value={coverageLevel}
             onValueChange={(v) => setCoverageLevel((v as BenefitCoverageLevel) ?? "individual")}
           >
@@ -639,14 +649,14 @@ function CoverageDialog({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="individual">Individual</SelectItem>
-              <SelectItem value="family">Family</SelectItem>
+              <SelectItem value="individual">{tCoverage("individual")}</SelectItem>
+              <SelectItem value="family">{tCoverage("family")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <DialogFooter>
           <Button onClick={handleSave} disabled={isPending}>
-            {isPending ? "Saving..." : enrollment ? "Save changes" : "Enroll"}
+            {isPending ? tc("saving") : enrollment ? tc("saveChanges") : t("enroll")}
           </Button>
         </DialogFooter>
       </DialogContent>

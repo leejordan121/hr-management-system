@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, HeartPulse, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -33,7 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { BENEFIT_CLAIM_STATUS_LABELS, type BenefitClaimStatus } from "@/lib/types/benefit";
+import type { BenefitClaimStatus } from "@/lib/types/benefit";
 import {
   benefitClaimReviewSchema,
   type BenefitClaimReviewInput,
@@ -71,6 +72,10 @@ export function BenefitClaimsReviewManager({
   claims: ReviewClaimRow[];
   approvedByEnrollment: Record<string, number>;
 }) {
+  const t = useTranslations("modules.benefits.review");
+  const tb = useTranslations("modules.benefits");
+  const tc = useTranslations("common");
+  const tClaimStatus = useTranslations("statusLabels.expense");
   const [reviewing, setReviewing] = useState<{
     claim: ReviewClaimRow;
     action: "approved" | "rejected";
@@ -85,11 +90,11 @@ export function BenefitClaimsReviewManager({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>Plan</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{tb("plan")}</TableHead>
+              <TableHead>{tb("date")}</TableHead>
+              <TableHead>{tb("amount")}</TableHead>
+              <TableHead>{tc("status")}</TableHead>
               <TableHead className="w-24" />
             </TableRow>
           </TableHeader>
@@ -99,8 +104,8 @@ export function BenefitClaimsReviewManager({
                 <TableCell colSpan={6}>
                   <EmptyState
                     icon={HeartPulse}
-                    title="No claims yet"
-                    description="Submitted benefit claims from the company will show up here."
+                    title={t("noClaimsTitle")}
+                    description={t("noClaimsDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -119,7 +124,7 @@ export function BenefitClaimsReviewManager({
                   <TableCell>{formatMoney(claim.amount)}</TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[claim.status]}>
-                      {BENEFIT_CLAIM_STATUS_LABELS[claim.status]}
+                      {tClaimStatus(claim.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -173,6 +178,8 @@ function ReviewDialog({
   approvedSoFar: number;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("modules.benefits.review");
+  const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   const form = useForm({
@@ -187,7 +194,7 @@ function ReviewDialog({
         toast.error(result.error);
         return;
       }
-      toast.success(action === "approved" ? "Claim approved" : "Claim rejected");
+      toast.success(action === "approved" ? t("claimApproved") : t("claimRejected"));
       onOpenChange(false);
     });
   }
@@ -201,10 +208,10 @@ function ReviewDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{action === "approved" ? "Approve" : "Reject"} benefit claim</DialogTitle>
+          <DialogTitle>{action === "approved" ? t("approveBenefitClaim") : t("rejectBenefitClaim")}</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          {employeeName} · {claim.benefit_enrollments?.benefit_plans?.name ?? "Benefit"} ·{" "}
+          {employeeName} · {claim.benefit_enrollments?.benefit_plans?.name ?? t("benefit")} ·{" "}
           {formatDate(claim.claim_date)} · {formatMoney(claim.amount)}
         </p>
         {claim.description && (
@@ -212,8 +219,8 @@ function ReviewDialog({
         )}
         {limit !== null && (
           <p className={`text-sm ${overLimit ? "font-medium text-destructive" : "text-muted-foreground"}`}>
-            Approving would bring usage to {formatMoney(wouldBeUsed)} of {formatMoney(limit)}
-            {overLimit ? " — over the plan's annual limit." : "."}
+            {t("approvingWouldBring", { used: formatMoney(wouldBeUsed), limit: formatMoney(limit) })}
+            {overLimit ? t("overLimit") : "."}
           </p>
         )}
         <Form {...form}>
@@ -223,7 +230,7 @@ function ReviewDialog({
               name="review_notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (optional)</FormLabel>
+                  <FormLabel>{t("notesOptional")}</FormLabel>
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -237,7 +244,7 @@ function ReviewDialog({
                 variant={action === "rejected" ? "destructive" : "default"}
                 disabled={isPending}
               >
-                {isPending ? "Saving..." : action === "approved" ? "Approve" : "Reject"}
+                {isPending ? tc("saving") : action === "approved" ? t("approve") : t("reject")}
               </Button>
             </DialogFooter>
           </form>
