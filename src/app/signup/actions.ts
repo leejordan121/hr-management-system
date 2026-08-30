@@ -58,6 +58,24 @@ export async function signUpCompany(input: unknown): Promise<SignupResult> {
   const userId = signUpData.user?.id;
   if (!userId) return { error: "Could not create your account. Please try again." };
 
+  // signUp() ran on a separate connection (the cookie-bound anon client)
+  // from adminClient's service-role connection below. handle_new_user()
+  // creates the bare profiles row in the SAME transaction as the
+  // auth.users insert, so polling for that row here is a reliable "has the
+  // new user actually committed yet" fence -- without it, the very next
+  // insert into companies (referencing this same userId as created_by) can
+  // occasionally run before that transaction is visible to adminClient,
+  // failing with a foreign key violation on a brand-new signup.
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const { data: newProfile } = await adminClient
+      .from("profiles")
+      .select("id")
+      .eq("id", userId)
+      .maybeSingle();
+    if (newProfile) break;
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+
   const { data: company, error: companyError } = await adminClient
     .from("companies")
     .insert({ name: companyName, slug, created_by: userId })
