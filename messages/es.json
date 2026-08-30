@@ -937,7 +937,10 @@
       "approveRequestTitle": "Aprobar solicitud",
       "rejectRequestTitle": "Rechazar solicitud",
       "titlePlaceholder": "Reemitir mi tarjeta de identificación",
-      "reviewedOn": "Revisado el {date}"
+      "reviewedOn": "Revisado el {date}",
+      "searchEmployeePlaceholder": "Buscar empleado...",
+      "noMatchesTitle": "Sin resultados",
+      "noMatchesDescription": "Ninguna solicitud coincide con esa búsqueda."
     },
     "helpdesk": {
       "newTicket": "Nuevo ticket",

@@ -937,7 +937,10 @@
       "approveRequestTitle": "Approuver la demande",
       "rejectRequestTitle": "Rejeter la demande",
       "titlePlaceholder": "Réémettre ma carte d'identité",
-      "reviewedOn": "Examiné le {date}"
+      "reviewedOn": "Examiné le {date}",
+      "searchEmployeePlaceholder": "Rechercher un employé...",
+      "noMatchesTitle": "Aucun résultat",
+      "noMatchesDescription": "Aucune demande ne correspond à cette recherche."
     },
     "helpdesk": {
       "newTicket": "Nouveau ticket",

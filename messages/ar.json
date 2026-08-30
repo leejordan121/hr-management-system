@@ -937,7 +937,10 @@
       "approveRequestTitle": "الموافقة على الطلب",
       "rejectRequestTitle": "رفض الطلب",
       "titlePlaceholder": "إعادة إصدار بطاقة هويتي",
-      "reviewedOn": "تمت المراجعة في {date}"
+      "reviewedOn": "تمت المراجعة في {date}",
+      "searchEmployeePlaceholder": "ابحث عن موظف...",
+      "noMatchesTitle": "لا توجد نتائج",
+      "noMatchesDescription": "لا توجد طلبات تطابق هذا البحث."
     },
     "helpdesk": {
       "newTicket": "تذكرة جديدة",

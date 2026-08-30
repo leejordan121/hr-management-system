@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Inbox, X } from "lucide-react";
+import { Check, Inbox, Search, SearchX, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -65,16 +66,37 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
     action: "approved" | "rejected";
   } | null>(null);
   const [viewing, setViewing] = useState<ReviewRequestRow | null>(null);
+  const [search, setSearch] = useState("");
   const t = useTranslations("modules.employeeRequests");
   const tc = useTranslations("common");
   const tsType = useTranslations("statusLabels.employeeRequestType");
   const tsStatus = useTranslations("statusLabels.employeeRequestStatus");
 
-  const reviewable = requests.filter((r) => r.status === "submitted");
-  const rest = requests.filter((r) => r.status !== "submitted");
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return requests;
+    return requests.filter((r) => {
+      const name = r.employee?.full_name?.toLowerCase() ?? "";
+      const email = r.employee?.email?.toLowerCase() ?? "";
+      return name.includes(query) || email.includes(query);
+    });
+  }, [requests, search]);
+
+  const reviewable = filtered.filter((r) => r.status === "submitted");
+  const rest = filtered.filter((r) => r.status !== "submitted");
 
   return (
     <div className="space-y-4">
+      <div className="relative w-64">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder={t("searchEmployeePlaceholder")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-8"
+        />
+      </div>
+
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
@@ -88,14 +110,22 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
             </TableRow>
           </TableHeader>
           <TableBody>
-            {requests.length === 0 ? (
+            {filtered.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6}>
-                  <EmptyState
-                    icon={Inbox}
-                    title={t("noRequests")}
-                    description={t("reviewNoRequestsDescription")}
-                  />
+                  {requests.length === 0 ? (
+                    <EmptyState
+                      icon={Inbox}
+                      title={t("noRequests")}
+                      description={t("reviewNoRequestsDescription")}
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={SearchX}
+                      title={t("noMatchesTitle")}
+                      description={t("noMatchesDescription")}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (

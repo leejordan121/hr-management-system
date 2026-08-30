@@ -937,7 +937,10 @@
       "approveRequestTitle": "Approve request",
       "rejectRequestTitle": "Reject request",
       "titlePlaceholder": "Reissue my ID card",
-      "reviewedOn": "Reviewed on {date}"
+      "reviewedOn": "Reviewed on {date}",
+      "searchEmployeePlaceholder": "Search employee...",
+      "noMatchesTitle": "No matches",
+      "noMatchesDescription": "No requests match that search."
     },
     "helpdesk": {
       "newTicket": "New ticket",
