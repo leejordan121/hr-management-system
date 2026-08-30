@@ -764,7 +764,8 @@
       "notesOptional": "ملاحظات (اختياري)",
       "leaveRequestApproved": "تمت الموافقة على طلب الإجازة",
       "leaveRequestRejected": "تم رفض طلب الإجازة",
-      "dayCount": "{count, plural, one {# يوم} other {# أيام}}"
+      "dayCount": "{count, plural, one {# يوم} other {# أيام}}",
+      "employeeId": "معرف الموظف"
     },
     "documents": {
       "expiry": "تاريخ الانتهاء",
@@ -793,7 +794,8 @@
       "rejectExpenseTitle": "رفض المصروف",
       "expenseApproved": "تمت الموافقة على المصروف",
       "expenseRejected": "تم رفض المصروف",
-      "draftSaved": "تم حفظ المسودة"
+      "draftSaved": "تم حفظ المسودة",
+      "employeeId": "معرف الموظف"
     },
     "payslips": {
       "period": "الفترة",
@@ -943,7 +945,8 @@
       "reviewedOn": "تمت المراجعة في {date}",
       "searchEmployeePlaceholder": "ابحث عن موظف...",
       "noMatchesTitle": "لا توجد نتائج",
-      "noMatchesDescription": "لا توجد طلبات تطابق هذا البحث."
+      "noMatchesDescription": "لا توجد طلبات تطابق هذا البحث.",
+      "employeeId": "معرف الموظف"
     },
     "helpdesk": {
       "newTicket": "تذكرة جديدة",
@@ -1085,7 +1088,8 @@
       "checklistAssetsReturned": "تم إرجاع ممتلكات الشركة",
       "checklistAccessRevoked": "تم إلغاء صلاحيات الوصول للنظام",
       "checklistFinalSettlementProcessed": "تمت معالجة التسوية النهائية",
-      "checklistExitInterviewCompleted": "تم إجراء مقابلة إنهاء الخدمة"
+      "checklistExitInterviewCompleted": "تم إجراء مقابلة إنهاء الخدمة",
+      "employeeId": "معرف الموظف"
     },
     "onboarding": {
       "joiningDate": "تاريخ الانضمام",
@@ -1099,7 +1103,8 @@
       "nothingAwaiting": "لا يوجد شيء بانتظار موافقتك",
       "nothingAwaitingDescription": "ستظهر هنا الطلبات التي تحتاج إلى موافقتك عبر الإجازات والمصروفات وإنهاء الخدمة وسجلات الوقت.",
       "decisionApproved": "تمت الموافقة",
-      "decisionRejected": "تم الرفض"
+      "decisionRejected": "تم الرفض",
+      "employeeId": "معرف الموظف"
     },
     "calendar": {
       "today": "اليوم",
@@ -1158,7 +1163,8 @@
         "deduction": "خصم",
         "fixedAmount": "مبلغ ثابت",
         "percentOfBasic": "% من الراتب الأساسي",
-        "structureSaved": "تم حفظ هيكل الراتب"
+        "structureSaved": "تم حفظ هيكل الراتب",
+        "employeeId": "معرف الموظف"
       },
       "payRuns": {
         "newPayRun": "دورة رواتب جديدة",
@@ -2165,7 +2171,8 @@
         "approve": "موافقة",
         "reject": "رفض",
         "entryApproved": "تمت الموافقة على سجل الوقت",
-        "entryRejected": "تم رفض سجل الوقت"
+        "entryRejected": "تم رفض سجل الوقت",
+        "employeeId": "معرف الموظف"
       }
     },
     "referrals": {
@@ -2324,7 +2331,8 @@
         "claimRejected": "تم رفض المطالبة",
         "approvingWouldBring": "ستؤدي الموافقة إلى رفع الاستخدام إلى {used} من {limit}",
         "overLimit": " — يتجاوز الحد السنوي للخطة.",
-        "benefit": "الميزة"
+        "benefit": "الميزة",
+        "employeeId": "معرف الموظف"
       }
     },
     "security": {

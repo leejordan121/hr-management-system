@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Clock, X } from "lucide-react";
+import { Check, Clock, Search, SearchX, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -70,17 +71,40 @@ export function TimeEntriesReviewManager({ entries }: { entries: ReviewTimeEntry
     entry: ReviewTimeEntryRow;
     action: "approved" | "rejected";
   } | null>(null);
+  const [search, setSearch] = useState("");
 
-  const reviewable = entries.filter((e) => e.status === "submitted");
-  const rest = entries.filter((e) => e.status !== "submitted");
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return entries;
+    return entries.filter((e) => {
+      const name = e.employee?.full_name?.toLowerCase() ?? "";
+      const email = e.employee?.email?.toLowerCase() ?? "";
+      const employeeNumber = e.employee?.employee_number?.toLowerCase() ?? "";
+      return name.includes(query) || email.includes(query) || employeeNumber.includes(query);
+    });
+  }, [entries, search]);
+
+  const reviewable = filtered.filter((e) => e.status === "submitted");
+  const rest = filtered.filter((e) => e.status !== "submitted");
 
   return (
     <div className="space-y-4">
+      <div className="relative w-64">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder={tc("searchEmployeePlaceholder")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-8"
+        />
+      </div>
+
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>{t("employee")}</TableHead>
+              <TableHead>{t("employeeId")}</TableHead>
               <TableHead>{tTask("date")}</TableHead>
               <TableHead>{tTask("task")}</TableHead>
               <TableHead>{tTask("hours")}</TableHead>
@@ -89,14 +113,22 @@ export function TimeEntriesReviewManager({ entries }: { entries: ReviewTimeEntry
             </TableRow>
           </TableHeader>
           <TableBody>
-            {entries.length === 0 ? (
+            {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6}>
-                  <EmptyState
-                    icon={Clock}
-                    title={t("noEntriesTitle")}
-                    description={t("noEntriesDescription")}
-                  />
+                <TableCell colSpan={7}>
+                  {entries.length === 0 ? (
+                    <EmptyState
+                      icon={Clock}
+                      title={t("noEntriesTitle")}
+                      description={t("noEntriesDescription")}
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={SearchX}
+                      title={tc("noMatchesTitle")}
+                      description={tc("noMatchesDescription")}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
@@ -104,6 +136,9 @@ export function TimeEntriesReviewManager({ entries }: { entries: ReviewTimeEntry
                 <TableRow key={entry.id}>
                   <TableCell className="font-medium">
                     {entry.employee?.full_name ?? entry.employee?.email ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {entry.employee?.employee_number ?? "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatDate(entry.entry_date)}

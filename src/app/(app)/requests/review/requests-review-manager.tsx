@@ -103,6 +103,7 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
           <TableHeader>
             <TableRow>
               <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("employeeId")}</TableHead>
               <TableHead>{tc("type")}</TableHead>
               <TableHead>{tc("title")}</TableHead>
               <TableHead>{t("submittedDate")}</TableHead>
@@ -113,7 +114,7 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6}>
+                <TableCell colSpan={7}>
                   {requests.length === 0 ? (
                     <EmptyState
                       icon={Inbox}
@@ -138,6 +139,9 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
                 >
                   <TableCell className="font-medium">
                     {request.employee?.full_name ?? request.employee?.email ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {request.employee?.employee_number ?? "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {tsType(request.request_type)}

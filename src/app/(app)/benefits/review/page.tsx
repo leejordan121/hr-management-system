@@ -9,7 +9,7 @@ import type { BenefitClaim } from "@/lib/types/benefit";
 import { BenefitClaimsReviewManager } from "./benefit-claims-review-manager";
 
 export type ReviewClaimRow = BenefitClaim & {
-  employee: { full_name: string | null; email: string } | null;
+  employee: { full_name: string | null; email: string; employee_number: string | null } | null;
   benefit_enrollments: { benefit_plans: { name: string; annual_limit: number | null } | null } | null;
 };
 
@@ -24,7 +24,7 @@ export default async function BenefitClaimsReviewPage() {
   const { data: claims } = await supabase
     .from("benefit_claims")
     .select(
-      "*, employee:profiles!benefit_claims_employee_id_fkey(full_name, email), benefit_enrollments(benefit_plans(name, annual_limit))",
+      "*, employee:profiles!benefit_claims_employee_id_fkey(full_name, email, employee_number), benefit_enrollments(benefit_plans(name, annual_limit))",
     )
     .eq("company_id", profile.company_id)
     .order("status", { ascending: true })

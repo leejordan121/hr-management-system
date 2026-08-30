@@ -10,7 +10,7 @@ import { TeamExpensesManager } from "./team-expenses-manager";
 
 type TeamExpenseRow = Expense & {
   expense_categories: { name: string } | null;
-  profiles: { full_name: string | null; email: string } | null;
+  profiles: { full_name: string | null; email: string; employee_number: string | null } | null;
 };
 
 export default async function TeamExpensesPage() {
@@ -34,7 +34,7 @@ export default async function TeamExpensesPage() {
   const { data: expenses } = await supabase
     .from("expenses")
     .select(
-      "*, expense_categories(name), profiles!expenses_employee_id_fkey(full_name, email)",
+      "*, expense_categories(name), profiles!expenses_employee_id_fkey(full_name, email, employee_number)",
     )
     .eq("company_id", profile.company_id)
     .neq("status", "draft")

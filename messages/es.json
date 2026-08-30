@@ -764,7 +764,8 @@
       "notesOptional": "Notas (opcional)",
       "leaveRequestApproved": "Solicitud de permiso aprobada",
       "leaveRequestRejected": "Solicitud de permiso rechazada",
-      "dayCount": "{count, plural, one {# día} other {# días}}"
+      "dayCount": "{count, plural, one {# día} other {# días}}",
+      "employeeId": "ID de empleado"
     },
     "documents": {
       "expiry": "Vencimiento",
@@ -793,7 +794,8 @@
       "rejectExpenseTitle": "Rechazar gasto",
       "expenseApproved": "Gasto aprobado",
       "expenseRejected": "Gasto rechazado",
-      "draftSaved": "Borrador guardado"
+      "draftSaved": "Borrador guardado",
+      "employeeId": "ID de empleado"
     },
     "payslips": {
       "period": "Periodo",
@@ -943,7 +945,8 @@
       "reviewedOn": "Revisado el {date}",
       "searchEmployeePlaceholder": "Buscar empleado...",
       "noMatchesTitle": "Sin resultados",
-      "noMatchesDescription": "Ninguna solicitud coincide con esa búsqueda."
+      "noMatchesDescription": "Ninguna solicitud coincide con esa búsqueda.",
+      "employeeId": "ID de empleado"
     },
     "helpdesk": {
       "newTicket": "Nuevo ticket",
@@ -1085,7 +1088,8 @@
       "checklistAssetsReturned": "Activos de la empresa devueltos",
       "checklistAccessRevoked": "Acceso al sistema revocado",
       "checklistFinalSettlementProcessed": "Liquidación final procesada",
-      "checklistExitInterviewCompleted": "Entrevista de salida completada"
+      "checklistExitInterviewCompleted": "Entrevista de salida completada",
+      "employeeId": "ID de empleado"
     },
     "onboarding": {
       "joiningDate": "Fecha de incorporación",
@@ -1099,7 +1103,8 @@
       "nothingAwaiting": "Nada pendiente de tu aprobación",
       "nothingAwaitingDescription": "Las solicitudes que requieren tu aprobación en Permisos, Gastos, Bajas y Registros de horas aparecerán aquí.",
       "decisionApproved": "Aprobado",
-      "decisionRejected": "Rechazado"
+      "decisionRejected": "Rechazado",
+      "employeeId": "ID de empleado"
     },
     "calendar": {
       "today": "Hoy",
@@ -1158,7 +1163,8 @@
         "deduction": "deducción",
         "fixedAmount": "monto fijo",
         "percentOfBasic": "% del salario base",
-        "structureSaved": "Estructura salarial guardada"
+        "structureSaved": "Estructura salarial guardada",
+        "employeeId": "ID de empleado"
       },
       "payRuns": {
         "newPayRun": "Nueva nómina",
@@ -2165,7 +2171,8 @@
         "approve": "Aprobar",
         "reject": "Rechazar",
         "entryApproved": "Registro de tiempo aprobado",
-        "entryRejected": "Registro de tiempo rechazado"
+        "entryRejected": "Registro de tiempo rechazado",
+        "employeeId": "ID de empleado"
       }
     },
     "referrals": {
@@ -2324,7 +2331,8 @@
         "claimRejected": "Reclamo rechazado",
         "approvingWouldBring": "Aprobar llevaría el uso a {used} de {limit}",
         "overLimit": " — por encima del límite anual del plan.",
-        "benefit": "Beneficio"
+        "benefit": "Beneficio",
+        "employeeId": "ID de empleado"
       }
     },
     "security": {

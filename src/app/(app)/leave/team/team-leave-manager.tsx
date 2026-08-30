@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarCheck, Check, Download, X } from "lucide-react";
+import { CalendarCheck, Check, Download, Search, SearchX, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -55,7 +56,7 @@ const STATUS_BADGE_VARIANT: Record<LeaveRequestStatus, BadgeVariant> = {
 
 type TeamLeaveRequestRow = LeaveRequest & {
   leave_types: { name: string } | null;
-  profiles: { full_name: string | null; email: string } | null;
+  profiles: { full_name: string | null; email: string; employee_number: string | null } | null;
 };
 
 export function TeamLeaveManager({ requests }: { requests: TeamLeaveRequestRow[] }) {
@@ -63,9 +64,21 @@ export function TeamLeaveManager({ requests }: { requests: TeamLeaveRequestRow[]
     request: TeamLeaveRequestRow;
     action: "approved" | "rejected";
   } | null>(null);
+  const [search, setSearch] = useState("");
   const t = useTranslations("modules.leave");
   const tc = useTranslations("common");
   const ts = useTranslations("statusLabels.leave");
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return requests;
+    return requests.filter((r) => {
+      const name = r.profiles?.full_name?.toLowerCase() ?? "";
+      const email = r.profiles?.email?.toLowerCase() ?? "";
+      const employeeNumber = r.profiles?.employee_number?.toLowerCase() ?? "";
+      return name.includes(query) || email.includes(query) || employeeNumber.includes(query);
+    });
+  }, [requests, search]);
 
   async function handleViewAttachment(requestId: string) {
     const result = await getLeaveAttachmentUrl(requestId);
@@ -78,11 +91,22 @@ export function TeamLeaveManager({ requests }: { requests: TeamLeaveRequestRow[]
 
   return (
     <div className="space-y-4">
+      <div className="relative w-64">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder={tc("searchEmployeePlaceholder")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-8"
+        />
+      </div>
+
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("employeeId")}</TableHead>
               <TableHead>{t("leaveType")}</TableHead>
               <TableHead>{t("dates")}</TableHead>
               <TableHead>{t("days")}</TableHead>
@@ -91,21 +115,32 @@ export function TeamLeaveManager({ requests }: { requests: TeamLeaveRequestRow[]
             </TableRow>
           </TableHeader>
           <TableBody>
-            {requests.length === 0 ? (
+            {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6}>
-                  <EmptyState
-                    icon={CalendarCheck}
-                    title={t("noLeaveRequests")}
-                    description={t("noLeaveRequestsDescription")}
-                  />
+                <TableCell colSpan={7}>
+                  {requests.length === 0 ? (
+                    <EmptyState
+                      icon={CalendarCheck}
+                      title={t("noLeaveRequests")}
+                      description={t("noLeaveRequestsDescription")}
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={SearchX}
+                      title={tc("noMatchesTitle")}
+                      description={tc("noMatchesDescription")}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
-              requests.map((request) => (
+              filtered.map((request) => (
                 <TableRow key={request.id}>
                   <TableCell className="font-medium">
                     {request.profiles?.full_name ?? request.profiles?.email ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {request.profiles?.employee_number ?? "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {request.leave_types?.name ?? "—"}

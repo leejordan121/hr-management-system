@@ -9,7 +9,7 @@ import type { TimeEntry } from "@/lib/types/time-entry";
 import { TimeEntriesReviewManager } from "./time-entries-review-manager";
 
 export type ReviewTimeEntryRow = TimeEntry & {
-  employee: { full_name: string | null; email: string } | null;
+  employee: { full_name: string | null; email: string; employee_number: string | null } | null;
   task: { title: string } | null;
 };
 
@@ -24,7 +24,7 @@ export default async function TimeEntriesReviewPage() {
   const { data: entries } = await supabase
     .from("time_entries")
     .select(
-      "*, employee:profiles!time_entries_employee_id_fkey(full_name, email), task:tasks(title)",
+      "*, employee:profiles!time_entries_employee_id_fkey(full_name, email, employee_number), task:tasks(title)",
     )
     .eq("company_id", profile.company_id)
     .order("status", { ascending: true })

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Banknote, Check, Download, Receipt, X } from "lucide-react";
+import { Banknote, Check, Download, Receipt, Search, SearchX, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -25,6 +25,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -56,7 +57,7 @@ const STATUS_BADGE_VARIANT: Record<ExpenseStatus, BadgeVariant> = {
 
 type TeamExpenseRow = Expense & {
   expense_categories: { name: string } | null;
-  profiles: { full_name: string | null; email: string } | null;
+  profiles: { full_name: string | null; email: string; employee_number: string | null } | null;
 };
 
 export function TeamExpensesManager({
@@ -73,6 +74,7 @@ export function TeamExpensesManager({
     action: "approved" | "rejected";
   } | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [search, setSearch] = useState("");
   const t = useTranslations("modules.expenses");
   const tc = useTranslations("common");
   const ts = useTranslations("statusLabels.expense");
@@ -81,6 +83,17 @@ export function TeamExpensesManager({
     const formatter = new Intl.NumberFormat(undefined, { style: "currency", currency });
     return (amount: number) => formatter.format(amount);
   }, [currency]);
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return expenses;
+    return expenses.filter((e) => {
+      const name = e.profiles?.full_name?.toLowerCase() ?? "";
+      const email = e.profiles?.email?.toLowerCase() ?? "";
+      const employeeNumber = e.profiles?.employee_number?.toLowerCase() ?? "";
+      return name.includes(query) || email.includes(query) || employeeNumber.includes(query);
+    });
+  }, [expenses, search]);
 
   async function handleViewReceipt(expenseId: string) {
     const result = await getExpenseReceiptUrl(expenseId);
@@ -93,11 +106,22 @@ export function TeamExpensesManager({
 
   return (
     <div className="space-y-4">
+      <div className="relative w-64">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder={tc("searchEmployeePlaceholder")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-8"
+        />
+      </div>
+
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("employeeId")}</TableHead>
               <TableHead>{tc("category")}</TableHead>
               <TableHead>{tc("amount")}</TableHead>
               <TableHead>{tc("date")}</TableHead>
@@ -106,21 +130,32 @@ export function TeamExpensesManager({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {expenses.length === 0 ? (
+            {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6}>
-                  <EmptyState
-                    icon={Receipt}
-                    title={t("noExpensesToReview")}
-                    description={t("noExpensesToReviewDescription")}
-                  />
+                <TableCell colSpan={7}>
+                  {expenses.length === 0 ? (
+                    <EmptyState
+                      icon={Receipt}
+                      title={t("noExpensesToReview")}
+                      description={t("noExpensesToReviewDescription")}
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={SearchX}
+                      title={tc("noMatchesTitle")}
+                      description={tc("noMatchesDescription")}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
-              expenses.map((expense) => (
+              filtered.map((expense) => (
                 <TableRow key={expense.id}>
                   <TableCell className="font-medium">
                     {expense.profiles?.full_name ?? expense.profiles?.email ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {expense.profiles?.employee_number ?? "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {expense.expense_categories?.name ?? "—"}

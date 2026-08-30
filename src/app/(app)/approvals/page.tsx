@@ -10,7 +10,7 @@ import { PROFILE_CHANGE_FIELD_LABELS, type ProfileChangeRequest } from "@/lib/ty
 
 import { ApprovalsManager, type PendingApprovalRow } from "./approvals-manager";
 
-type EmployeeRef = { full_name: string | null; email: string } | null;
+type EmployeeRef = { full_name: string | null; email: string; employee_number: string | null } | null;
 
 export default async function ApprovalsPage() {
   const t = await getTranslations("pageTitles");
@@ -72,7 +72,7 @@ export default async function ApprovalsPage() {
         ? supabase
             .from("leave_requests")
             .select(
-              "id, start_date, end_date, days_count, leave_types(name), employee:profiles!leave_requests_employee_id_fkey(full_name, email)",
+              "id, start_date, end_date, days_count, leave_types(name), employee:profiles!leave_requests_employee_id_fkey(full_name, email, employee_number)",
             )
             .in("id", idsByType.leave_request)
         : Promise.resolve({ data: [] }),
@@ -80,7 +80,7 @@ export default async function ApprovalsPage() {
         ? supabase
             .from("expenses")
             .select(
-              "id, amount, expense_date, description, expense_categories(name), employee:profiles!expenses_employee_id_fkey(full_name, email)",
+              "id, amount, expense_date, description, expense_categories(name), employee:profiles!expenses_employee_id_fkey(full_name, email, employee_number)",
             )
             .in("id", idsByType.expense)
         : Promise.resolve({ data: [] }),
@@ -88,7 +88,7 @@ export default async function ApprovalsPage() {
         ? supabase
             .from("offboardings")
             .select(
-              "id, exit_type, last_working_day, employee:profiles!offboardings_employee_id_fkey(full_name, email)",
+              "id, exit_type, last_working_day, employee:profiles!offboardings_employee_id_fkey(full_name, email, employee_number)",
             )
             .in("id", idsByType.offboarding)
         : Promise.resolve({ data: [] }),
@@ -96,7 +96,7 @@ export default async function ApprovalsPage() {
         ? supabase
             .from("time_entries")
             .select(
-              "id, entry_date, hours, description, employee:profiles!time_entries_employee_id_fkey(full_name, email)",
+              "id, entry_date, hours, description, employee:profiles!time_entries_employee_id_fkey(full_name, email, employee_number)",
             )
             .in("id", idsByType.time_entry)
         : Promise.resolve({ data: [] }),
@@ -104,7 +104,7 @@ export default async function ApprovalsPage() {
         ? supabase
             .from("profile_change_requests")
             .select(
-              "id, field_name, old_value, new_value, employee:profiles!profile_change_requests_employee_id_fkey(full_name, email)",
+              "id, field_name, old_value, new_value, employee:profiles!profile_change_requests_employee_id_fkey(full_name, email, employee_number)",
             )
             .in("id", idsByType.profile_change)
         : Promise.resolve({ data: [] }),
@@ -112,7 +112,7 @@ export default async function ApprovalsPage() {
         ? supabase
             .from("employee_requests")
             .select(
-              "id, request_type, title, employee:profiles!employee_requests_employee_id_fkey(full_name, email)",
+              "id, request_type, title, employee:profiles!employee_requests_employee_id_fkey(full_name, email, employee_number)",
             )
             .in("id", idsByType.employee_request)
         : Promise.resolve({ data: [] }),
@@ -120,7 +120,7 @@ export default async function ApprovalsPage() {
         ? supabase
             .from("benefit_claims")
             .select(
-              "id, amount, claim_date, description, benefit_enrollments(benefit_plans(name)), employee:profiles!benefit_claims_employee_id_fkey(full_name, email)",
+              "id, amount, claim_date, description, benefit_enrollments(benefit_plans(name)), employee:profiles!benefit_claims_employee_id_fkey(full_name, email, employee_number)",
             )
             .in("id", idsByType.benefit_claim)
         : Promise.resolve({ data: [] }),
@@ -145,6 +145,7 @@ export default async function ApprovalsPage() {
       subjectType: "leave_request",
       subjectId: row.id,
       employeeName: employeeLabel(row.employee),
+      employeeNumber: row.employee?.employee_number ?? null,
       summary: `${row.leave_types?.name ?? "Leave"} · ${row.days_count}d · ${formatDate(row.start_date)}–${formatDate(row.end_date)}`,
     });
   }
@@ -161,6 +162,7 @@ export default async function ApprovalsPage() {
       subjectType: "expense",
       subjectId: row.id,
       employeeName: employeeLabel(row.employee),
+      employeeNumber: row.employee?.employee_number ?? null,
       summary: `${row.expense_categories?.name ?? "Expense"} · $${row.amount.toFixed(2)} · ${formatDate(row.expense_date)}`,
     });
   }
@@ -175,6 +177,7 @@ export default async function ApprovalsPage() {
       subjectType: "offboarding",
       subjectId: row.id,
       employeeName: employeeLabel(row.employee),
+      employeeNumber: row.employee?.employee_number ?? null,
       summary: `${row.exit_type} · Last day ${formatDate(row.last_working_day)}`,
     });
   }
@@ -190,6 +193,7 @@ export default async function ApprovalsPage() {
       subjectType: "time_entry",
       subjectId: row.id,
       employeeName: employeeLabel(row.employee),
+      employeeNumber: row.employee?.employee_number ?? null,
       summary: `${row.hours}h · ${formatDate(row.entry_date)}${row.description ? ` · ${row.description}` : ""}`,
     });
   }
@@ -205,6 +209,7 @@ export default async function ApprovalsPage() {
       subjectType: "profile_change",
       subjectId: row.id,
       employeeName: employeeLabel(row.employee),
+      employeeNumber: row.employee?.employee_number ?? null,
       summary: `${fieldLabel}: ${oldDisplay} → ${newDisplay}`,
     });
   }
@@ -219,6 +224,7 @@ export default async function ApprovalsPage() {
       subjectType: "employee_request",
       subjectId: row.id,
       employeeName: employeeLabel(row.employee),
+      employeeNumber: row.employee?.employee_number ?? null,
       summary: `${EMPLOYEE_REQUEST_TYPE_LABELS[row.request_type]} · ${row.title}`,
     });
   }
@@ -235,6 +241,7 @@ export default async function ApprovalsPage() {
       subjectType: "benefit_claim",
       subjectId: row.id,
       employeeName: employeeLabel(row.employee),
+      employeeNumber: row.employee?.employee_number ?? null,
       summary: `${row.benefit_enrollments?.benefit_plans?.name ?? "Benefit"} · $${row.amount.toFixed(2)} · ${formatDate(row.claim_date)}`,
     });
   }

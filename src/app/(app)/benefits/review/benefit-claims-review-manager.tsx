@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, HeartPulse, X } from "lucide-react";
+import { Check, HeartPulse, Search, SearchX, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -80,17 +81,40 @@ export function BenefitClaimsReviewManager({
     claim: ReviewClaimRow;
     action: "approved" | "rejected";
   } | null>(null);
+  const [search, setSearch] = useState("");
 
-  const reviewable = claims.filter((c) => c.status === "submitted");
-  const rest = claims.filter((c) => c.status !== "submitted");
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return claims;
+    return claims.filter((c) => {
+      const name = c.employee?.full_name?.toLowerCase() ?? "";
+      const email = c.employee?.email?.toLowerCase() ?? "";
+      const employeeNumber = c.employee?.employee_number?.toLowerCase() ?? "";
+      return name.includes(query) || email.includes(query) || employeeNumber.includes(query);
+    });
+  }, [claims, search]);
+
+  const reviewable = filtered.filter((c) => c.status === "submitted");
+  const rest = filtered.filter((c) => c.status !== "submitted");
 
   return (
     <div className="space-y-4">
+      <div className="relative w-64">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder={tc("searchEmployeePlaceholder")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-8"
+        />
+      </div>
+
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("employeeId")}</TableHead>
               <TableHead>{tb("plan")}</TableHead>
               <TableHead>{tb("date")}</TableHead>
               <TableHead>{tb("amount")}</TableHead>
@@ -99,14 +123,22 @@ export function BenefitClaimsReviewManager({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {claims.length === 0 ? (
+            {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6}>
-                  <EmptyState
-                    icon={HeartPulse}
-                    title={t("noClaimsTitle")}
-                    description={t("noClaimsDescription")}
-                  />
+                <TableCell colSpan={7}>
+                  {claims.length === 0 ? (
+                    <EmptyState
+                      icon={HeartPulse}
+                      title={t("noClaimsTitle")}
+                      description={t("noClaimsDescription")}
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={SearchX}
+                      title={tc("noMatchesTitle")}
+                      description={tc("noMatchesDescription")}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
@@ -114,6 +146,9 @@ export function BenefitClaimsReviewManager({
                 <TableRow key={claim.id}>
                   <TableCell className="font-medium">
                     {claim.employee?.full_name ?? claim.employee?.email ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {claim.employee?.employee_number ?? "—"}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {claim.benefit_enrollments?.benefit_plans?.name ?? "—"}

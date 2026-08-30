@@ -764,7 +764,8 @@
       "notesOptional": "Notes (facultatif)",
       "leaveRequestApproved": "Demande de congé approuvée",
       "leaveRequestRejected": "Demande de congé rejetée",
-      "dayCount": "{count, plural, one {# jour} other {# jours}}"
+      "dayCount": "{count, plural, one {# jour} other {# jours}}",
+      "employeeId": "ID de l'employé"
     },
     "documents": {
       "expiry": "Expiration",
@@ -793,7 +794,8 @@
       "rejectExpenseTitle": "Rejeter la dépense",
       "expenseApproved": "Dépense approuvée",
       "expenseRejected": "Dépense rejetée",
-      "draftSaved": "Brouillon enregistré"
+      "draftSaved": "Brouillon enregistré",
+      "employeeId": "ID de l'employé"
     },
     "payslips": {
       "period": "Période",
@@ -943,7 +945,8 @@
       "reviewedOn": "Examiné le {date}",
       "searchEmployeePlaceholder": "Rechercher un employé...",
       "noMatchesTitle": "Aucun résultat",
-      "noMatchesDescription": "Aucune demande ne correspond à cette recherche."
+      "noMatchesDescription": "Aucune demande ne correspond à cette recherche.",
+      "employeeId": "ID de l'employé"
     },
     "helpdesk": {
       "newTicket": "Nouveau ticket",
@@ -1085,7 +1088,8 @@
       "checklistAssetsReturned": "Biens de l'entreprise restitués",
       "checklistAccessRevoked": "Accès système révoqué",
       "checklistFinalSettlementProcessed": "Solde de tout compte traité",
-      "checklistExitInterviewCompleted": "Entretien de départ effectué"
+      "checklistExitInterviewCompleted": "Entretien de départ effectué",
+      "employeeId": "ID de l'employé"
     },
     "onboarding": {
       "joiningDate": "Date d'entrée",
@@ -1099,7 +1103,8 @@
       "nothingAwaiting": "Rien n'attend votre approbation",
       "nothingAwaitingDescription": "Les demandes nécessitant votre validation pour les congés, dépenses, départs et relevés de temps apparaîtront ici.",
       "decisionApproved": "Approuvé",
-      "decisionRejected": "Rejeté"
+      "decisionRejected": "Rejeté",
+      "employeeId": "ID de l'employé"
     },
     "calendar": {
       "today": "Aujourd'hui",
@@ -1158,7 +1163,8 @@
         "deduction": "déduction",
         "fixedAmount": "montant fixe",
         "percentOfBasic": "% du salaire de base",
-        "structureSaved": "Structure salariale enregistrée"
+        "structureSaved": "Structure salariale enregistrée",
+        "employeeId": "ID de l'employé"
       },
       "payRuns": {
         "newPayRun": "Nouvelle paie",
@@ -2165,7 +2171,8 @@
         "approve": "Approuver",
         "reject": "Rejeter",
         "entryApproved": "Saisie de temps approuvée",
-        "entryRejected": "Saisie de temps rejetée"
+        "entryRejected": "Saisie de temps rejetée",
+        "employeeId": "ID de l'employé"
       }
     },
     "referrals": {
@@ -2324,7 +2331,8 @@
         "claimRejected": "Demande rejetée",
         "approvingWouldBring": "L'approbation porterait l'utilisation à {used} sur {limit}",
         "overLimit": " — au-delà du plafond annuel du plan.",
-        "benefit": "Avantage"
+        "benefit": "Avantage",
+        "employeeId": "ID de l'employé"
       }
     },
     "security": {

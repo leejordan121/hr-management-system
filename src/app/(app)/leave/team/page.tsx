@@ -10,7 +10,7 @@ import { TeamLeaveManager } from "./team-leave-manager";
 
 type TeamLeaveRequestRow = LeaveRequest & {
   leave_types: { name: string } | null;
-  profiles: { full_name: string | null; email: string } | null;
+  profiles: { full_name: string | null; email: string; employee_number: string | null } | null;
 };
 
 export default async function TeamLeavePage() {
@@ -32,7 +32,7 @@ export default async function TeamLeavePage() {
   const { data: requests } = await supabase
     .from("leave_requests")
     .select(
-      "*, leave_types(name), profiles!leave_requests_employee_id_fkey(full_name, email)",
+      "*, leave_types(name), profiles!leave_requests_employee_id_fkey(full_name, email, employee_number)",
     )
     .eq("company_id", profile.company_id)
     .order("status", { ascending: true })

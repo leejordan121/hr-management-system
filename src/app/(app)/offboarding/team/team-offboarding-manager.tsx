@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, DoorOpen, Plus, X } from "lucide-react";
+import { Check, DoorOpen, Plus, Search, SearchX, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -104,10 +104,22 @@ export function TeamOffboardingManager({
   const [newFormNonce, setNewFormNonce] = useState(0);
   const [managing, setManaging] = useState<TeamOffboardingRow | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [search, setSearch] = useState("");
   const t = useTranslations("modules.offboarding");
   const tc = useTranslations("common");
   const tExit = useTranslations("statusLabels.exitType");
   const tStatus = useTranslations("statusLabels.offboardingStatus");
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return cases;
+    return cases.filter((c) => {
+      const name = c.employee?.full_name?.toLowerCase() ?? "";
+      const email = c.employee?.email?.toLowerCase() ?? "";
+      const employeeNumber = c.employee?.employee_number?.toLowerCase() ?? "";
+      return name.includes(query) || email.includes(query) || employeeNumber.includes(query);
+    });
+  }, [cases, search]);
 
   function openCreate() {
     setNewFormNonce((n) => n + 1);
@@ -147,11 +159,22 @@ export function TeamOffboardingManager({
         </Button>
       </div>
 
+      <div className="relative w-64">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder={tc("searchEmployeePlaceholder")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-8"
+        />
+      </div>
+
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("employeeId")}</TableHead>
               <TableHead>{t("exitType")}</TableHead>
               <TableHead>{t("lastWorkingDay")}</TableHead>
               <TableHead>{tc("status")}</TableHead>
@@ -159,21 +182,32 @@ export function TeamOffboardingManager({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {cases.length === 0 ? (
+            {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5}>
-                  <EmptyState
-                    icon={DoorOpen}
-                    title={t("noCases")}
-                    description={t("noCasesDescription")}
-                  />
+                <TableCell colSpan={6}>
+                  {cases.length === 0 ? (
+                    <EmptyState
+                      icon={DoorOpen}
+                      title={t("noCases")}
+                      description={t("noCasesDescription")}
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={SearchX}
+                      title={tc("noMatchesTitle")}
+                      description={tc("noMatchesDescription")}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
-              cases.map((c) => (
+              filtered.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell className="font-medium">
                     {c.employee?.full_name ?? c.employee?.email ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {c.employee?.employee_number ?? "—"}
                   </TableCell>
                   <TableCell>{tExit(c.exit_type)}</TableCell>
                   <TableCell className="text-muted-foreground">

@@ -90,6 +90,7 @@ export function SalaryStructuresManager({
           <TableHeader>
             <TableRow>
               <TableHead>{tc("employee")}</TableHead>
+              <TableHead>{t("employeeId")}</TableHead>
               <TableHead>{t("basicSalary")}</TableHead>
               <TableHead>{t("effectiveFrom")}</TableHead>
               <TableHead className="w-32" />
@@ -98,7 +99,7 @@ export function SalaryStructuresManager({
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4}>
+                <TableCell colSpan={5}>
                   {employees.length === 0 ? (
                     <EmptyState
                       icon={Wallet}
@@ -121,6 +122,9 @@ export function SalaryStructuresManager({
                   <TableRow key={employee.id}>
                     <TableCell className="font-medium">
                       {employee.full_name ?? employee.email}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {employee.employee_number ?? "—"}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {structure ? formatAmount(structure.basic_salary) : t("notSet")}

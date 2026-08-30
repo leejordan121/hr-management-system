@@ -764,7 +764,8 @@
       "notesOptional": "Notes (optional)",
       "leaveRequestApproved": "Leave request approved",
       "leaveRequestRejected": "Leave request rejected",
-      "dayCount": "{count, plural, one {# day} other {# days}}"
+      "dayCount": "{count, plural, one {# day} other {# days}}",
+      "employeeId": "Employee ID"
     },
     "documents": {
       "expiry": "Expiry",
@@ -793,7 +794,8 @@
       "rejectExpenseTitle": "Reject expense",
       "expenseApproved": "Expense approved",
       "expenseRejected": "Expense rejected",
-      "draftSaved": "Draft saved"
+      "draftSaved": "Draft saved",
+      "employeeId": "Employee ID"
     },
     "payslips": {
       "period": "Period",
@@ -943,7 +945,8 @@
       "reviewedOn": "Reviewed on {date}",
       "searchEmployeePlaceholder": "Search employee...",
       "noMatchesTitle": "No matches",
-      "noMatchesDescription": "No requests match that search."
+      "noMatchesDescription": "No requests match that search.",
+      "employeeId": "Employee ID"
     },
     "helpdesk": {
       "newTicket": "New ticket",
@@ -1085,7 +1088,8 @@
       "checklistAssetsReturned": "Company assets returned",
       "checklistAccessRevoked": "System access revoked",
       "checklistFinalSettlementProcessed": "Final settlement processed",
-      "checklistExitInterviewCompleted": "Exit interview completed"
+      "checklistExitInterviewCompleted": "Exit interview completed",
+      "employeeId": "Employee ID"
     },
     "onboarding": {
       "joiningDate": "Joining date",
@@ -1099,7 +1103,8 @@
       "nothingAwaiting": "Nothing awaiting your approval",
       "nothingAwaitingDescription": "Requests that need your sign-off across Leave, Expenses, Offboarding, and Time Entries show up here.",
       "decisionApproved": "Approved",
-      "decisionRejected": "Rejected"
+      "decisionRejected": "Rejected",
+      "employeeId": "Employee ID"
     },
     "calendar": {
       "today": "Today",
@@ -1158,7 +1163,8 @@
         "deduction": "deduction",
         "fixedAmount": "fixed amount",
         "percentOfBasic": "% of basic",
-        "structureSaved": "Salary structure saved"
+        "structureSaved": "Salary structure saved",
+        "employeeId": "Employee ID"
       },
       "payRuns": {
         "newPayRun": "New pay run",
@@ -2165,7 +2171,8 @@
         "approve": "Approve",
         "reject": "Reject",
         "entryApproved": "Time entry approved",
-        "entryRejected": "Time entry rejected"
+        "entryRejected": "Time entry rejected",
+        "employeeId": "Employee ID"
       }
     },
     "referrals": {
@@ -2324,7 +2331,8 @@
         "claimRejected": "Claim rejected",
         "approvingWouldBring": "Approving would bring usage to {used} of {limit}",
         "overLimit": " — over the plan's annual limit.",
-        "benefit": "Benefit"
+        "benefit": "Benefit",
+        "employeeId": "Employee ID"
       }
     },
     "security": {

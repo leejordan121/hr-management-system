@@ -9,7 +9,7 @@ import type { Offboarding } from "@/lib/types/offboarding";
 import { TeamOffboardingManager } from "./team-offboarding-manager";
 
 export type TeamOffboardingRow = Offboarding & {
-  employee: { full_name: string | null; email: string } | null;
+  employee: { full_name: string | null; email: string; employee_number: string | null } | null;
   initiator: { full_name: string | null; email: string } | null;
 };
 
@@ -37,7 +37,7 @@ export default async function TeamOffboardingPage() {
     supabase
       .from("offboardings")
       .select(
-        "*, employee:profiles!offboardings_employee_id_fkey(full_name, email), initiator:profiles!offboardings_initiated_by_fkey(full_name, email)",
+        "*, employee:profiles!offboardings_employee_id_fkey(full_name, email, employee_number), initiator:profiles!offboardings_initiated_by_fkey(full_name, email)",
       )
       .eq("company_id", profile.company_id)
       .order("created_at", { ascending: false })
