@@ -1328,7 +1328,8 @@
         "noEmployeesTitle": "No employees yet",
         "noEmployeesDescription": "Add your first employee to start building your directory.",
         "noMatchesTitle": "No employees match these filters",
-        "noMatchesDescription": "Try a different search term or clear the filters above."
+        "noMatchesDescription": "Try a different search term or clear the filters above.",
+        "employeeId": "Employee ID"
       },
       "invite": {
         "addEmployee": "Add employee",

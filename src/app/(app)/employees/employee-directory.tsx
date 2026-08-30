@@ -219,6 +219,7 @@ export function EmployeeDirectory({
           <TableHeader>
             <TableRow>
               <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("employeeId")}</TableHead>
               <TableHead>{t("jobTitle")}</TableHead>
               <TableHead>{t("department")}</TableHead>
               <TableHead>{t("branch")}</TableHead>
@@ -229,7 +230,7 @@ export function EmployeeDirectory({
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6}>
+                <TableCell colSpan={7}>
                   {employees.length === 0 ? (
                     <EmptyState
                       icon={UserRound}
@@ -271,6 +272,9 @@ export function EmployeeDirectory({
                           </p>
                         </div>
                       </Link>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {employee.employee_number ?? "—"}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {employee.job_title ?? "—"}

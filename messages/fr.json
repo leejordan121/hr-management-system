@@ -1328,7 +1328,8 @@
         "noEmployeesTitle": "Aucun employé pour le moment",
         "noEmployeesDescription": "Ajoutez votre premier employé pour commencer à constituer votre annuaire.",
         "noMatchesTitle": "Aucun employé ne correspond à ces filtres",
-        "noMatchesDescription": "Essayez un autre terme de recherche ou effacez les filtres ci-dessus."
+        "noMatchesDescription": "Essayez un autre terme de recherche ou effacez les filtres ci-dessus.",
+        "employeeId": "ID de l'employé"
       },
       "invite": {
         "addEmployee": "Ajouter un employé",

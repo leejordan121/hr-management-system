@@ -1328,7 +1328,8 @@
         "noEmployeesTitle": "لا يوجد موظفون بعد",
         "noEmployeesDescription": "أضف أول موظف لبدء بناء دليلك.",
         "noMatchesTitle": "لا يوجد موظفون يطابقون هذه التصفية",
-        "noMatchesDescription": "جرّب مصطلح بحث مختلف أو امسح عوامل التصفية أعلاه."
+        "noMatchesDescription": "جرّب مصطلح بحث مختلف أو امسح عوامل التصفية أعلاه.",
+        "employeeId": "معرف الموظف"
       },
       "invite": {
         "addEmployee": "إضافة موظف",

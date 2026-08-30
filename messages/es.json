@@ -1328,7 +1328,8 @@
         "noEmployeesTitle": "Aún no hay empleados",
         "noEmployeesDescription": "Añade tu primer empleado para empezar a construir tu directorio.",
         "noMatchesTitle": "Ningún empleado coincide con estos filtros",
-        "noMatchesDescription": "Prueba con otro término de búsqueda o borra los filtros."
+        "noMatchesDescription": "Prueba con otro término de búsqueda o borra los filtros.",
+        "employeeId": "ID de empleado"
       },
       "invite": {
         "addEmployee": "Añadir empleado",
