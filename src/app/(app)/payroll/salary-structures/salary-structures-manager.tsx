@@ -68,7 +68,8 @@ export function SalaryStructuresManager({
     return employees.filter(
       (employee) =>
         employee.full_name?.toLowerCase().includes(query) ||
-        employee.email.toLowerCase().includes(query),
+        employee.email.toLowerCase().includes(query) ||
+        employee.employee_number?.toLowerCase().includes(query),
     );
   }, [employees, search]);
 

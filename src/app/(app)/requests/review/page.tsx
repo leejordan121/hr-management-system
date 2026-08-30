@@ -9,7 +9,7 @@ import type { EmployeeRequest } from "@/lib/types/employee-request";
 import { RequestsReviewManager } from "./requests-review-manager";
 
 export type ReviewRequestRow = EmployeeRequest & {
-  employee: { full_name: string | null; email: string } | null;
+  employee: { full_name: string | null; email: string; employee_number: string | null } | null;
 };
 
 export default async function RequestsReviewPage() {
@@ -22,7 +22,7 @@ export default async function RequestsReviewPage() {
   const supabase = await createClient();
   const { data: requests } = await supabase
     .from("employee_requests")
-    .select("*, employee:profiles!employee_requests_employee_id_fkey(full_name, email)")
+    .select("*, employee:profiles!employee_requests_employee_id_fkey(full_name, email, employee_number)")
     .eq("company_id", profile.company_id)
     .order("status", { ascending: true })
     .order("created_at", { ascending: false })

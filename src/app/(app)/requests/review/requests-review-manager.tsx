@@ -78,7 +78,8 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
     return requests.filter((r) => {
       const name = r.employee?.full_name?.toLowerCase() ?? "";
       const email = r.employee?.email?.toLowerCase() ?? "";
-      return name.includes(query) || email.includes(query);
+      const employeeNumber = r.employee?.employee_number?.toLowerCase() ?? "";
+      return name.includes(query) || email.includes(query) || employeeNumber.includes(query);
     });
   }, [requests, search]);
 

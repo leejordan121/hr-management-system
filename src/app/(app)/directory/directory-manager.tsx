@@ -65,7 +65,8 @@ export function DirectoryManager({
         query &&
         !name.toLowerCase().includes(query) &&
         !person.email.toLowerCase().includes(query) &&
-        !person.job_title?.toLowerCase().includes(query)
+        !person.job_title?.toLowerCase().includes(query) &&
+        !person.employee_number?.toLowerCase().includes(query)
       ) {
         return false;
       }

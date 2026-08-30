@@ -97,7 +97,8 @@ export function EmployeeDirectory({
         query &&
         !employee.full_name?.toLowerCase().includes(query) &&
         !employee.email.toLowerCase().includes(query) &&
-        !employee.job_title?.toLowerCase().includes(query)
+        !employee.job_title?.toLowerCase().includes(query) &&
+        !employee.employee_number?.toLowerCase().includes(query)
       ) {
         return false;
       }

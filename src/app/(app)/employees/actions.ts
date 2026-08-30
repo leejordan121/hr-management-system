@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { generateEmployeeNumber } from "@/lib/employees/employee-number";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
@@ -124,23 +125,45 @@ export async function inviteEmployee(input: unknown): Promise<ActionResult> {
 
   // The handle_new_user trigger already created a bare profiles row for
   // this new auth user — fill in the company assignment on top of it.
-  const { error: updateError } = await adminClient
-    .from("profiles")
-    .update({
-      company_id: check.companyId,
-      role: data.role,
-      full_name: data.full_name,
-      job_title: data.job_title || null,
-      branch_id: data.branch_id || null,
-      department_id: data.department_id || null,
-      manager_id: data.manager_id || null,
-      employment_type: data.employment_type || null,
-      joining_date: data.joining_date || null,
-    })
-    .eq("id", invited.user.id);
+  const baseUpdate = {
+    company_id: check.companyId,
+    role: data.role,
+    full_name: data.full_name,
+    job_title: data.job_title || null,
+    branch_id: data.branch_id || null,
+    department_id: data.department_id || null,
+    manager_id: data.manager_id || null,
+    employment_type: data.employment_type || null,
+    joining_date: data.joining_date || null,
+  };
 
-  if (updateError) {
-    return { error: updateError.message };
+  // Auto-assign a readable employee ID (e.g. a "New York" branch + "Online"
+  // department -> NYO0001) so HR doesn't have to fill one in manually for
+  // every invite. Still just a starting point -- HR/company admin can
+  // change it later from the employee's profile. A handful of retries
+  // covers the (rare) case of two invites landing at the same instant and
+  // computing the same next number -- the unique (company_id,
+  // employee_number) constraint is what actually catches that.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const employeeNumber = await generateEmployeeNumber(
+      adminClient,
+      check.companyId,
+      data.branch_id || null,
+      data.department_id || null,
+      attempt,
+    );
+
+    const { error: updateError } = await adminClient
+      .from("profiles")
+      .update({ ...baseUpdate, employee_number: employeeNumber })
+      .eq("id", invited.user.id);
+
+    if (!updateError) break;
+
+    const isUniqueViolation = updateError.code === "23505";
+    if (!isUniqueViolation || attempt === 4) {
+      return { error: updateError.message };
+    }
   }
 
   revalidatePath("/employees");

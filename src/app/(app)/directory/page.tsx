@@ -15,6 +15,7 @@ export type DirectoryPerson = {
   email: string;
   phone: string | null;
   job_title: string | null;
+  employee_number: string | null;
   avatar_url: string | null;
   role: "super_admin" | "company_admin" | "hr" | "manager" | "employee";
   department_id: string | null;
@@ -37,7 +38,7 @@ export default async function DirectoryPage() {
     supabase
       .from("profiles")
       .select(
-        "id, full_name, email, phone, job_title, avatar_url, role, department_id, branch_id, manager_id, departments!profiles_department_id_fkey(name), branches(name)",
+        "id, full_name, email, phone, job_title, employee_number, avatar_url, role, department_id, branch_id, manager_id, departments!profiles_department_id_fkey(name), branches(name)",
       )
       .eq("company_id", profile.company_id)
       .in("employee_status", PAYROLL_ELIGIBLE_STATUSES)
