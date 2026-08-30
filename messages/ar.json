@@ -41,7 +41,10 @@
     "active": "نشط",
     "inactive": "غير نشط",
     "code": "الرمز",
-    "signOut": "تسجيل الخروج"
+    "signOut": "تسجيل الخروج",
+    "searchEmployeePlaceholder": "ابحث عن موظف...",
+    "noMatchesTitle": "لا توجد نتائج",
+    "noMatchesDescription": "لا يوجد موظفون يطابقون هذا البحث."
   },
   "navGroups": {
     "employees": "الموظفون",

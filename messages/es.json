@@ -41,7 +41,10 @@
     "active": "Activo",
     "inactive": "Inactivo",
     "code": "Código",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "searchEmployeePlaceholder": "Buscar empleado...",
+    "noMatchesTitle": "Sin resultados",
+    "noMatchesDescription": "Ningún empleado coincide con esa búsqueda."
   },
   "navGroups": {
     "employees": "Empleados",

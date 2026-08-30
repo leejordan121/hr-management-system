@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Pencil, Wallet } from "lucide-react";
+import { Pencil, Search, SearchX, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -55,14 +55,35 @@ export function SalaryStructuresManager({
   const t = useTranslations("modules.payroll.salaryStructures");
   const tc = useTranslations("common");
   const [editingEmployee, setEditingEmployee] = useState<PayrollEmployee | null>(null);
+  const [search, setSearch] = useState("");
 
   const formatAmount = useMemo(() => {
     const formatter = new Intl.NumberFormat(undefined, { style: "currency", currency });
     return (amount: number) => formatter.format(amount);
   }, [currency]);
 
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return employees;
+    return employees.filter(
+      (employee) =>
+        employee.full_name?.toLowerCase().includes(query) ||
+        employee.email.toLowerCase().includes(query),
+    );
+  }, [employees, search]);
+
   return (
     <div className="space-y-4">
+      <div className="relative w-64">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder={tc("searchEmployeePlaceholder")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-8"
+        />
+      </div>
+
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Table>
           <TableHeader>
@@ -74,18 +95,26 @@ export function SalaryStructuresManager({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {employees.length === 0 ? (
+            {filtered.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4}>
-                  <EmptyState
-                    icon={Wallet}
-                    title={t("noEmployeesTitle")}
-                    description={t("noEmployeesDescription")}
-                  />
+                  {employees.length === 0 ? (
+                    <EmptyState
+                      icon={Wallet}
+                      title={t("noEmployeesTitle")}
+                      description={t("noEmployeesDescription")}
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={SearchX}
+                      title={tc("noMatchesTitle")}
+                      description={tc("noMatchesDescription")}
+                    />
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
-              employees.map((employee) => {
+              filtered.map((employee) => {
                 const structure = currentStructureByEmployee[employee.id];
                 return (
                   <TableRow key={employee.id}>

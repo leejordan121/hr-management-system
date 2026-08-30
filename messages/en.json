@@ -41,7 +41,10 @@
     "active": "Active",
     "inactive": "Inactive",
     "code": "Code",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "searchEmployeePlaceholder": "Search employee...",
+    "noMatchesTitle": "No matches",
+    "noMatchesDescription": "No employees match that search."
   },
   "navGroups": {
     "employees": "Employees",
