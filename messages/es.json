@@ -936,7 +936,8 @@
       "requestRejected": "Solicitud rechazada",
       "approveRequestTitle": "Aprobar solicitud",
       "rejectRequestTitle": "Rechazar solicitud",
-      "titlePlaceholder": "Reemitir mi tarjeta de identificación"
+      "titlePlaceholder": "Reemitir mi tarjeta de identificación",
+      "reviewedOn": "Revisado el {date}"
     },
     "helpdesk": {
       "newTicket": "Nuevo ticket",

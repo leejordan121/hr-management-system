@@ -936,7 +936,8 @@
       "requestRejected": "Demande rejetée",
       "approveRequestTitle": "Approuver la demande",
       "rejectRequestTitle": "Rejeter la demande",
-      "titlePlaceholder": "Réémettre ma carte d'identité"
+      "titlePlaceholder": "Réémettre ma carte d'identité",
+      "reviewedOn": "Examiné le {date}"
     },
     "helpdesk": {
       "newTicket": "Nouveau ticket",

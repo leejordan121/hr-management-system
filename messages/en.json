@@ -936,7 +936,8 @@
       "requestRejected": "Request rejected",
       "approveRequestTitle": "Approve request",
       "rejectRequestTitle": "Reject request",
-      "titlePlaceholder": "Reissue my ID card"
+      "titlePlaceholder": "Reissue my ID card",
+      "reviewedOn": "Reviewed on {date}"
     },
     "helpdesk": {
       "newTicket": "New ticket",

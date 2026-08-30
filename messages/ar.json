@@ -936,7 +936,8 @@
       "requestRejected": "تم رفض الطلب",
       "approveRequestTitle": "الموافقة على الطلب",
       "rejectRequestTitle": "رفض الطلب",
-      "titlePlaceholder": "إعادة إصدار بطاقة هويتي"
+      "titlePlaceholder": "إعادة إصدار بطاقة هويتي",
+      "reviewedOn": "تمت المراجعة في {date}"
     },
     "helpdesk": {
       "newTicket": "تذكرة جديدة",

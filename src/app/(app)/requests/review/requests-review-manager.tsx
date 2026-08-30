@@ -64,6 +64,7 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
     request: ReviewRequestRow;
     action: "approved" | "rejected";
   } | null>(null);
+  const [viewing, setViewing] = useState<ReviewRequestRow | null>(null);
   const t = useTranslations("modules.employeeRequests");
   const tc = useTranslations("common");
   const tsType = useTranslations("statusLabels.employeeRequestType");
@@ -99,7 +100,11 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
               </TableRow>
             ) : (
               [...reviewable, ...rest].map((request) => (
-                <TableRow key={request.id}>
+                <TableRow
+                  key={request.id}
+                  className="cursor-pointer"
+                  onClick={() => setViewing(request)}
+                >
                   <TableCell className="font-medium">
                     {request.employee?.full_name ?? request.employee?.email ?? "—"}
                   </TableCell>
@@ -113,7 +118,7 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
                       {tsStatus(request.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
                     {request.status === "submitted" && (
                       <div className="flex justify-end gap-1">
                         <Button
@@ -148,7 +153,59 @@ export function RequestsReviewManager({ requests }: { requests: ReviewRequestRow
           onOpenChange={(open) => !open && setReviewing(null)}
         />
       )}
+
+      {viewing && (
+        <RequestDetailDialog
+          request={viewing}
+          onOpenChange={(open) => !open && setViewing(null)}
+        />
+      )}
     </div>
+  );
+}
+
+function RequestDetailDialog({
+  request,
+  onOpenChange,
+}: {
+  request: ReviewRequestRow;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = useTranslations("modules.employeeRequests");
+  const tc = useTranslations("common");
+  const tsType = useTranslations("statusLabels.employeeRequestType");
+  const tsStatus = useTranslations("statusLabels.employeeRequestStatus");
+
+  const employeeName = request.employee?.full_name ?? request.employee?.email ?? "—";
+
+  return (
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{request.title}</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-muted-foreground">
+          {employeeName} · {tsType(request.request_type)} · {formatDateTime(request.created_at)}
+        </p>
+        <div>
+          <Badge variant={STATUS_BADGE_VARIANT[request.status]}>{tsStatus(request.status)}</Badge>
+        </div>
+        {request.description && (
+          <p className="rounded-md bg-muted p-3 text-sm">{request.description}</p>
+        )}
+        {request.review_notes && (
+          <div>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">{tc("notes")}</p>
+            <p className="rounded-md bg-muted p-3 text-sm">{request.review_notes}</p>
+          </div>
+        )}
+        {request.reviewed_at && (
+          <p className="text-xs text-muted-foreground">
+            {t("reviewedOn", { date: formatDateTime(request.reviewed_at) })}
+          </p>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
