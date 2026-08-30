@@ -1,5 +1,6 @@
 "use server";
 
+import { generateEmployeeNumber } from "@/lib/employees/employee-number";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/slugify";
@@ -86,14 +87,27 @@ export async function signUpCompany(input: unknown): Promise<SignupResult> {
     return { error: companyError.message };
   }
 
-  const { error: profileError } = await adminClient
-    .from("profiles")
-    .update({ company_id: company.id, role: "company_admin", full_name: fullName })
-    .eq("id", userId);
-  if (profileError) {
-    await adminClient.auth.admin.deleteUser(userId);
-    await adminClient.from("companies").delete().eq("id", company.id);
-    return { error: profileError.message };
+  // Same auto-assigned employee ID treatment as an invited employee (Module
+  // 41's own build) -- the owner has no branch/department yet at this
+  // point, so this always lands on the generic EMP0001-style fallback.
+  const baseUpdate = { company_id: company.id, role: "company_admin" as const, full_name: fullName };
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const employeeNumber = await generateEmployeeNumber(adminClient, company.id, null, null, attempt);
+
+    const { error: profileError } = await adminClient
+      .from("profiles")
+      .update({ ...baseUpdate, employee_number: employeeNumber })
+      .eq("id", userId);
+
+    if (!profileError) break;
+
+    const isUniqueViolation = profileError.code === "23505";
+    if (!isUniqueViolation || attempt === 4) {
+      await adminClient.auth.admin.deleteUser(userId);
+      await adminClient.from("companies").delete().eq("id", company.id);
+      return { error: profileError.message };
+    }
   }
 
   return { success: true };
