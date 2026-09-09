@@ -40,7 +40,7 @@ const ALL_FEATURES = [
 const PLANS: Plan[] = [
   {
     name: "Starter",
-    price: "$49",
+    price: "$34",
     cadence: "/month",
     description: "For small teams getting off spreadsheets.",
     employeeLimit: "Up to 20 employees",
@@ -49,7 +49,7 @@ const PLANS: Plan[] = [
   },
   {
     name: "Business",
-    price: "$149",
+    price: "$104",
     cadence: "/month",
     description: "For growing companies scaling up their team.",
     employeeLimit: "Up to 100 employees",
@@ -59,7 +59,7 @@ const PLANS: Plan[] = [
   },
   {
     name: "Professional",
-    price: "$399",
+    price: "$279",
     cadence: "/month",
     description: "For established HR teams running at scale.",
     employeeLimit: "Up to 500 employees",
