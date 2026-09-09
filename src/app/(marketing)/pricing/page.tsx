@@ -15,10 +15,27 @@ type Plan = {
   cadence: string;
   description: string;
   employeeLimit: string;
-  features: string[];
+  support: string;
   cta: { label: string; href: string };
   highlighted?: boolean;
 };
+
+// Every plan includes the entire platform -- nothing is locked behind a
+// higher tier. Plans differ only by how many employees they cover and the
+// level of support that comes with that, not by feature access.
+const ALL_FEATURES = [
+  "Employee directory & profiles",
+  "Attendance, leave & shift management",
+  "Payroll, payslips & loans",
+  "Recruiting & onboarding",
+  "Goals & performance reviews",
+  "Approval chains & audit logs",
+  "Reports & analytics",
+  "Training & skills tracking",
+  "Employee benefits & claims",
+  "Company documents, policies & assets",
+  "Announcements & company calendar",
+];
 
 const PLANS: Plan[] = [
   {
@@ -27,29 +44,16 @@ const PLANS: Plan[] = [
     cadence: "/month",
     description: "For small teams getting off spreadsheets.",
     employeeLimit: "Up to 20 employees",
-    features: [
-      "Employee directory & profiles",
-      "Attendance & leave management",
-      "Company documents & policies",
-      "Announcements & company calendar",
-      "Email support",
-    ],
+    support: "Email support",
     cta: { label: "Get Started free", href: "/signup" },
   },
   {
     name: "Business",
     price: "$149",
     cadence: "/month",
-    description: "For growing companies that need payroll and recruiting.",
+    description: "For growing companies scaling up their team.",
     employeeLimit: "Up to 100 employees",
-    features: [
-      "Everything in Starter",
-      "Payroll, payslips & loans",
-      "Recruiting & onboarding",
-      "Goals & performance reviews",
-      "Approval chains & audit logs",
-      "Priority support",
-    ],
+    support: "Priority support",
     cta: { label: "Get Started free", href: "/signup" },
     highlighted: true,
   },
@@ -57,16 +61,9 @@ const PLANS: Plan[] = [
     name: "Professional",
     price: "$399",
     cadence: "/month",
-    description: "For established HR teams that need the full picture.",
+    description: "For established HR teams running at scale.",
     employeeLimit: "Up to 500 employees",
-    features: [
-      "Everything in Business",
-      "Reports & analytics",
-      "Training & skills tracking",
-      "Employee benefits & claims",
-      "Company assets & property",
-      "Dedicated onboarding support",
-    ],
+    support: "Priority support + dedicated onboarding",
     cta: { label: "Get Started free", href: "/signup" },
   },
   {
@@ -75,12 +72,7 @@ const PLANS: Plan[] = [
     cadence: "",
     description: "For large or multi-brand organizations with specific needs.",
     employeeLimit: "500+ employees, unlimited companies",
-    features: [
-      "Everything in Professional",
-      "Multiple companies, one account",
-      "Custom onboarding & migration",
-      "SLA-backed support",
-    ],
+    support: "Dedicated account manager, custom contracts & SLA",
     cta: { label: "Talk to sales", href: "mailto:sales@hrsolutions.example.com" },
   },
 ];
@@ -95,7 +87,8 @@ export default function PricingPage() {
             Simple pricing that grows with your team
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-violet-100/80">
-            Every plan includes a full-featured workspace, isolated to your company.
+            Every plan includes the entire platform -- every module, unlocked, from
+            day one. Pricing scales with your headcount, not your feature list.
             Upgrade as you grow -- no long-term contracts.
           </p>
         </div>
@@ -125,8 +118,11 @@ export default function PricingPage() {
               </div>
               <p className="mt-1 text-xs font-medium text-muted-foreground">{plan.employeeLimit}</p>
 
-              <ul className="mt-6 flex-1 space-y-2.5">
-                {plan.features.map((feature) => (
+              <p className="mt-6 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                Every feature included
+              </p>
+              <ul className="mt-3 flex-1 space-y-2.5">
+                {ALL_FEATURES.map((feature) => (
                   <li key={feature} className="flex items-start gap-2 text-sm">
                     <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600">
                       <Check className="size-2.5 text-white" strokeWidth={3} />
@@ -134,6 +130,12 @@ export default function PricingPage() {
                     <span>{feature}</span>
                   </li>
                 ))}
+                <li className="flex items-start gap-2 border-t pt-2.5 text-sm font-medium">
+                  <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600">
+                    <Check className="size-2.5 text-white" strokeWidth={3} />
+                  </span>
+                  <span>{plan.support}</span>
+                </li>
               </ul>
 
               <Button
