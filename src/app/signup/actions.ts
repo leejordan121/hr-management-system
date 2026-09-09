@@ -6,10 +6,20 @@ import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/slugify";
 import { signupSchema } from "@/lib/validations/auth";
 
-export type SignupResult = { error: string } | { success: true };
+export type SignupResult = { error: string } | { success: true; requiresConfirmation: boolean };
 
 function siteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+}
+
+// Temporary QA escape hatch (see .env.local.example) -- set
+// SKIP_EMAIL_VERIFICATION=true to auto-confirm new signups instead of
+// sending a real confirmation email, so a browser-testing agent (or anyone
+// without inbox access handy) can run through signup without needing to
+// click an emailed link. Turn it back off for anything resembling real
+// usage -- this bypasses actual email ownership verification.
+function skipEmailVerification() {
+  return process.env.SKIP_EMAIL_VERIFICATION === "true";
 }
 
 // Public self-serve signup: creates a brand-new company plus its first
@@ -27,7 +37,9 @@ function siteUrl() {
 //
 // The account is unconfirmed at this point, so there is no session to sign
 // into yet -- the caller redirects to /signup/check-email instead of the
-// app.
+// app. (Unless skipEmailVerification() is on, in which case the account is
+// auto-confirmed and signed in immediately, same as the pre-Module-41
+// behavior.)
 export async function signUpCompany(input: unknown): Promise<SignupResult> {
   const parsed = signupSchema.safeParse(input);
   if (!parsed.success) {
@@ -47,34 +59,52 @@ export async function signUpCompany(input: unknown): Promise<SignupResult> {
   }
 
   const supabase = await createClient();
-  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { full_name: fullName },
-      emailRedirectTo: `${siteUrl()}/auth/confirm?next=/`,
-    },
-  });
-  if (signUpError) return { error: signUpError.message };
-  const userId = signUpData.user?.id;
+  const skipVerification = skipEmailVerification();
+
+  let userId: string | undefined;
+  if (skipVerification) {
+    const { data: created, error: createUserError } = await adminClient.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: fullName },
+    });
+    if (createUserError) return { error: createUserError.message };
+    userId = created.user.id;
+  } else {
+    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName },
+        emailRedirectTo: `${siteUrl()}/auth/confirm?next=/`,
+      },
+    });
+    if (signUpError) return { error: signUpError.message };
+    userId = signUpData.user?.id;
+  }
   if (!userId) return { error: "Could not create your account. Please try again." };
 
-  // signUp() ran on a separate connection (the cookie-bound anon client)
-  // from adminClient's service-role connection below. handle_new_user()
+  // signUp() runs on a separate connection (the cookie-bound anon client)
+  // from adminClient's service-role connection below -- handle_new_user()
   // creates the bare profiles row in the SAME transaction as the
   // auth.users insert, so polling for that row here is a reliable "has the
   // new user actually committed yet" fence -- without it, the very next
   // insert into companies (referencing this same userId as created_by) can
   // occasionally run before that transaction is visible to adminClient,
-  // failing with a foreign key violation on a brand-new signup.
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const { data: newProfile } = await adminClient
-      .from("profiles")
-      .select("id")
-      .eq("id", userId)
-      .maybeSingle();
-    if (newProfile) break;
-    await new Promise((resolve) => setTimeout(resolve, 150));
+  // failing with a foreign key violation on a brand-new signup. Not needed
+  // in the skipVerification branch above, since admin.createUser() already
+  // runs on this same adminClient connection.
+  if (!skipVerification) {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const { data: newProfile } = await adminClient
+        .from("profiles")
+        .select("id")
+        .eq("id", userId)
+        .maybeSingle();
+      if (newProfile) break;
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
   }
 
   const { data: company, error: companyError } = await adminClient
@@ -110,5 +140,14 @@ export async function signUpCompany(input: unknown): Promise<SignupResult> {
     }
   }
 
-  return { success: true };
+  if (skipVerification) {
+    // Real signup can't sign in yet (the account is unconfirmed, no
+    // session to establish) -- but with verification skipped, the account
+    // is already confirmed, so sign in immediately, same as the
+    // pre-Module-41 behavior.
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    if (signInError) return { error: signInError.message };
+  }
+
+  return { success: true, requiresConfirmation: !skipVerification };
 }

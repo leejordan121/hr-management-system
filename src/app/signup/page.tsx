@@ -46,7 +46,12 @@ export default function SignupPage() {
       return;
     }
 
-    router.push(`/signup/check-email?email=${encodeURIComponent(values.email)}`);
+    if (result.requiresConfirmation) {
+      router.push(`/signup/check-email?email=${encodeURIComponent(values.email)}`);
+    } else {
+      router.push("/");
+      router.refresh();
+    }
   }
 
   return (
