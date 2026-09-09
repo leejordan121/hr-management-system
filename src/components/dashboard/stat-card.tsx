@@ -1,5 +1,7 @@
+"use client"
+
 import type { LucideIcon } from "lucide-react"
-import { getTranslations } from "next-intl/server"
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 
 import { cn } from "@/lib/utils"
@@ -28,7 +30,7 @@ type StatCardProps = {
   className?: string
 }
 
-export async function StatCard({
+export function StatCard({
   label,
   value,
   description,
@@ -38,8 +40,9 @@ export async function StatCard({
   href,
   className,
 }: StatCardProps) {
+  const t = useTranslations("statCard")
+
   if (comingSoon) {
-    const t = await getTranslations("statCard")
     return (
       <div
         className={cn(

@@ -58,7 +58,13 @@ export default function LoginPage() {
 
   function handleResult(result: Awaited<ReturnType<typeof signIn>>) {
     if (result.status === "error") {
-      setError(result.message);
+      if (result.attemptsRemaining === 0) {
+        setError(t("lastAttemptWarning"));
+      } else if (typeof result.attemptsRemaining === "number") {
+        setError(t("attemptsRemaining", { count: result.attemptsRemaining }));
+      } else {
+        setError(result.message);
+      }
       setLoading(false);
       return;
     }

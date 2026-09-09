@@ -4,8 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getLoginContext } from "@/lib/auth/login-context";
 import { loginSchema, mfaCodeSchema } from "@/lib/validations/auth";
 
+const MAX_LOGIN_ATTEMPTS = 5;
+
 export type LoginResult =
-  | { status: "error"; message: string }
+  | { status: "error"; message: string; attemptsRemaining?: number }
   | { status: "locked_out"; lockedUntil: string }
   | { status: "mfa_required" }
   | { status: "success" };
@@ -52,7 +54,13 @@ export async function signIn(input: unknown): Promise<LoginResult> {
     if (reason === "email_not_confirmed") {
       return { status: "error", message: "Please confirm your email before signing in." };
     }
-    return { status: "error", message: "Invalid email or password." };
+
+    const { data: postAttempt } = await supabase.rpc("get_login_lockout_state", { p_email: email });
+    const recentFailures = postAttempt?.[0]?.recent_failures;
+    const attemptsRemaining =
+      typeof recentFailures === "number" ? Math.max(MAX_LOGIN_ATTEMPTS - recentFailures, 0) : undefined;
+
+    return { status: "error", message: "Invalid email or password.", attemptsRemaining };
   }
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
