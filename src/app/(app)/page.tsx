@@ -127,14 +127,14 @@ async function SuperAdminDashboard({ name }: { name: string }) {
           <StatCard
             label={td("statCompanies")}
             value={stats.companyCount}
-            icon={Building2}
+            icon={<Building2 className="size-4" />}
             tone="primary"
             href="/super-admin/companies"
           />
           <StatCard
             label={td("statTotalUsers")}
             value={stats.userCount}
-            icon={Users}
+            icon={<Users className="size-4" />}
             tone="success"
             href="/super-admin/users"
           />
@@ -201,21 +201,21 @@ async function HrAdminDashboard({
           <StatCard
             label={td("statTotalEmployees")}
             value={stats.totalEmployees}
-            icon={Users}
+            icon={<Users className="size-4" />}
             tone="primary"
             href="/employees"
           />
           <StatCard
             label={td("statActiveEmployees")}
             value={stats.activeEmployees}
-            icon={UserCheck}
+            icon={<UserCheck className="size-4" />}
             tone="success"
             href="/employees?status=active"
           />
           <StatCard
             label={td("statNewEmployeesThisMonth")}
             value={stats.newThisMonth}
-            icon={UserPlus}
+            icon={<UserPlus className="size-4" />}
             tone="primary"
             description={td("descByJoiningDate")}
             href="/employees"
@@ -228,7 +228,7 @@ async function HrAdminDashboard({
                 ? td("descCasesInProgress", { count: offboardingStats.activeCases })
                 : td("descAwaitingReview")
             }
-            icon={TrendingDown}
+            icon={<TrendingDown className="size-4" />}
             tone={offboardingStats.pendingRequests > 0 ? "warning" : "muted"}
             href="/offboarding/team"
           />
@@ -238,7 +238,7 @@ async function HrAdminDashboard({
             description={td("descSeparationsLast12Months", {
               count: turnoverStats.separationsLast12Months,
             })}
-            icon={Percent}
+            icon={<Percent className="size-4" />}
             tone={turnoverStats.turnoverRate > 0 ? "primary" : "muted"}
             href="/offboarding/team"
           />
@@ -248,7 +248,7 @@ async function HrAdminDashboard({
           <StatCard
             label={td("statTodaysAttendance")}
             value={attendanceStats.checkedInToday}
-            icon={CalendarCheck}
+            icon={<CalendarCheck className="size-4" />}
             tone="success"
             description={td("descOutOfActiveEmployees", { count: stats.activeEmployees })}
             href="/attendance/team"
@@ -256,28 +256,28 @@ async function HrAdminDashboard({
           <StatCard
             label={td("statEmployeesOnLeaveToday")}
             value={leaveStats.onLeaveToday}
-            icon={CalendarClock}
+            icon={<CalendarClock className="size-4" />}
             tone={leaveStats.onLeaveToday > 0 ? "primary" : "muted"}
             href="/leave/team"
           />
           <StatCard
             label={td("statEmployeesAbsentToday")}
             value={absentStats.absentToday}
-            icon={CalendarX}
+            icon={<CalendarX className="size-4" />}
             tone={absentStats.absentToday > 0 ? "warning" : "muted"}
             href="/attendance/team"
           />
           <StatCard
             label={td("statEmployeesWorkingRemotely")}
             value={attendanceStats.workingRemotely}
-            icon={Home}
+            icon={<Home className="size-4" />}
             tone="primary"
             href="/attendance/team"
           />
           <StatCard
             label={td("statLateEmployees")}
             value={attendanceStats.lateToday}
-            icon={Clock}
+            icon={<Clock className="size-4" />}
             tone={attendanceStats.lateToday > 0 ? "warning" : "muted"}
             description={td("descLateGracePeriod")}
             href="/attendance/team"
@@ -288,14 +288,14 @@ async function HrAdminDashboard({
           <StatCard
             label={td("statPendingLeaveRequests")}
             value={leaveStats.pendingLeaveRequests}
-            icon={FileClock}
+            icon={<FileClock className="size-4" />}
             tone={leaveStats.pendingLeaveRequests > 0 ? "warning" : "muted"}
             href="/leave/team"
           />
           <StatCard
             label={td("statPendingExpenseClaims")}
             value={expenseStats.pendingExpenseClaims}
-            icon={Receipt}
+            icon={<Receipt className="size-4" />}
             tone={expenseStats.pendingExpenseClaims > 0 ? "warning" : "muted"}
             href="/expenses/team"
           />
@@ -303,7 +303,7 @@ async function HrAdminDashboard({
             label={td("statPendingTimesheets")}
             value={timeTrackingStats.pendingTimeEntries}
             description={td("descAwaitingReview")}
-            icon={ClipboardList}
+            icon={<ClipboardList className="size-4" />}
             tone={timeTrackingStats.pendingTimeEntries > 0 ? "warning" : "muted"}
             href="/time-entries/review"
           />
@@ -311,14 +311,14 @@ async function HrAdminDashboard({
             label={td("statPendingApprovals")}
             value={approvalStats.pendingApprovals}
             description={td("descAcrossModules")}
-            icon={ClipboardCheck}
+            icon={<ClipboardCheck className="size-4" />}
             tone={approvalStats.pendingApprovals > 0 ? "warning" : "muted"}
             href="/approvals"
           />
           <StatCard
             label={td("statContractsExpiringSoon")}
             value={documentStats.contractsExpiringSoon}
-            icon={FileWarning}
+            icon={<FileWarning className="size-4" />}
             tone={documentStats.contractsExpiringSoon > 0 ? "warning" : "muted"}
             description={td("descWithinNext30Days")}
             href="/company/documents?expiring=1&type=employment_contract"
@@ -326,7 +326,7 @@ async function HrAdminDashboard({
           <StatCard
             label={td("statDocumentsExpiringSoon")}
             value={documentStats.documentsExpiringSoon}
-            icon={FileX}
+            icon={<FileX className="size-4" />}
             tone={documentStats.documentsExpiringSoon > 0 ? "warning" : "muted"}
             description={td("descWithinNext30Days")}
             href="/company/documents?expiring=1"
@@ -334,7 +334,7 @@ async function HrAdminDashboard({
           <StatCard
             label={td("statProbationEndingSoon")}
             value={eventStats.probationEndingSoon}
-            icon={Timer}
+            icon={<Timer className="size-4" />}
             tone={eventStats.probationEndingSoon > 0 ? "warning" : "muted"}
             description={td("descWithinNext30Days")}
             href="/employees?status=probation"
@@ -342,7 +342,7 @@ async function HrAdminDashboard({
           <StatCard
             label={td("statOverdueGoals")}
             value={goalStats.overdueGoals}
-            icon={Target}
+            icon={<Target className="size-4" />}
             tone={goalStats.overdueGoals > 0 ? "warning" : "muted"}
             href="/goals/team"
           />
@@ -353,14 +353,14 @@ async function HrAdminDashboard({
             label={td("statUpcomingHolidays")}
             value={upcomingHolidays}
             description={td("descWithinNext30Days")}
-            icon={CalendarDays}
+            icon={<CalendarDays className="size-4" />}
             tone="primary"
             href="/company/holidays"
           />
           <StatCard
             label={td("statUpcomingBirthdays")}
             value={eventStats.upcomingBirthdays}
-            icon={Cake}
+            icon={<Cake className="size-4" />}
             tone="primary"
             description={td("descWithinNext30Days")}
             href="/employees"
@@ -368,7 +368,7 @@ async function HrAdminDashboard({
           <StatCard
             label={td("statUpcomingWorkAnniversaries")}
             value={eventStats.upcomingWorkAnniversaries}
-            icon={PartyPopper}
+            icon={<PartyPopper className="size-4" />}
             tone="primary"
             description={td("descWithinNext30Days")}
             href="/employees"
@@ -386,7 +386,7 @@ async function HrAdminDashboard({
                   })
                 : td("descDraftPayRunsAwaitingReview")
             }
-            icon={Wallet}
+            icon={<Wallet className="size-4" />}
             tone={
               payrollStats.draftPayRuns > 0 || payrollStats.employeesMissingSalarySetup > 0
                 ? "warning"
@@ -398,7 +398,7 @@ async function HrAdminDashboard({
             label={td("statRecentHrActivities")}
             value={auditStats.recentActivityCount}
             description={auditStats.latestActivitySummary ?? td("descInLast7Days")}
-            icon={Activity}
+            icon={<Activity className="size-4" />}
             tone={auditStats.recentActivityCount > 0 ? "primary" : "muted"}
             href="/company/audit-logs"
           />
@@ -415,7 +415,7 @@ async function HrAdminDashboard({
                   key={dept.id}
                   label={dept.name}
                   value={dept.count}
-                  icon={Building}
+                  icon={<Building className="size-4" />}
                   tone="primary"
                   href={`/employees?department=${dept.id}`}
                 />
@@ -633,7 +633,7 @@ async function PersonalDashboardSections({
         <StatCard
           label={td("statTodaysAttendance")}
           value={today ? tAttendance(today.status) : td("notCheckedIn")}
-          icon={CalendarCheck}
+          icon={<CalendarCheck className="size-4" />}
           tone={today ? "success" : "muted"}
           href="/attendance"
         />
@@ -657,14 +657,14 @@ async function PersonalDashboardSections({
                 })
               : undefined
           }
-          icon={LogIn}
+          icon={<LogIn className="size-4" />}
           tone="primary"
           href="/attendance"
         />
         <StatCard
           label={td("statWorkingHours")}
           value={formatMinutes(worked)}
-          icon={Timer}
+          icon={<Timer className="size-4" />}
           tone="primary"
           href="/attendance"
         />
@@ -675,7 +675,7 @@ async function PersonalDashboardSections({
           label={td("statLeaveBalance")}
           value={leaveRemaining}
           description={td("descRemainingDaysAllTypes")}
-          icon={CalendarClock}
+          icon={<CalendarClock className="size-4" />}
           tone="primary"
           href="/leave"
         />
@@ -683,7 +683,7 @@ async function PersonalDashboardSections({
           label={td("statMyLeaveRequests")}
           value={pendingLeaveRequests}
           description={td("descPendingApproval")}
-          icon={FileClock}
+          icon={<FileClock className="size-4" />}
           tone={pendingLeaveRequests > 0 ? "warning" : "muted"}
           href="/leave"
         />
@@ -691,7 +691,7 @@ async function PersonalDashboardSections({
           label={td("statMyAttendance")}
           value={daysAttendedThisMonth}
           description={td("descDaysAttendedThisMonth")}
-          icon={BarChart3}
+          icon={<BarChart3 className="size-4" />}
           tone="primary"
           href="/attendance"
         />
@@ -699,7 +699,7 @@ async function PersonalDashboardSections({
           label={td("statUpcomingHolidays")}
           value={upcomingHolidays}
           description={td("descWithinNext30Days")}
-          icon={CalendarDays}
+          icon={<CalendarDays className="size-4" />}
           tone="primary"
           href="/company/holidays"
         />
@@ -714,14 +714,14 @@ async function PersonalDashboardSections({
               ? td("descLatestPayslipNetPay")
               : td("descNoPayslipsYet")
           }
-          icon={FileText}
+          icon={<FileText className="size-4" />}
           tone={latestPayslip ? "primary" : "muted"}
           href="/payslips"
         />
         <StatCard
           label={td("statMyDocuments")}
           value={myDocuments}
-          icon={ClipboardList}
+          icon={<ClipboardList className="size-4" />}
           tone="primary"
           href="/documents"
         />
@@ -729,7 +729,7 @@ async function PersonalDashboardSections({
           label={td("statMyExpenses")}
           value={myExpenses}
           description={td("descDraftOrAwaitingApproval")}
-          icon={Receipt}
+          icon={<Receipt className="size-4" />}
           tone={myExpenses > 0 ? "warning" : "muted"}
           href="/expenses"
         />
@@ -737,7 +737,7 @@ async function PersonalDashboardSections({
           label={td("statMyTasks")}
           value={myOpenTasks}
           description={td("descTodoOrInProgress")}
-          icon={ListTodo}
+          icon={<ListTodo className="size-4" />}
           tone={myOpenTasks > 0 ? "warning" : "muted"}
           href="/tasks"
         />
@@ -745,7 +745,7 @@ async function PersonalDashboardSections({
           label={td("statProfileCompletion")}
           value={`${profileCompletionPercent}%`}
           description={profileCompletionPercent < 100 ? td("descAddMissingDetails") : td("descAllSet")}
-          icon={UserCircle}
+          icon={<UserCircle className="size-4" />}
           tone={profileCompletionPercent >= 100 ? "success" : "muted"}
           href="/profile"
         />
@@ -756,7 +756,7 @@ async function PersonalDashboardSections({
           label={td("statAnnouncements")}
           value={myAnnouncements}
           description={td("descActiveForYouRightNow")}
-          icon={Megaphone}
+          icon={<Megaphone className="size-4" />}
           tone={myAnnouncements > 0 ? "primary" : "muted"}
           href="/company/announcements"
         />
@@ -764,7 +764,7 @@ async function PersonalDashboardSections({
           label={td("statCompanyEvents")}
           value={myUpcomingEvents}
           description={td("descInNext30Days")}
-          icon={PartyPopper}
+          icon={<PartyPopper className="size-4" />}
           tone={myUpcomingEvents > 0 ? "primary" : "muted"}
           href="/calendar"
         />
@@ -772,7 +772,7 @@ async function PersonalDashboardSections({
           label={td("statBirthdays")}
           value={upcomingBirthdays}
           description={td("descInNext30Days")}
-          icon={Cake}
+          icon={<Cake className="size-4" />}
           tone={upcomingBirthdays > 0 ? "primary" : "muted"}
           href="/calendar"
         />
@@ -910,14 +910,14 @@ async function ManagerDashboard({
               <StatCard
                 label={td("statTeamMembers")}
                 value={teamStats.teamSize}
-                icon={Users}
+                icon={<Users className="size-4" />}
                 tone="primary"
                 href="/attendance/team"
               />
               <StatCard
                 label={td("statCheckedInToday")}
                 value={teamStats.checkedInToday}
-                icon={CalendarCheck}
+                icon={<CalendarCheck className="size-4" />}
                 tone="success"
                 description={td("descOutOfActive", { count: teamStats.activeTeamCount })}
                 href="/attendance/team"
@@ -925,14 +925,14 @@ async function ManagerDashboard({
               <StatCard
                 label={td("statOnLeaveToday")}
                 value={teamStats.onLeaveToday}
-                icon={CalendarClock}
+                icon={<CalendarClock className="size-4" />}
                 tone={teamStats.onLeaveToday > 0 ? "primary" : "muted"}
                 href="/leave/team"
               />
               <StatCard
                 label={td("statLateToday")}
                 value={teamStats.lateToday}
-                icon={Clock}
+                icon={<Clock className="size-4" />}
                 tone={teamStats.lateToday > 0 ? "warning" : "muted"}
                 href="/attendance/team"
               />
@@ -942,7 +942,7 @@ async function ManagerDashboard({
               <StatCard
                 label={td("statPendingLeaveRequests")}
                 value={teamStats.pendingLeaveRequests}
-                icon={FileClock}
+                icon={<FileClock className="size-4" />}
                 tone={teamStats.pendingLeaveRequests > 0 ? "warning" : "muted"}
                 href="/leave/team"
               />

@@ -1,6 +1,6 @@
 "use client"
 
-import type { LucideIcon } from "lucide-react"
+import type { ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 
@@ -20,7 +20,12 @@ type StatCardProps = {
   label: string
   value?: string | number
   description?: string
-  icon?: LucideIcon
+  /** A rendered icon element, e.g. `<Users className="size-4" />` -- not a
+   *  component reference. StatCard is a Client Component, and only plain
+   *  serializable values (including already-rendered elements) can cross
+   *  the Server-to-Client Component boundary; a bare component reference
+   *  cannot. */
+  icon?: ReactNode
   tone?: Tone
   /** Module name this widget's data depends on, e.g. "Attendance (Module 7)".
    *  When set, the tile renders as a labeled placeholder instead of a value. */
@@ -34,7 +39,7 @@ export function StatCard({
   label,
   value,
   description,
-  icon: Icon,
+  icon,
   tone = "muted",
   comingSoon,
   href,
@@ -57,7 +62,7 @@ export function StatCard({
               {t("soon")}
             </span>
           </div>
-          {Icon && <Icon className="size-4 shrink-0 text-muted-foreground/40" />}
+          {icon && <span className="shrink-0 text-muted-foreground/40 [&>svg]:size-4">{icon}</span>}
         </div>
         <p className="mt-3 text-xs text-muted-foreground/70">
           {t("availableOnceShips", { module: comingSoon })}
@@ -70,14 +75,14 @@ export function StatCard({
     <>
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{label}</p>
-        {Icon && (
+        {icon && (
           <div
             className={cn(
               "flex size-8 shrink-0 items-center justify-center rounded-lg",
               TONE_CLASSES[tone],
             )}
           >
-            <Icon className="size-4" />
+            {icon}
           </div>
         )}
       </div>
