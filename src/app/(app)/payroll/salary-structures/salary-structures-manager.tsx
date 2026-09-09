@@ -25,6 +25,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -193,6 +194,18 @@ function SalaryStructureFormDialog({
   const tc = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
+  // Not part of salaryStructureSchema (kept separate from the promotions
+  // flow's own call, which already passes its own effective date) -- kept
+  // as plain state rather than an RHF field. Defaults to the existing
+  // structure's own date when editing one, else the employee's joining
+  // date when known, else today -- without this, a structure created a
+  // few days into the employee's first pay period silently prorates their
+  // very first payslip down from the day the structure was saved, not
+  // from when they actually joined.
+  const [effectiveFrom, setEffectiveFrom] = useState(
+    structure?.effective_from ?? employee.joining_date ?? new Date().toISOString().slice(0, 10),
+  );
+
   const form = useForm({
     resolver: zodResolver(salaryStructureSchema),
     defaultValues: {
@@ -206,7 +219,7 @@ function SalaryStructureFormDialog({
 
   function onSubmit(values: SalaryStructureInput) {
     startTransition(async () => {
-      const result = await upsertSalaryStructure(employee.id, values);
+      const result = await upsertSalaryStructure(employee.id, values, effectiveFrom);
       if ("error" in result) {
         toast.error(result.error);
         return;
@@ -224,6 +237,15 @@ function SalaryStructureFormDialog({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="grid gap-2">
+              <Label htmlFor="salary-structure-effective-from">{t("effectiveFrom")}</Label>
+              <Input
+                id="salary-structure-effective-from"
+                type="date"
+                value={effectiveFrom}
+                onChange={(e) => setEffectiveFrom(e.target.value)}
+              />
+            </div>
             <FormField
               control={form.control}
               name="basic_salary"

@@ -20,6 +20,7 @@ export type PayrollEmployee = {
   email: string;
   employee_number: string | null;
   employee_status: string;
+  joining_date: string | null;
 };
 
 export default async function SalaryStructuresPage() {
@@ -34,7 +35,7 @@ export default async function SalaryStructuresPage() {
     await Promise.all([
       supabase
         .from("profiles")
-        .select("id, full_name, email, employee_number, employee_status")
+        .select("id, full_name, email, employee_number, employee_status, joining_date")
         .eq("company_id", profile.company_id)
         .in("employee_status", PAYROLL_ELIGIBLE_STATUSES)
         .order("full_name")
