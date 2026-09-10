@@ -141,7 +141,10 @@
     "notifications": "Notifications",
     "markAllRead": "Tout marquer comme lu",
     "viewAll": "Tout voir",
-    "noNotifications": "Aucune notification pour l'instant"
+    "noNotifications": "Aucune notification pour l'instant",
+    "search": "Rechercher",
+    "searchPlaceholder": "Rechercher des personnes...",
+    "noSearchResults": "Aucun résultat"
   },
   "auth": {
     "login": {

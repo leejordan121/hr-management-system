@@ -43,15 +43,22 @@ export function DirectoryManager({
   people,
   departments,
   branches,
+  initialFocusId,
 }: {
   people: DirectoryPerson[];
   departments: Department[];
   branches: Branch[];
+  initialFocusId?: string;
 }) {
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState(ALL);
   const [branchFilter, setBranchFilter] = useState(ALL);
-  const [viewingPerson, setViewingPerson] = useState<DirectoryPerson | null>(null);
+  // Supports deep-linking here from the header search (?focus=<id>) --
+  // computed once from the initial props, not an effect, so opening
+  // straight into this dialog never depends on a second render pass.
+  const [viewingPerson, setViewingPerson] = useState<DirectoryPerson | null>(
+    () => people.find((p) => p.id === initialFocusId) ?? null,
+  );
   const t = useTranslations("modules.directory");
   const tRole = useTranslations("statusLabels.role");
 

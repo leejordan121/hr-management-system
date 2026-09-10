@@ -1,3 +1,4 @@
+import { HeaderSearch } from "@/components/header-search"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { NotificationBell } from "@/components/notification-bell"
 import { Separator } from "@/components/ui/separator"
@@ -11,6 +12,7 @@ export function SiteHeader({ title }: { title: string }) {
       <Separator orientation="vertical" className="mr-2 h-4" />
       <h1 className="text-sm font-medium">{title}</h1>
       <div className="ml-auto flex items-center gap-2">
+        <HeaderSearch />
         <NotificationBell />
         <ThemeToggle />
         <LanguageSwitcher />

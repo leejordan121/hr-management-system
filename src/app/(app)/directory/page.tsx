@@ -27,8 +27,13 @@ export type DirectoryPerson = {
   branches: { name: string } | null;
 };
 
-export default async function DirectoryPage() {
+export default async function DirectoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ focus?: string }>;
+}) {
   const t = await getTranslations("pageTitles");
+  const { focus } = await searchParams;
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role === "super_admin" || !profile.company_id) redirect("/");
@@ -52,7 +57,12 @@ export default async function DirectoryPage() {
     <>
       <SiteHeader title={t("/directory")} />
       <div className="flex-1 p-6">
-        <DirectoryManager people={people ?? []} departments={departments ?? []} branches={branches ?? []} />
+        <DirectoryManager
+          people={people ?? []}
+          departments={departments ?? []}
+          branches={branches ?? []}
+          initialFocusId={focus}
+        />
       </div>
     </>
   );

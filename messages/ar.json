@@ -141,7 +141,10 @@
     "notifications": "الإشعارات",
     "markAllRead": "تحديد الكل كمقروء",
     "viewAll": "عرض الكل",
-    "noNotifications": "لا توجد إشعارات بعد"
+    "noNotifications": "لا توجد إشعارات بعد",
+    "search": "بحث",
+    "searchPlaceholder": "البحث عن أشخاص...",
+    "noSearchResults": "لا توجد نتائج"
   },
   "auth": {
     "login": {
