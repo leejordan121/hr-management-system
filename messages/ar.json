@@ -731,7 +731,15 @@
       "breakStart": "بداية الاستراحة",
       "breakEnd": "نهاية الاستراحة",
       "attendanceUpdated": "تم تحديث الحضور",
-      "everyDay": "كل يوم"
+      "everyDay": "كل يوم",
+      "liveStatus": "الآن",
+      "hoursToday": "اليوم",
+      "hoursThisWeek": "هذا الأسبوع",
+      "hoursThisMonth": "هذا الشهر",
+      "liveStatusActive": "نشط",
+      "liveStatusOnBreak": "في استراحة",
+      "liveStatusCheckedOut": "غادر",
+      "liveStatusNotCheckedIn": "لم يسجل الحضور"
     },
     "leave": {
       "yearLeaveBalance": "رصيد إجازات {year}",

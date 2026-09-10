@@ -731,7 +731,15 @@
       "breakStart": "Break start",
       "breakEnd": "Break end",
       "attendanceUpdated": "Attendance updated",
-      "everyDay": "Every day"
+      "everyDay": "Every day",
+      "liveStatus": "Right now",
+      "hoursToday": "Today",
+      "hoursThisWeek": "This week",
+      "hoursThisMonth": "This month",
+      "liveStatusActive": "Active",
+      "liveStatusOnBreak": "On break",
+      "liveStatusCheckedOut": "Checked out",
+      "liveStatusNotCheckedIn": "Not checked in"
     },
     "leave": {
       "yearLeaveBalance": "{year} leave balance",

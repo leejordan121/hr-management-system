@@ -731,7 +731,15 @@
       "breakStart": "Inicio del descanso",
       "breakEnd": "Fin del descanso",
       "attendanceUpdated": "Asistencia actualizada",
-      "everyDay": "Todos los días"
+      "everyDay": "Todos los días",
+      "liveStatus": "Ahora mismo",
+      "hoursToday": "Hoy",
+      "hoursThisWeek": "Esta semana",
+      "hoursThisMonth": "Este mes",
+      "liveStatusActive": "Activo",
+      "liveStatusOnBreak": "En descanso",
+      "liveStatusCheckedOut": "Salió",
+      "liveStatusNotCheckedIn": "Sin registrar entrada"
     },
     "leave": {
       "yearLeaveBalance": "Saldo de permisos de {year}",

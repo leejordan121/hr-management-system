@@ -49,6 +49,7 @@ import {
   formatMinutes,
   type AttendanceRecord,
   type AttendanceStatus,
+  type LiveAttendanceStatus,
 } from "@/lib/types/attendance";
 import type { Employee } from "@/lib/types/employee";
 import {
@@ -74,6 +75,24 @@ const STATUS_BADGE_VARIANT: Record<AttendanceStatus, BadgeVariant> = {
   absent: "destructive",
 };
 
+const LIVE_STATUS_BADGE_VARIANT: Record<LiveAttendanceStatus, BadgeVariant> = {
+  active: "success",
+  on_break: "warning",
+  checked_out: "secondary",
+  not_checked_in: "outline",
+};
+
+const LIVE_STATUS_LABEL_KEY: Record<LiveAttendanceStatus, "liveStatusActive" | "liveStatusOnBreak" | "liveStatusCheckedOut" | "liveStatusNotCheckedIn"> = {
+  active: "liveStatusActive",
+  on_break: "liveStatusOnBreak",
+  checked_out: "liveStatusCheckedOut",
+  not_checked_in: "liveStatusNotCheckedIn",
+};
+
+function formatHours(minutes: number | undefined): string {
+  return formatMinutes(minutes ?? 0);
+}
+
 function formatTime(iso: string | null) {
   if (!iso) return "—";
   return new Date(iso).toLocaleTimeString(undefined, {
@@ -92,11 +111,19 @@ export function TeamAttendanceManager({
   date,
   employees,
   records,
+  todayMinutesByEmployee,
+  weekMinutesByEmployee,
+  monthMinutesByEmployee,
+  liveStatusByEmployee,
   canEdit,
 }: {
   date: string;
   employees: Employee[];
   records: AttendanceRecord[];
+  todayMinutesByEmployee: Record<string, number>;
+  weekMinutesByEmployee: Record<string, number>;
+  monthMinutesByEmployee: Record<string, number>;
+  liveStatusByEmployee: Record<string, LiveAttendanceStatus>;
   canEdit: boolean;
 }) {
   const router = useRouter();
@@ -144,9 +171,13 @@ export function TeamAttendanceManager({
           <TableHeader>
             <TableRow>
               <TableHead>{t("employee")}</TableHead>
+              <TableHead>{t("liveStatus")}</TableHead>
               <TableHead>{t("checkIn")}</TableHead>
               <TableHead>{t("checkOut")}</TableHead>
               <TableHead>{t("worked")}</TableHead>
+              <TableHead>{t("hoursToday")}</TableHead>
+              <TableHead>{t("hoursThisWeek")}</TableHead>
+              <TableHead>{t("hoursThisMonth")}</TableHead>
               <TableHead>{t("status")}</TableHead>
               {canEdit && <TableHead className="w-10" />}
             </TableRow>
@@ -154,7 +185,7 @@ export function TeamAttendanceManager({
           <TableBody>
             {employees.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={canEdit ? 6 : 5}>
+                <TableCell colSpan={canEdit ? 10 : 9}>
                   <EmptyState
                     icon={Users}
                     title={t("noOneToShow")}
@@ -165,10 +196,16 @@ export function TeamAttendanceManager({
             ) : (
               employees.map((employee) => {
               const record = recordByEmployee.get(employee.id);
+              const liveStatus = liveStatusByEmployee[employee.id] ?? "not_checked_in";
               return (
                 <TableRow key={employee.id}>
                   <TableCell className="font-medium">
                     {employee.full_name ?? employee.email}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={LIVE_STATUS_BADGE_VARIANT[liveStatus]}>
+                      {t(LIVE_STATUS_LABEL_KEY[liveStatus])}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatTime(record?.check_in ?? null)}
@@ -178,6 +215,15 @@ export function TeamAttendanceManager({
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {record ? formatMinutes(computeWorkedMinutes(record)) : "—"}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatHours(todayMinutesByEmployee[employee.id])}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatHours(weekMinutesByEmployee[employee.id])}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatHours(monthMinutesByEmployee[employee.id])}
                   </TableCell>
                   <TableCell>
                     {record ? (

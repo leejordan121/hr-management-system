@@ -2,15 +2,32 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
+import { addDays } from "@/lib/payroll/calculate";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
-import type { AttendanceRecord } from "@/lib/types/attendance";
+import {
+  computeWorkedMinutes,
+  computeWorkedMinutesAsOf,
+  deriveLiveStatus,
+  type AttendanceRecord,
+  type LiveAttendanceStatus,
+} from "@/lib/types/attendance";
 import type { Employee } from "@/lib/types/employee";
 
 import { TeamAttendanceManager } from "./team-attendance-manager";
 
 function todayStr() {
   return new Date().toISOString().slice(0, 10);
+}
+
+function isoWeekStart(dateStr: string): string {
+  const day = new Date(`${dateStr}T00:00:00Z`).getUTCDay(); // 0=Sun..6=Sat
+  const daysSinceMonday = day === 0 ? 6 : day - 1;
+  return addDays(dateStr, -daysSinceMonday);
+}
+
+function monthStart(dateStr: string): string {
+  return `${dateStr.slice(0, 7)}-01`;
 }
 
 export default async function TeamAttendancePage({
@@ -48,7 +65,11 @@ export default async function TeamAttendancePage({
     employeesQuery = employeesQuery.eq("manager_id", profile.id);
   }
 
-  const [{ data: employees }, { data: records }] = await Promise.all([
+  const today = todayStr();
+  const weekStart = isoWeekStart(today);
+  const rangeStart = weekStart < monthStart(today) ? weekStart : monthStart(today);
+
+  const [{ data: employees }, { data: records }, { data: rangeRecords }] = await Promise.all([
     employeesQuery.order("full_name").returns<Employee[]>(),
     supabase
       .from("attendance")
@@ -56,7 +77,47 @@ export default async function TeamAttendancePage({
       .eq("company_id", profile.company_id)
       .eq("date", selectedDate)
       .returns<AttendanceRecord[]>(),
+    // Powers the Today/This week/This month hours columns and the live
+    // active/on-break status -- RLS scopes this the same way it already
+    // scopes `records` above, so a manager only ever gets rows for their
+    // own direct reports here too.
+    supabase
+      .from("attendance")
+      .select("employee_id, date, check_in, check_out, break_start, break_end")
+      .eq("company_id", profile.company_id)
+      .gte("date", rangeStart)
+      .lte("date", today)
+      .returns<
+        Pick<AttendanceRecord, "employee_id" | "date" | "check_in" | "check_out" | "break_start" | "break_end">[]
+      >(),
   ]);
+
+  const now = new Date();
+  const todayMinutesByEmployee: Record<string, number> = {};
+  const weekMinutesByEmployee: Record<string, number> = {};
+  const monthMinutesByEmployee: Record<string, number> = {};
+  const liveStatusByEmployee: Record<string, LiveAttendanceStatus> = {};
+  const thisMonthStart = monthStart(today);
+
+  for (const row of rangeRecords ?? []) {
+    // "As of now" leniency (no check_out yet still counts, up to the
+    // current moment) only makes sense for TODAY's row -- a still-open
+    // check-in from a PAST day is a forgotten checkout, not ongoing work,
+    // and must not be counted as having run all the way to now. Past days
+    // use the same finished-day-only rule as everywhere else in the app.
+    const isToday = row.date === today;
+    const minutes = isToday ? computeWorkedMinutesAsOf(row, now) : (computeWorkedMinutes(row) ?? 0);
+    if (isToday) {
+      todayMinutesByEmployee[row.employee_id] = minutes;
+      liveStatusByEmployee[row.employee_id] = deriveLiveStatus(row);
+    }
+    if (row.date >= weekStart) {
+      weekMinutesByEmployee[row.employee_id] = (weekMinutesByEmployee[row.employee_id] ?? 0) + minutes;
+    }
+    if (row.date >= thisMonthStart) {
+      monthMinutesByEmployee[row.employee_id] = (monthMinutesByEmployee[row.employee_id] ?? 0) + minutes;
+    }
+  }
 
   return (
     <>
@@ -66,6 +127,10 @@ export default async function TeamAttendancePage({
           date={selectedDate}
           employees={employees ?? []}
           records={records ?? []}
+          todayMinutesByEmployee={todayMinutesByEmployee}
+          weekMinutesByEmployee={weekMinutesByEmployee}
+          monthMinutesByEmployee={monthMinutesByEmployee}
+          liveStatusByEmployee={liveStatusByEmployee}
           canEdit={canEdit}
         />
       </div>

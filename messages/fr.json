@@ -731,7 +731,15 @@
       "breakStart": "Début de la pause",
       "breakEnd": "Fin de la pause",
       "attendanceUpdated": "Présence mise à jour",
-      "everyDay": "Tous les jours"
+      "everyDay": "Tous les jours",
+      "liveStatus": "En ce moment",
+      "hoursToday": "Aujourd'hui",
+      "hoursThisWeek": "Cette semaine",
+      "hoursThisMonth": "Ce mois-ci",
+      "liveStatusActive": "Actif",
+      "liveStatusOnBreak": "En pause",
+      "liveStatusCheckedOut": "Sorti",
+      "liveStatusNotCheckedIn": "Pas encore arrivé"
     },
     "leave": {
       "yearLeaveBalance": "Solde de congés {year}",
