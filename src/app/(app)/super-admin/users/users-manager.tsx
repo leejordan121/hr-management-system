@@ -39,11 +39,17 @@ const ROLE_BADGE_VARIANT: Record<UserRole, BadgeVariant> = {
   employee: "outline",
 };
 
-export function UsersManager({ users }: { users: PlatformUser[] }) {
+export function UsersManager({
+  users,
+  initialQuery,
+}: {
+  users: PlatformUser[];
+  initialQuery?: string;
+}) {
   const t = useTranslations("modules.superAdmin.users");
   const tc = useTranslations("common");
   const tRole = useTranslations("statusLabels.role");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery ?? "");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -18,7 +18,10 @@ type SearchPerson = {
   job_title: string | null;
   employee_number: string | null;
   department_name: string | null;
+  company_name: string | null;
 };
+
+type NavTarget = "profile" | "directory" | "platform";
 
 function initials(name: string) {
   return (
@@ -31,23 +34,28 @@ function initials(name: string) {
   );
 }
 
-// Who this search should ever be scoped to:
+// Who this search is scoped to:
+// - super_admin searches every user across every company (they manage the
+//   whole platform, not one company's roster) -- clicking a result jumps
+//   to /super-admin/users with that person's email prefilled, since that
+//   page is the only cross-company user view this app has (no per-user
+//   detail dialog exists there to deep-link into directly).
 // - company_admin / hr run the whole company -- no restriction, and
 //   clicking a result opens the full HR profile at /employees/[id].
 // - manager sees their own direct reports (plus themself), matching every
 //   other manager-facing view already built in this app (Team Attendance,
-//   Team Leave, etc.) -- clicking opens the read-only Company Directory
-//   card instead, since /employees/[id] is admin/hr-only.
-// - employee sees only themself.
-// - super_admin doesn't belong to a single company at all (they manage
-//   every company from /super-admin/*), so this feature doesn't apply to
-//   them -- the icon simply doesn't render.
+//   Team Leave, etc.).
+// - employee sees their own team -- everyone who shares their manager,
+//   their manager, and themself -- not the whole department and not just
+//   themself. Falls back to just themself if they have no manager
+//   assigned at all.
+// - manager/employee click-through opens the read-only Company Directory
+//   card instead of /employees/[id], since that page is admin/hr-only.
 export function HeaderSearch() {
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
   const [people, setPeople] = useState<SearchPerson[] | null>(null);
-  const [canOpenProfile, setCanOpenProfile] = useState(false);
-  const [available, setAvailable] = useState(true);
+  const [navTarget, setNavTarget] = useState<NavTarget>("directory");
   const containerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const t = useTranslations("header");
@@ -86,14 +94,43 @@ export function HeaderSearch() {
 
     const { data: me } = await supabase
       .from("profiles")
-      .select("role, company_id")
+      .select("role, company_id, manager_id")
       .eq("id", user.id)
       .maybeSingle();
-    if (!me?.company_id || me.role === "super_admin") {
-      setAvailable(false);
+    if (!me) return;
+
+    if (me.role === "super_admin") {
+      setNavTarget("platform");
+      type PlatformRow = {
+        id: string;
+        full_name: string | null;
+        email: string;
+        job_title: string | null;
+        employee_number: string | null;
+        company: { name: string } | null;
+      };
+      const { data } = await supabase
+        .from("profiles")
+        .select("id, full_name, email, job_title, employee_number, company:companies(name)")
+        .order("full_name")
+        .limit(1000)
+        .returns<PlatformRow[]>();
+      setPeople(
+        (data ?? []).map((row) => ({
+          id: row.id,
+          full_name: row.full_name,
+          email: row.email,
+          job_title: row.job_title,
+          employee_number: row.employee_number,
+          department_name: null,
+          company_name: row.company?.name ?? null,
+        })),
+      );
       return;
     }
-    setCanOpenProfile(me.role === "company_admin" || me.role === "hr");
+
+    if (!me.company_id) return;
+    setNavTarget(me.role === "company_admin" || me.role === "hr" ? "profile" : "directory");
 
     type Row = {
       id: string;
@@ -111,7 +148,9 @@ export function HeaderSearch() {
     if (me.role === "manager") {
       listQuery = listQuery.or(`manager_id.eq.${user.id},id.eq.${user.id}`);
     } else if (me.role === "employee") {
-      listQuery = listQuery.eq("id", user.id);
+      listQuery = me.manager_id
+        ? listQuery.or(`manager_id.eq.${me.manager_id},id.eq.${me.manager_id},id.eq.${user.id}`)
+        : listQuery.eq("id", user.id);
     }
 
     const { data } = await listQuery.order("full_name").limit(500).returns<Row[]>();
@@ -123,6 +162,7 @@ export function HeaderSearch() {
         job_title: row.job_title,
         employee_number: row.employee_number,
         department_name: row.departments?.name ?? null,
+        company_name: null,
       })),
     );
   }
@@ -142,10 +182,14 @@ export function HeaderSearch() {
 
   function handleSelect(person: SearchPerson) {
     collapse();
-    router.push(canOpenProfile ? `/employees/${person.id}` : `/directory?focus=${person.id}`);
+    if (navTarget === "profile") {
+      router.push(`/employees/${person.id}`);
+    } else if (navTarget === "platform") {
+      router.push(`/super-admin/users?q=${encodeURIComponent(person.email)}`);
+    } else {
+      router.push(`/directory?focus=${person.id}`);
+    }
   }
-
-  if (!available) return null;
 
   return (
     <div ref={containerRef} className="relative flex items-center">
@@ -190,6 +234,7 @@ export function HeaderSearch() {
                         <span className="block truncate text-xs text-muted-foreground">
                           {person.job_title ?? person.email}
                           {person.department_name ? ` · ${person.department_name}` : ""}
+                          {person.company_name ? ` · ${person.company_name}` : ""}
                         </span>
                       </span>
                     </button>

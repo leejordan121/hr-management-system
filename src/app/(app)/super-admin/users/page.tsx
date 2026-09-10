@@ -7,8 +7,13 @@ import { createClient } from "@/lib/supabase/server";
 
 import { UsersManager, type PlatformUser } from "./users-manager";
 
-export default async function SuperAdminUsersPage() {
+export default async function SuperAdminUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const t = await getTranslations("pageTitles");
+  const { q } = await searchParams;
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "super_admin") redirect("/");
@@ -26,7 +31,7 @@ export default async function SuperAdminUsersPage() {
     <>
       <SiteHeader title={t("/super-admin/users")} />
       <div className="flex-1 p-6">
-        <UsersManager users={users ?? []} />
+        <UsersManager users={users ?? []} initialQuery={q} />
       </div>
     </>
   );
