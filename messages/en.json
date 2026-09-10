@@ -144,7 +144,11 @@
     "noNotifications": "No notifications yet",
     "search": "Search",
     "searchPlaceholder": "Search people...",
-    "noSearchResults": "No matches"
+    "noSearchResults": "No matches",
+    "statusGreen": "Active now",
+    "statusOrange": "On break",
+    "statusRed": "Absent",
+    "statusBlue": "On leave"
   },
   "auth": {
     "login": {

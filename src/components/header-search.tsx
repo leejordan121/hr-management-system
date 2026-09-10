@@ -9,7 +9,11 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { avatarColorClass } from "@/lib/avatar-color";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { deriveLiveStatus } from "@/lib/types/attendance";
 import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+
+type StatusDot = "green" | "orange" | "red" | "blue" | null;
 
 type SearchPerson = {
   id: string;
@@ -19,9 +23,39 @@ type SearchPerson = {
   employee_number: string | null;
   department_name: string | null;
   company_name: string | null;
+  dot: StatusDot;
 };
 
 type NavTarget = "profile" | "directory" | "platform";
+
+const DOT_CLASS: Record<Exclude<StatusDot, null>, string> = {
+  green: "bg-emerald-500",
+  orange: "bg-orange-500",
+  red: "bg-red-500",
+  blue: "bg-blue-500",
+};
+
+type AttendanceRow = {
+  employee_id: string;
+  check_in: string | null;
+  check_out: string | null;
+  break_start: string | null;
+  break_end: string | null;
+  status: string;
+};
+
+// Absent/on-leave takes priority over a live check-in read -- a leave
+// approval or an explicit "absent" mark from HR is a stronger signal than
+// "no check-in row yet," which just as often means "hasn't started their
+// shift" as it does anything worth flagging.
+function deriveDot(record: AttendanceRow | undefined, onLeave: boolean): StatusDot {
+  if (onLeave) return "blue";
+  if (record?.status === "absent") return "red";
+  const live = deriveLiveStatus(record ?? null);
+  if (live === "on_break") return "orange";
+  if (live === "active") return "green";
+  return null;
+}
 
 function initials(name: string) {
   return (
@@ -99,6 +133,8 @@ export function HeaderSearch() {
       .maybeSingle();
     if (!me) return;
 
+    const today = new Date().toISOString().slice(0, 10);
+
     if (me.role === "super_admin") {
       setNavTarget("platform");
       type PlatformRow = {
@@ -109,12 +145,27 @@ export function HeaderSearch() {
         employee_number: string | null;
         company: { name: string } | null;
       };
-      const { data } = await supabase
-        .from("profiles")
-        .select("id, full_name, email, job_title, employee_number, company:companies(name)")
-        .order("full_name")
-        .limit(1000)
-        .returns<PlatformRow[]>();
+      const [{ data }, { data: attendanceRows }, { data: leaveRows }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("id, full_name, email, job_title, employee_number, company:companies(name)")
+          .order("full_name")
+          .limit(1000)
+          .returns<PlatformRow[]>(),
+        supabase
+          .from("attendance")
+          .select("employee_id, check_in, check_out, break_start, break_end, status")
+          .eq("date", today)
+          .returns<AttendanceRow[]>(),
+        supabase
+          .from("leave_requests")
+          .select("employee_id")
+          .eq("status", "approved")
+          .lte("start_date", today)
+          .gte("end_date", today),
+      ]);
+      const attendanceByEmployee = new Map((attendanceRows ?? []).map((r) => [r.employee_id, r]));
+      const onLeaveIds = new Set((leaveRows ?? []).map((r) => r.employee_id));
       setPeople(
         (data ?? []).map((row) => ({
           id: row.id,
@@ -124,6 +175,7 @@ export function HeaderSearch() {
           employee_number: row.employee_number,
           department_name: null,
           company_name: row.company?.name ?? null,
+          dot: deriveDot(attendanceByEmployee.get(row.id), onLeaveIds.has(row.id)),
         })),
       );
       return;
@@ -153,7 +205,37 @@ export function HeaderSearch() {
         : listQuery.eq("id", user.id);
     }
 
-    const { data } = await listQuery.order("full_name").limit(500).returns<Row[]>();
+    // Live status is only meaningful for roles that already have "team"
+    // visibility into others' attendance/leave elsewhere in this app
+    // (Team Attendance, Team Leave) -- RLS doesn't grant a plain employee
+    // read access to a teammate's or manager's attendance/leave rows at
+    // all (verified live), so skip the extra queries for them entirely
+    // rather than show a dot that only ever lights up for themself.
+    const wantsStatus = me.role === "company_admin" || me.role === "hr" || me.role === "manager";
+
+    const [{ data }, attendanceByEmployee, onLeaveIds] = await Promise.all([
+      listQuery.order("full_name").limit(500).returns<Row[]>(),
+      wantsStatus
+        ? supabase
+            .from("attendance")
+            .select("employee_id, check_in, check_out, break_start, break_end, status")
+            .eq("company_id", me.company_id)
+            .eq("date", today)
+            .returns<AttendanceRow[]>()
+            .then(({ data: rows }) => new Map((rows ?? []).map((r) => [r.employee_id, r])))
+        : Promise.resolve(new Map<string, AttendanceRow>()),
+      wantsStatus
+        ? supabase
+            .from("leave_requests")
+            .select("employee_id")
+            .eq("company_id", me.company_id)
+            .eq("status", "approved")
+            .lte("start_date", today)
+            .gte("end_date", today)
+            .then(({ data: rows }) => new Set((rows ?? []).map((r) => r.employee_id)))
+        : Promise.resolve(new Set<string>()),
+    ]);
+
     setPeople(
       (data ?? []).map((row) => ({
         id: row.id,
@@ -163,6 +245,7 @@ export function HeaderSearch() {
         employee_number: row.employee_number,
         department_name: row.departments?.name ?? null,
         company_name: null,
+        dot: wantsStatus ? deriveDot(attendanceByEmployee.get(row.id), onLeaveIds.has(row.id)) : null,
       })),
     );
   }
@@ -230,7 +313,19 @@ export function HeaderSearch() {
                         </AvatarFallback>
                       </Avatar>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium">{name}</span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="truncate font-medium">{name}</span>
+                          {person.dot && (
+                            <span
+                              className={cn("size-2 shrink-0 rounded-full", DOT_CLASS[person.dot])}
+                              aria-label={t(`status${person.dot.charAt(0).toUpperCase()}${person.dot.slice(1)}` as
+                                | "statusGreen"
+                                | "statusOrange"
+                                | "statusRed"
+                                | "statusBlue")}
+                            />
+                          )}
+                        </span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {person.job_title ?? person.email}
                           {person.department_name ? ` · ${person.department_name}` : ""}

@@ -144,7 +144,11 @@
     "noNotifications": "لا توجد إشعارات بعد",
     "search": "بحث",
     "searchPlaceholder": "البحث عن أشخاص...",
-    "noSearchResults": "لا توجد نتائج"
+    "noSearchResults": "لا توجد نتائج",
+    "statusGreen": "نشط الآن",
+    "statusOrange": "في استراحة",
+    "statusRed": "غائب",
+    "statusBlue": "في إجازة"
   },
   "auth": {
     "login": {
