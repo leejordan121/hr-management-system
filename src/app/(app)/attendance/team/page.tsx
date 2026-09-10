@@ -53,16 +53,19 @@ export default async function TeamAttendancePage({
   const canEdit = profile.role === "company_admin" || profile.role === "hr";
 
   const supabase = await createClient();
-  // Managers only get their own direct reports, not the whole roster --
-  // matches what managers_view_reports_attendance already lets them see for
-  // the attendance rows themselves, this just scopes the employee list to
-  // match instead of listing everyone with mostly-blank rows.
+  // Managers get their own direct reports plus themself, not the whole
+  // roster -- matches what managers_view_reports_attendance already lets
+  // them see for the attendance rows themselves (and what the Today/This
+  // week/This month hours below already compute for a manager's own row
+  // via RLS), this just scopes the employee list to match instead of
+  // silently excluding the manager's own row from a list built around
+  // their own already-fetched hours data.
   let employeesQuery = supabase
     .from("profiles")
     .select("*")
     .eq("company_id", profile.company_id);
   if (!canEdit) {
-    employeesQuery = employeesQuery.eq("manager_id", profile.id);
+    employeesQuery = employeesQuery.or(`manager_id.eq.${profile.id},id.eq.${profile.id}`);
   }
 
   const today = todayStr();

@@ -104,12 +104,27 @@ export function computeWorkedMinutesAsOf(
   const checkIn = new Date(record.check_in).getTime();
   const checkOut = record.check_out ? new Date(record.check_out).getTime() : asOf.getTime();
 
-  let breakMinutes = 0;
+  let breakMs = 0;
   if (record.break_start) {
     const breakStart = new Date(record.break_start).getTime();
-    const breakEnd = record.break_end ? new Date(record.break_end).getTime() : asOf.getTime();
-    breakMinutes = (breakEnd - breakStart) / 60000;
+    // If checked out with the break never explicitly ended, treat the
+    // break as having ended at checkout rather than "now" -- once the day
+    // is over, an open break shouldn't keep silently eating into their
+    // worked total as real time passes after they've already left.
+    const breakEnd = record.break_end
+      ? new Date(record.break_end).getTime()
+      : record.check_out
+        ? checkOut
+        : asOf.getTime();
+    breakMs = breakEnd - breakStart;
   }
 
-  return Math.max(0, Math.round((checkOut - checkIn) / 60000) - breakMinutes);
+  // Round once, on the net millisecond difference -- rounding the elapsed
+  // span and the break span separately (as this used to) let them drift
+  // out of sync by up to a minute as `asOf` moves forward, since both
+  // grow at the same rate during an open break but only one term was
+  // rounded. That showed up live as the total visibly oscillating up and
+  // down on every reload instead of holding the exact constant it should
+  // while someone's mid-break.
+  return Math.max(0, Math.round((checkOut - checkIn - breakMs) / 60000));
 }
