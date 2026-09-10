@@ -42,6 +42,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { MAX_DOCUMENT_FILE_SIZE_BYTES } from "@/lib/documents/file-size";
 import type { CandidateStatus } from "@/lib/types/recruitment";
 import type { EmployeeReferralStatus } from "@/lib/types/referral";
 import { employeeReferralSchema, type EmployeeReferralInput } from "@/lib/validations/referral";
@@ -293,6 +294,11 @@ function ReferralFormDialog({
   });
 
   function submitForm(values: EmployeeReferralInput, submit: boolean) {
+    if (file && file.size > MAX_DOCUMENT_FILE_SIZE_BYTES) {
+      toast.error(t("fileTooLarge"));
+      return;
+    }
+
     startTransition(async () => {
       const formData = new FormData();
       formData.set("job_position_id", values.job_position_id);
@@ -407,7 +413,16 @@ function ReferralFormDialog({
               <Input
                 type="file"
                 accept=".pdf,.doc,.docx"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                  const selected = e.target.files?.[0] ?? null;
+                  if (selected && selected.size > MAX_DOCUMENT_FILE_SIZE_BYTES) {
+                    toast.error(t("fileTooLarge"));
+                    e.target.value = "";
+                    setFile(null);
+                    return;
+                  }
+                  setFile(selected);
+                }}
               />
               {referral?.resume_path && !file && (
                 <p className="text-xs text-muted-foreground">{t("resumeAlreadyAttached")}</p>

@@ -1307,7 +1307,8 @@
         "view": "Ver",
         "candidateUpdated": "Candidato actualizado",
         "candidateAdded": "Candidato añadido",
-        "addCandidate": "Añadir candidato"
+        "addCandidate": "Añadir candidato",
+        "fileTooLarge": "Este archivo supera los 10 MB. Elige uno más pequeño."
       },
       "referrals": {
         "referrer": "Referente",
@@ -1436,6 +1437,7 @@
         "file": "Archivo",
         "upTo10mb": "Hasta 10 MB",
         "chooseFileToUpload": "Elige un archivo para subir.",
+        "fileTooLarge": "Este archivo supera los 10 MB. Elige uno más pequeño.",
         "upload": "Subir",
         "uploadingFile": "Subiendo...",
         "documentUploaded": "Documento subido",
@@ -1877,6 +1879,7 @@
         "notesOptional": "Notas (opcional)",
         "fileOptional": "Archivo (opcional)",
         "fileAlreadyAttached": "Ya hay un archivo adjunto.",
+        "fileTooLarge": "Este archivo supera los 10 MB. Elige uno más pequeño.",
         "documentUpdated": "Documento actualizado",
         "documentCreated": "Documento creado",
         "createDocument": "Crear documento",
@@ -2209,6 +2212,7 @@
       "whyReferring": "¿Por qué lo recomiendas? (opcional)",
       "resumeOptional": "Currículum (opcional)",
       "resumeAlreadyAttached": "Ya hay un currículum adjunto.",
+      "fileTooLarge": "Este archivo supera los 10 MB. Elige uno más pequeño.",
       "draftSaved": "Borrador guardado",
       "saveAsDraft": "Guardar como borrador",
       "saveAndSubmit": "Guardar y enviar"

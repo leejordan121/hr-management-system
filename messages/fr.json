@@ -1307,7 +1307,8 @@
         "view": "Voir",
         "candidateUpdated": "Candidat mis à jour",
         "candidateAdded": "Candidat ajouté",
-        "addCandidate": "Ajouter le candidat"
+        "addCandidate": "Ajouter le candidat",
+        "fileTooLarge": "Ce fichier dépasse 10 Mo. Choisissez un fichier plus petit."
       },
       "referrals": {
         "referrer": "Parrain",
@@ -1436,6 +1437,7 @@
         "file": "Fichier",
         "upTo10mb": "Jusqu'à 10 Mo",
         "chooseFileToUpload": "Choisissez un fichier à téléverser.",
+        "fileTooLarge": "Ce fichier dépasse 10 Mo. Choisissez un fichier plus petit.",
         "upload": "Téléverser",
         "uploadingFile": "Téléversement...",
         "documentUploaded": "Document téléversé",
@@ -1877,6 +1879,7 @@
         "notesOptional": "Notes (optionnel)",
         "fileOptional": "Fichier (optionnel)",
         "fileAlreadyAttached": "Un fichier est déjà joint.",
+        "fileTooLarge": "Ce fichier dépasse 10 Mo. Choisissez un fichier plus petit.",
         "documentUpdated": "Document mis à jour",
         "documentCreated": "Document créé",
         "createDocument": "Créer le document",
@@ -2209,6 +2212,7 @@
       "whyReferring": "Pourquoi le recommandez-vous ? (optionnel)",
       "resumeOptional": "CV (optionnel)",
       "resumeAlreadyAttached": "Un CV est déjà joint.",
+      "fileTooLarge": "Ce fichier dépasse 10 Mo. Choisissez un fichier plus petit.",
       "draftSaved": "Brouillon enregistré",
       "saveAsDraft": "Enregistrer comme brouillon",
       "saveAndSubmit": "Enregistrer et soumettre"

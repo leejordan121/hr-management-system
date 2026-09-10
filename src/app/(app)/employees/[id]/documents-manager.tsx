@@ -48,6 +48,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { MAX_DOCUMENT_FILE_SIZE_BYTES } from "@/lib/documents/file-size";
 import { EXPIRY_WARNING_DAYS, type EmployeeDocument } from "@/lib/types/document";
 import {
   DOCUMENT_TYPE_VALUES,
@@ -418,6 +419,10 @@ function UploadDocumentDialog({
       toast.error(t("chooseFileToUpload"));
       return;
     }
+    if (selectedFile.size > MAX_DOCUMENT_FILE_SIZE_BYTES) {
+      toast.error(t("fileTooLarge"));
+      return;
+    }
 
     startTransition(async () => {
       const formData = new FormData();
@@ -451,7 +456,16 @@ function UploadDocumentDialog({
               <input
                 type="file"
                 required
-                onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  if (file && file.size > MAX_DOCUMENT_FILE_SIZE_BYTES) {
+                    toast.error(t("fileTooLarge"));
+                    e.target.value = "";
+                    setSelectedFile(null);
+                    return;
+                  }
+                  setSelectedFile(file);
+                }}
                 className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-1.5 file:text-sm"
               />
               <p className="text-xs text-muted-foreground">{t("upTo10mb")}</p>

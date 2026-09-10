@@ -48,6 +48,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { MAX_DOCUMENT_FILE_SIZE_BYTES } from "@/lib/documents/file-size";
 import {
   CANDIDATE_STATUS_VALUES,
   type Candidate,
@@ -343,6 +344,11 @@ function CandidateFormDialog({
   });
 
   function onSubmit(values: CandidateInput) {
+    if (resumeFile && resumeFile.size > MAX_DOCUMENT_FILE_SIZE_BYTES) {
+      toast.error(t("fileTooLarge"));
+      return;
+    }
+
     startTransition(async () => {
       const formData = new FormData();
       for (const [key, value] of Object.entries(values)) {
@@ -528,7 +534,16 @@ function CandidateFormDialog({
                 <Input
                   type="file"
                   accept=".pdf,.doc,.docx"
-                  onChange={(e) => setResumeFile(e.target.files?.[0] ?? null)}
+                  onChange={(e) => {
+                    const selected = e.target.files?.[0] ?? null;
+                    if (selected && selected.size > MAX_DOCUMENT_FILE_SIZE_BYTES) {
+                      toast.error(t("fileTooLarge"));
+                      e.target.value = "";
+                      setResumeFile(null);
+                      return;
+                    }
+                    setResumeFile(selected);
+                  }}
                 />
                 {candidate?.resume_path && (
                   <Button

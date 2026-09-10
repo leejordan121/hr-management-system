@@ -3,14 +3,13 @@
 import { revalidatePath } from "next/cache";
 
 import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
+import { MAX_DOCUMENT_FILE_SIZE_BYTES } from "@/lib/documents/file-size";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import { companyDocumentSchema } from "@/lib/validations/company-document";
 
 export type ActionResult = { error: string } | { success: true };
 export type SignedUrlResult = { error: string } | { url: string };
-
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 export async function createCompanyDocument(formData: FormData): Promise<ActionResult> {
   const check = await requireCompanyAdminOrHr();
@@ -31,7 +30,7 @@ export async function createCompanyDocument(formData: FormData): Promise<ActionR
 
   const file = formData.get("file");
   const hasFile = file instanceof File && file.size > 0;
-  if (hasFile && file.size > MAX_FILE_SIZE) return { error: "File must be under 10MB." };
+  if (hasFile && file.size > MAX_DOCUMENT_FILE_SIZE_BYTES) return { error: "File must be under 10MB." };
 
   const supabase = await createClient();
   const documentId = crypto.randomUUID();
@@ -94,7 +93,7 @@ export async function updateCompanyDocument(documentId: string, formData: FormDa
 
   const file = formData.get("file");
   const hasFile = file instanceof File && file.size > 0;
-  if (hasFile && file.size > MAX_FILE_SIZE) return { error: "File must be under 10MB." };
+  if (hasFile && file.size > MAX_DOCUMENT_FILE_SIZE_BYTES) return { error: "File must be under 10MB." };
 
   let filePath = existing.file_path;
   if (hasFile && file instanceof File) {

@@ -2,13 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
+import { MAX_DOCUMENT_FILE_SIZE_BYTES } from "@/lib/documents/file-size";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import { employeeReferralSchema } from "@/lib/validations/referral";
 
 export type ActionResult = { error: string } | { success: true };
-
-const MAX_RESUME_SIZE = 10 * 1024 * 1024;
 
 async function requireSelf() {
   const profile = await getCurrentProfile();
@@ -49,7 +48,7 @@ export async function saveReferral(
 
   const file = formData.get("resume");
   const hasFile = file instanceof File && file.size > 0;
-  if (hasFile && file.size > MAX_RESUME_SIZE) return { error: "Resume must be under 10MB." };
+  if (hasFile && file.size > MAX_DOCUMENT_FILE_SIZE_BYTES) return { error: "Resume must be under 10MB." };
 
   const supabase = await createClient();
   const status = submit ? ("submitted" as const) : ("draft" as const);

@@ -48,6 +48,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { MAX_DOCUMENT_FILE_SIZE_BYTES } from "@/lib/documents/file-size";
 import { EXPIRY_WARNING_DAYS, type DocumentVisibility } from "@/lib/types/document";
 import type { CompanyDocument, CompanyDocumentCategory } from "@/lib/types/company-document";
 import { companyDocumentSchema, type CompanyDocumentInput } from "@/lib/validations/company-document";
@@ -262,6 +263,11 @@ function DocumentFormDialog({
   });
 
   function onSubmit(values: CompanyDocumentInput) {
+    if (file && file.size > MAX_DOCUMENT_FILE_SIZE_BYTES) {
+      toast.error(t("fileTooLarge"));
+      return;
+    }
+
     startTransition(async () => {
       const formData = new FormData();
       formData.set("name", values.name);
@@ -437,7 +443,16 @@ function DocumentFormDialog({
               <Input
                 type="file"
                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                  const selected = e.target.files?.[0] ?? null;
+                  if (selected && selected.size > MAX_DOCUMENT_FILE_SIZE_BYTES) {
+                    toast.error(t("fileTooLarge"));
+                    e.target.value = "";
+                    setFile(null);
+                    return;
+                  }
+                  setFile(selected);
+                }}
               />
               {document?.file_path && !file && (
                 <p className="text-xs text-muted-foreground">{t("fileAlreadyAttached")}</p>

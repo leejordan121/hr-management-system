@@ -166,14 +166,30 @@ export function MyOffboardingManager({
           <p className="mb-2 text-sm font-medium text-muted-foreground">{t("history")}</p>
           <div className="space-y-2">
             {history.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm shadow-sm"
-              >
-                <span>{tExit(c.exit_type)}</span>
-                <Badge variant={STATUS_BADGE_VARIANT[c.status]}>
-                  {tStatus(c.status)}
-                </Badge>
+              <div key={c.id} className="rounded-lg border bg-card p-3 text-sm shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span>{tExit(c.exit_type)}</span>
+                  <Badge variant={STATUS_BADGE_VARIANT[c.status]}>
+                    {tStatus(c.status)}
+                  </Badge>
+                </div>
+                {c.status === "completed" && (
+                  <div className="mt-3 space-y-1.5 border-t pt-3">
+                    <p className="text-xs font-medium text-muted-foreground">{t("exitChecklist")}</p>
+                    {CHECKLIST_ITEMS.map((item) => (
+                      <div key={item.key} className="flex items-center gap-2 text-sm">
+                        {c.checklist[item.key] ? (
+                          <CheckCircle2 className="size-4 text-success" />
+                        ) : (
+                          <Circle className="size-4 text-muted-foreground" />
+                        )}
+                        <span className={c.checklist[item.key] ? "" : "text-muted-foreground"}>
+                          {checklistLabel[item.key]}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>

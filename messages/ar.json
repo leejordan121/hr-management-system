@@ -1307,7 +1307,8 @@
         "view": "عرض",
         "candidateUpdated": "تم تحديث المرشح",
         "candidateAdded": "تمت إضافة المرشح",
-        "addCandidate": "إضافة مرشح"
+        "addCandidate": "إضافة مرشح",
+        "fileTooLarge": "حجم هذا الملف يتجاوز 10 ميغابايت. اختر ملفًا أصغر."
       },
       "referrals": {
         "referrer": "المُرشِّح",
@@ -1436,6 +1437,7 @@
         "file": "الملف",
         "upTo10mb": "حتى 10 ميغابايت",
         "chooseFileToUpload": "اختر ملفًا لرفعه.",
+        "fileTooLarge": "حجم هذا الملف يتجاوز 10 ميغابايت. اختر ملفًا أصغر.",
         "upload": "رفع",
         "uploadingFile": "جارٍ الرفع...",
         "documentUploaded": "تم رفع المستند",
@@ -1877,6 +1879,7 @@
         "notesOptional": "ملاحظات (اختياري)",
         "fileOptional": "الملف (اختياري)",
         "fileAlreadyAttached": "يوجد ملف مرفق بالفعل.",
+        "fileTooLarge": "حجم هذا الملف يتجاوز 10 ميغابايت. اختر ملفًا أصغر.",
         "documentUpdated": "تم تحديث المستند",
         "documentCreated": "تم إنشاء المستند",
         "createDocument": "إنشاء المستند",
@@ -2209,6 +2212,7 @@
       "whyReferring": "لماذا ترشّحه؟ (اختياري)",
       "resumeOptional": "السيرة الذاتية (اختياري)",
       "resumeAlreadyAttached": "توجد سيرة ذاتية مرفقة بالفعل.",
+      "fileTooLarge": "حجم هذا الملف يتجاوز 10 ميغابايت. اختر ملفًا أصغر.",
       "draftSaved": "تم حفظ المسودة",
       "saveAsDraft": "حفظ كمسودة",
       "saveAndSubmit": "حفظ وإرسال"

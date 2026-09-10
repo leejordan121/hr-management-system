@@ -3,12 +3,11 @@
 import { revalidatePath } from "next/cache";
 
 import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
+import { MAX_DOCUMENT_FILE_SIZE_BYTES } from "@/lib/documents/file-size";
 import { createClient } from "@/lib/supabase/server";
 import { candidateSchema, candidateStatusSchema } from "@/lib/validations/recruitment";
 
 export type ActionResult = { error: string } | { success: true };
-
-const MAX_RESUME_SIZE = 10 * 1024 * 1024;
 
 function fieldsFrom(data: ReturnType<typeof candidateSchema.parse>) {
   return {
@@ -36,7 +35,7 @@ export async function createCandidate(formData: FormData): Promise<ActionResult>
 
   const file = formData.get("resume");
   const hasFile = file instanceof File && file.size > 0;
-  if (hasFile && file.size > MAX_RESUME_SIZE) {
+  if (hasFile && file.size > MAX_DOCUMENT_FILE_SIZE_BYTES) {
     return { error: "Resume must be under 10MB." };
   }
 
@@ -90,7 +89,7 @@ export async function updateCandidate(candidateId: string, formData: FormData): 
 
   const file = formData.get("resume");
   const hasFile = file instanceof File && file.size > 0;
-  if (hasFile && file.size > MAX_RESUME_SIZE) {
+  if (hasFile && file.size > MAX_DOCUMENT_FILE_SIZE_BYTES) {
     return { error: "Resume must be under 10MB." };
   }
 
