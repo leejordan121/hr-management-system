@@ -15,24 +15,33 @@ it and keep going.
 - **App URL**: `http://localhost:3000` (fall back to `http://localhost:3003`
   if 3000 doesn't load a "Sign in" page — a different project on this
   machine sometimes claims port 3000).
-- You'll need **two separate companies**, each with a full set of roles, to
-  test cross-company isolation and role gating properly:
-  - **Company A**: one account per role — `company_admin` (the signup
-    owner), `hr`, `manager`, `employee`. Use Employees → Add employee to
-    invite the `hr`/`manager`/`employee` accounts (role is a dropdown on
-    that form), then complete their account setup via the invite flow (or
-    ask whoever's running this to enable `SKIP_EMAIL_VERIFICATION=true` in
-    `.env.local` first, if signup/invite emails aren't reachable — that
-    still requires the invited user to set a password via the accept-invite
-    link, which does get emailed regardless of that flag).
-  - **Company B**: just one `company_admin` account (fresh signup), used
-    only to generate a piece of data (one employee, one payroll run) whose
-    ID you'll try to access as Company A.
-  - Password rule everywhere: at least 10 characters, one letter, one
-    number (e.g. `TestPass1234`).
-- Keep a scratch note of exact IDs/URLs as you create them (Company B's
-  employee profile URL, Company B's payroll run URL) — you'll need to paste
-  those exact URLs into Company A's browser session in Suite 2.
+- Everything below is already provisioned — just log in with these, no
+  signup/invite flow needed for this script:
+
+**Company A — "Acme Corp A"** (use these for Suites 1, 2, 3, 4, 5):
+
+| Role | Email | Password |
+|---|---|---|
+| `company_admin` | `admin.compa@test.com` | `TestPass1234` |
+| `hr` | `hr.compa@test.com` | `TestPass1234` |
+| `manager` | `manager.compa@test.com` | `TestPass1234` |
+| `employee` | `employee.compa@test.com` | `TestPass1234` |
+
+**Company B — "Beta Corp B"** (only needed as a cross-company isolation
+*target* in Suite 2 — you never need to log into Company B itself, just
+paste these URLs while logged into Company A above):
+
+- Employee profile: `/employees/ff268d4f-ff9d-4d4b-af6d-bd8302206554`
+  (Betty Beta, `betty.compb@test.com`)
+- Payroll run: `/payroll/runs/e667e112-1016-4a56-8375-7c70da14bb5f`
+
+If any of these logins fail (e.g. the database was reset since this script
+was generated), you'll need to set this up fresh yourself: sign up two
+companies (one admin account each), invite `hr`/`manager`/`employee`
+accounts into the first one via Employees → Add employee, and note down a
+second company's employee profile URL and one payroll run URL to use as
+the Suite 2 isolation targets. Password rule everywhere: at least 10
+characters, one letter, one number.
 
 ---
 
@@ -120,7 +129,11 @@ clean, easy-to-check basic salary (e.g. exactly `3000`), plus one earning
 component (e.g. a fixed `500` allowance) and one deduction component (e.g.
 a fixed `100` deduction) if the form allows adding components at this
 step — otherwise note whatever components are already configured company-
-wide and use those numbers instead.
+wide and use those numbers instead. The form has an "Effective from" date
+field — set it to the **1st of the current month**, not today, so 3.2's
+math isn't prorated by a mid-month effective date (a real bug found and
+fixed in this same area recently — confirming this field exists, is
+editable, and actually controls proration is itself part of this test).
 Expect: Structure saves successfully, employee appears assigned to it.
 
 **3.2 — Create a payroll run and check the arithmetic**
