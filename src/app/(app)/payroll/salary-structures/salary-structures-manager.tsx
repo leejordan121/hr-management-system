@@ -219,7 +219,7 @@ function SalaryStructureFormDialog({
 
   function onSubmit(values: SalaryStructureInput) {
     startTransition(async () => {
-      const result = await upsertSalaryStructure(employee.id, values, effectiveFrom);
+      const result = await upsertSalaryStructure(employee.id, values, effectiveFrom, structure?.id);
       if ("error" in result) {
         toast.error(result.error);
         return;
