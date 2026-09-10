@@ -256,6 +256,7 @@
     "descOutOfActiveEmployees": "De {count} empleados activos",
     "statEmployeesOnLeaveToday": "Empleados de permiso hoy",
     "statEmployeesAbsentToday": "Empleados ausentes hoy",
+    "statEmployeesOnBreak": "En descanso",
     "statEmployeesWorkingRemotely": "Empleados trabajando de forma remota",
     "statLateEmployees": "Empleados tarde",
     "descLateGracePeriod": "Registraron entrada después del período de tolerancia de su turno",
@@ -746,7 +747,10 @@
       "liveStatusActive": "Activo",
       "liveStatusOnBreak": "En descanso",
       "liveStatusCheckedOut": "Salió",
-      "liveStatusNotCheckedIn": "Sin registrar entrada"
+      "liveStatusNotCheckedIn": "Sin registrar entrada",
+      "filterShowingAbsent": "Mostrando: ausentes hoy",
+      "filterShowingOnBreak": "Mostrando: en descanso ahora",
+      "filterClear": "Borrar"
     },
     "leave": {
       "yearLeaveBalance": "Saldo de permisos de {year}",

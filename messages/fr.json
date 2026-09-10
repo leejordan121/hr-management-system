@@ -256,6 +256,7 @@
     "descOutOfActiveEmployees": "Sur {count} employés actifs",
     "statEmployeesOnLeaveToday": "Employés en congé aujourd'hui",
     "statEmployeesAbsentToday": "Employés absents aujourd'hui",
+    "statEmployeesOnBreak": "En pause",
     "statEmployeesWorkingRemotely": "Employés en télétravail",
     "statLateEmployees": "Employés en retard",
     "descLateGracePeriod": "Arrivés après le délai de tolérance de leur poste",
@@ -746,7 +747,10 @@
       "liveStatusActive": "Actif",
       "liveStatusOnBreak": "En pause",
       "liveStatusCheckedOut": "Sorti",
-      "liveStatusNotCheckedIn": "Pas encore arrivé"
+      "liveStatusNotCheckedIn": "Pas encore arrivé",
+      "filterShowingAbsent": "Affichage : absents aujourd'hui",
+      "filterShowingOnBreak": "Affichage : en pause actuellement",
+      "filterClear": "Effacer"
     },
     "leave": {
       "yearLeaveBalance": "Solde de congés {year}",

@@ -2,8 +2,33 @@ import { AUDIT_ACTION_LABELS, AUDIT_LOG_TABLE_LABELS } from "@/lib/types/audit-l
 import { appliesToEmployee, isHolidayOn, isHolidayUpcoming } from "@/lib/holidays/resolve-holidays";
 import { resolveWorkingDays } from "@/lib/payroll/run-payroll";
 import { createClient } from "@/lib/supabase/server";
+import { deriveLiveStatus } from "@/lib/types/attendance";
 import { EXPIRY_WARNING_DAYS } from "@/lib/types/document";
 import { PAYROLL_ELIGIBLE_STATUSES } from "@/lib/types/payroll";
+
+// Shared by the dashboard's "On break" count and the Team Attendance
+// drill-down list, same reasoning as getAbsentEmployeeIds above it.
+export async function getOnBreakEmployeeIds(companyId: string): Promise<Set<string>> {
+  const supabase = await createClient();
+  const today = new Date().toISOString().slice(0, 10);
+
+  const { data: attendanceRows } = await supabase
+    .from("attendance")
+    .select("employee_id, check_in, check_out, break_start, break_end")
+    .eq("company_id", companyId)
+    .eq("date", today);
+
+  const onBreakIds = (attendanceRows ?? [])
+    .filter((row) => deriveLiveStatus(row) === "on_break")
+    .map((row) => row.employee_id);
+
+  return new Set(onBreakIds);
+}
+
+export async function getOnBreakTodayCount(companyId: string) {
+  const onBreakIds = await getOnBreakEmployeeIds(companyId);
+  return { onBreakToday: onBreakIds.size };
+}
 
 export async function getPlatformStats() {
   const supabase = await createClient();
@@ -204,7 +229,12 @@ export async function getTodayAttendanceStats(companyId: string) {
 // leave. Deliberately not gated on shift start time -- like checkedInToday,
 // this is a plain as-of-now count that reads high early in the day and
 // drops as people check in.
-export async function getAbsentTodayCount(companyId: string) {
+// The authoritative "who's actually absent today" definition, shared by
+// the dashboard's count and the Team Attendance drill-down list so the
+// two never disagree: scheduled to work today (per their shift's working
+// days), not a holiday for them, not on approved leave, and no check-in
+// (and not WFH/business-trip, which don't require a check-in either).
+export async function getAbsentEmployeeIds(companyId: string): Promise<Set<string>> {
   const supabase = await createClient();
   const today = new Date().toISOString().slice(0, 10);
   const todayWeekday = new Date(`${today}T00:00:00Z`).getUTCDay();
@@ -247,20 +277,27 @@ export async function getAbsentTodayCount(companyId: string) {
   const onLeaveSet = new Set((onLeaveRows ?? []).map((r) => r.employee_id));
   const attendanceByEmployee = new Map((attendanceRows ?? []).map((a) => [a.employee_id, a]));
 
-  const absentToday = (employees ?? []).filter((employee) => {
-    const workingDays = resolveWorkingDays(employee, shiftWorkingDays, departmentDefaultShift);
-    if (!workingDays.includes(todayWeekday)) return false;
-    if (isHolidayOn(holidays ?? [], today, employee)) return false;
-    if (onLeaveSet.has(employee.id)) return false;
+  const absentIds = (employees ?? [])
+    .filter((employee) => {
+      const workingDays = resolveWorkingDays(employee, shiftWorkingDays, departmentDefaultShift);
+      if (!workingDays.includes(todayWeekday)) return false;
+      if (isHolidayOn(holidays ?? [], today, employee)) return false;
+      if (onLeaveSet.has(employee.id)) return false;
 
-    const attendance = attendanceByEmployee.get(employee.id);
-    if (attendance?.check_in) return false;
-    if (attendance?.status === "work_from_home" || attendance?.status === "business_trip") return false;
+      const attendance = attendanceByEmployee.get(employee.id);
+      if (attendance?.check_in) return false;
+      if (attendance?.status === "work_from_home" || attendance?.status === "business_trip") return false;
 
-    return true;
-  }).length;
+      return true;
+    })
+    .map((employee) => employee.id);
 
-  return { absentToday };
+  return new Set(absentIds);
+}
+
+export async function getAbsentTodayCount(companyId: string) {
+  const absentIds = await getAbsentEmployeeIds(companyId);
+  return { absentToday: absentIds.size };
 }
 
 export async function getLeaveStats(companyId: string) {

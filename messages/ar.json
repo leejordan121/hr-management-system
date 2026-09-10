@@ -256,6 +256,7 @@
     "descOutOfActiveEmployees": "من أصل {count} موظف نشط",
     "statEmployeesOnLeaveToday": "الموظفون في إجازة اليوم",
     "statEmployeesAbsentToday": "الموظفون الغائبون اليوم",
+    "statEmployeesOnBreak": "في استراحة",
     "statEmployeesWorkingRemotely": "الموظفون العاملون عن بُعد",
     "statLateEmployees": "الموظفون المتأخرون",
     "descLateGracePeriod": "سجلوا الحضور بعد فترة السماح الخاصة بورديتهم",
@@ -746,7 +747,10 @@
       "liveStatusActive": "نشط",
       "liveStatusOnBreak": "في استراحة",
       "liveStatusCheckedOut": "غادر",
-      "liveStatusNotCheckedIn": "لم يسجل الحضور"
+      "liveStatusNotCheckedIn": "لم يسجل الحضور",
+      "filterShowingAbsent": "العرض: الغائبون اليوم",
+      "filterShowingOnBreak": "العرض: في استراحة الآن",
+      "filterClear": "مسح"
     },
     "leave": {
       "yearLeaveBalance": "رصيد إجازات {year}",

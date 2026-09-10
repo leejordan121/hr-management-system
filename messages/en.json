@@ -256,6 +256,7 @@
     "descOutOfActiveEmployees": "Out of {count} active employees",
     "statEmployeesOnLeaveToday": "Employees on leave today",
     "statEmployeesAbsentToday": "Employees absent today",
+    "statEmployeesOnBreak": "On break",
     "statEmployeesWorkingRemotely": "Employees working remotely",
     "statLateEmployees": "Late employees",
     "descLateGracePeriod": "Checked in after their shift's grace period",
@@ -746,7 +747,10 @@
       "liveStatusActive": "Active",
       "liveStatusOnBreak": "On break",
       "liveStatusCheckedOut": "Checked out",
-      "liveStatusNotCheckedIn": "Not checked in"
+      "liveStatusNotCheckedIn": "Not checked in",
+      "filterShowingAbsent": "Showing: absent today",
+      "filterShowingOnBreak": "Showing: on break right now",
+      "filterClear": "Clear"
     },
     "leave": {
       "yearLeaveBalance": "{year} leave balance",

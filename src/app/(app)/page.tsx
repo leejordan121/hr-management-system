@@ -11,6 +11,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   Clock,
+  Coffee,
   FileClock,
   FileText,
   FileWarning,
@@ -40,6 +41,7 @@ import { SiteHeader } from "@/components/site-header";
 import { appliesToEmployee } from "@/lib/holidays/resolve-holidays";
 import { computeProfileCompletion } from "@/lib/profile/completion";
 import {
+  getAbsentEmployeeIds,
   getAbsentTodayCount,
   getCompanyHeadcountStats,
   getEmployeeTurnoverStats,
@@ -49,6 +51,8 @@ import {
   getGoalStats,
   getLeaveStats,
   getOffboardingStats,
+  getOnBreakEmployeeIds,
+  getOnBreakTodayCount,
   getPayrollStats,
   getRecentAuditActivity,
   getTimeTrackingStats,
@@ -101,7 +105,9 @@ export default async function DashboardPage() {
   }
 
   if (profile.role === "manager") {
-    return <ManagerDashboard name={displayName} managerId={profile.id} />;
+    return (
+      <ManagerDashboard name={displayName} managerId={profile.id} companyId={profile.company_id!} />
+    );
   }
 
   return <EmployeeDashboard name={displayName} employeeId={profile.id} />;
@@ -167,6 +173,7 @@ async function HrAdminDashboard({
     absentStats,
     goalStats,
     turnoverStats,
+    onBreakStats,
   ] = await Promise.all([
     getCompanyHeadcountStats(companyId),
     getUpcomingEventStats(companyId),
@@ -183,6 +190,7 @@ async function HrAdminDashboard({
     getAbsentTodayCount(companyId),
     getGoalStats(companyId),
     getEmployeeTurnoverStats(companyId),
+    getOnBreakTodayCount(companyId),
   ]);
 
   const t = await getTranslations("nav");
@@ -265,7 +273,14 @@ async function HrAdminDashboard({
             value={absentStats.absentToday}
             icon={<CalendarX className="size-4" />}
             tone={absentStats.absentToday > 0 ? "warning" : "muted"}
-            href="/attendance/team"
+            href="/attendance/team?filter=absent"
+          />
+          <StatCard
+            label={td("statEmployeesOnBreak")}
+            value={onBreakStats.onBreakToday}
+            icon={<Coffee className="size-4" />}
+            tone={onBreakStats.onBreakToday > 0 ? "primary" : "muted"}
+            href="/attendance/team?filter=on_break"
           />
           <StatCard
             label={td("statEmployeesWorkingRemotely")}
@@ -810,7 +825,7 @@ async function EmployeeDashboard({
 // distinct from is_company_admin_or_hr's company-wide scope. Zeroed out
 // with no queries when the manager has no reports yet, rather than firing
 // four queries with an empty .in() filter.
-async function getManagerTeamStats(managerId: string) {
+async function getManagerTeamStats(managerId: string, companyId: string) {
   const supabase = await createClient();
   const today = new Date().toISOString().slice(0, 10);
 
@@ -832,6 +847,8 @@ async function getManagerTeamStats(managerId: string) {
       lateToday: 0,
       onLeaveToday: 0,
       pendingLeaveRequests: 0,
+      absentToday: 0,
+      onBreakToday: 0,
     };
   }
 
@@ -840,6 +857,8 @@ async function getManagerTeamStats(managerId: string) {
     { count: lateToday },
     { data: onLeaveRows },
     { count: pendingLeaveRequests },
+    absentIds,
+    onBreakIds,
   ] = await Promise.all([
     supabase
       .from("attendance")
@@ -865,11 +884,20 @@ async function getManagerTeamStats(managerId: string) {
       .select("*", { count: "exact", head: true })
       .in("employee_id", teamIds)
       .eq("status", "pending"),
+    // Company-wide absent/on-break sets, intersected with this manager's
+    // own team below -- same shared definition the dashboard's company-
+    // wide cards and the Team Attendance drill-down both use, just
+    // scoped down here rather than recomputed with different logic.
+    getAbsentEmployeeIds(companyId),
+    getOnBreakEmployeeIds(companyId),
   ]);
+  const teamIdSet = new Set(teamIds);
 
   return {
     teamSize: teamIds.length,
     activeTeamCount,
+    absentToday: [...absentIds].filter((id) => teamIdSet.has(id)).length,
+    onBreakToday: [...onBreakIds].filter((id) => teamIdSet.has(id)).length,
     checkedInToday: checkedInToday ?? 0,
     lateToday: lateToday ?? 0,
     onLeaveToday: new Set((onLeaveRows ?? []).map((r) => r.employee_id)).size,
@@ -880,13 +908,15 @@ async function getManagerTeamStats(managerId: string) {
 async function ManagerDashboard({
   name,
   managerId,
+  companyId,
 }: {
   name: string;
   managerId: string;
+  companyId: string;
 }) {
   const [personalStats, teamStats] = await Promise.all([
     getPersonalDashboardStats(managerId),
-    getManagerTeamStats(managerId),
+    getManagerTeamStats(managerId, companyId),
   ]);
   const t = await getTranslations("nav");
   const td = await getTranslations("dashboard");
@@ -935,6 +965,20 @@ async function ManagerDashboard({
                 icon={<Clock className="size-4" />}
                 tone={teamStats.lateToday > 0 ? "warning" : "muted"}
                 href="/attendance/team"
+              />
+              <StatCard
+                label={td("statEmployeesAbsentToday")}
+                value={teamStats.absentToday}
+                icon={<CalendarX className="size-4" />}
+                tone={teamStats.absentToday > 0 ? "warning" : "muted"}
+                href="/attendance/team?filter=absent"
+              />
+              <StatCard
+                label={td("statEmployeesOnBreak")}
+                value={teamStats.onBreakToday}
+                icon={<Coffee className="size-4" />}
+                tone={teamStats.onBreakToday > 0 ? "primary" : "muted"}
+                href="/attendance/team?filter=on_break"
               />
             </DashboardSection>
 

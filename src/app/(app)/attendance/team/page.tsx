@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
+import { getAbsentEmployeeIds } from "@/lib/dashboard/queries";
 import { addDays } from "@/lib/payroll/calculate";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
@@ -14,7 +15,7 @@ import {
 } from "@/lib/types/attendance";
 import type { Employee } from "@/lib/types/employee";
 
-import { TeamAttendanceManager } from "./team-attendance-manager";
+import { TeamAttendanceManager, type AttendanceFilter } from "./team-attendance-manager";
 
 function todayStr() {
   return new Date().toISOString().slice(0, 10);
@@ -33,11 +34,12 @@ function monthStart(dateStr: string): string {
 export default async function TeamAttendancePage({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string }>;
+  searchParams: Promise<{ date?: string; filter?: string }>;
 }) {
   const t = await getTranslations("pageTitles");
-  const { date } = await searchParams;
+  const { date, filter } = await searchParams;
   const selectedDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : todayStr();
+  const activeFilter: AttendanceFilter = filter === "absent" || filter === "on_break" ? filter : null;
 
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
@@ -122,19 +124,33 @@ export default async function TeamAttendancePage({
     }
   }
 
+  // Same shared absent/on-break definitions the dashboard cards use --
+  // computed company-wide, then intersected with whatever this session is
+  // already scoped to see (the whole company for HR/admin, this
+  // manager's own team+self otherwise), so the drill-down list from a
+  // dashboard card never disagrees with the count that linked here.
+  let visibleEmployees = employees ?? [];
+  if (activeFilter === "absent") {
+    const absentIds = await getAbsentEmployeeIds(profile.company_id);
+    visibleEmployees = visibleEmployees.filter((e) => absentIds.has(e.id));
+  } else if (activeFilter === "on_break") {
+    visibleEmployees = visibleEmployees.filter((e) => liveStatusByEmployee[e.id] === "on_break");
+  }
+
   return (
     <>
       <SiteHeader title={t("/attendance/team")} />
       <div className="flex-1 p-6">
         <TeamAttendanceManager
           date={selectedDate}
-          employees={employees ?? []}
+          employees={visibleEmployees}
           records={records ?? []}
           todayMinutesByEmployee={todayMinutesByEmployee}
           weekMinutesByEmployee={weekMinutesByEmployee}
           monthMinutesByEmployee={monthMinutesByEmployee}
           liveStatusByEmployee={liveStatusByEmployee}
           canEdit={canEdit}
+          activeFilter={activeFilter}
         />
       </div>
     </>

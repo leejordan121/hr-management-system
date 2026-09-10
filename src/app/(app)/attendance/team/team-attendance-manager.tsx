@@ -1,8 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft, ChevronRight, Pencil, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, Users, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -93,6 +94,8 @@ function formatHours(minutes: number | undefined): string {
   return formatMinutes(minutes ?? 0);
 }
 
+export type AttendanceFilter = "absent" | "on_break" | null;
+
 function formatTime(iso: string | null) {
   if (!iso) return "—";
   return new Date(iso).toLocaleTimeString(undefined, {
@@ -116,6 +119,7 @@ export function TeamAttendanceManager({
   monthMinutesByEmployee,
   liveStatusByEmployee,
   canEdit,
+  activeFilter,
 }: {
   date: string;
   employees: Employee[];
@@ -125,6 +129,7 @@ export function TeamAttendanceManager({
   monthMinutesByEmployee: Record<string, number>;
   liveStatusByEmployee: Record<string, LiveAttendanceStatus>;
   canEdit: boolean;
+  activeFilter: AttendanceFilter;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Employee | null>(null);
@@ -134,7 +139,9 @@ export function TeamAttendanceManager({
   const recordByEmployee = new Map(records.map((r) => [r.employee_id, r]));
 
   function goToDate(newDate: string) {
-    router.push(`/attendance/team?date=${newDate}`);
+    const params = new URLSearchParams({ date: newDate });
+    if (activeFilter) params.set("filter", activeFilter);
+    router.push(`/attendance/team?${params.toString()}`);
   }
 
   function shiftDate(days: number) {
@@ -145,6 +152,21 @@ export function TeamAttendanceManager({
 
   return (
     <div className="space-y-4">
+      {activeFilter && (
+        <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm">
+          <span>
+            {activeFilter === "absent" ? t("filterShowingAbsent") : t("filterShowingOnBreak")}
+          </span>
+          <Link
+            href={`/attendance/team?date=${date}`}
+            className="flex items-center gap-1 text-muted-foreground hover:text-foreground"
+          >
+            <X className="size-3.5" />
+            {t("filterClear")}
+          </Link>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <Button
