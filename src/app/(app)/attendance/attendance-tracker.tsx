@@ -43,16 +43,29 @@ export function AttendanceTracker({
   const onBreak = !!today?.break_start && !today.break_end;
   const workedMinutes = today ? computeWorkedMinutes(today) : null;
 
+  // `window` is undefined during the server render, so the server (Vercel
+  // runs in UTC) never gets a say in what "today" is here -- the client
+  // fills it in from the visitor's own clock on hydration instead. Without
+  // this, whichever calendar day the server happened to be in at render
+  // time can stick as a stale header whenever that differs from the
+  // visitor's local day (e.g. near midnight UTC) -- same class of bug
+  // already fixed once in the dashboard greeting; see
+  // https://react.dev/reference/react-dom/client/hydrateRoot#handling-different-client-and-server-content
+  const todayLabel =
+    typeof window === "undefined"
+      ? ""
+      : new Date().toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+        });
+
   return (
     <div className="rounded-xl border bg-card p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm text-muted-foreground">
-            {new Date().toLocaleDateString(undefined, {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            })}
+          <p className="text-sm text-muted-foreground" suppressHydrationWarning>
+            {todayLabel}
           </p>
           <div className="mt-1 flex items-center gap-4 text-sm">
             <span>

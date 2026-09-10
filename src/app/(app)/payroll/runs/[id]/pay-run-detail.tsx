@@ -1,10 +1,11 @@
 "use client";
 
-import { AlertTriangle, Banknote, CheckCircle2, ListTree, RefreshCw } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, ListTree, OctagonAlert, RefreshCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { EmptyState } from "@/components/empty-state";
 import { Badge, type badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,14 @@ export function PayRunDetail({
   const [viewingPayslip, setViewingPayslip] = useState<PayslipRow | null>(null);
   const [confirmingFinalize, setConfirmingFinalize] = useState(false);
   const [confirmingPaid, setConfirmingPaid] = useState(false);
+  // finalize/markPaid used to always close their confirm dialog regardless
+  // of outcome, relying on a toast alone to surface a failure -- easy to
+  // miss, since the dialog closing right as the toast appears makes it
+  // look like nothing happened at all. Now the dialog stays open and shows
+  // the error inline on failure, only closing on actual success.
+  const [finalizeError, setFinalizeError] = useState<string | null>(null);
+  const [markPaidError, setMarkPaidError] = useState<string | null>(null);
+  const [recomputeError, setRecomputeError] = useState<string | null>(null);
 
   const monthNames = useMemo(() => getMonthNames(locale), [locale]);
 
@@ -85,10 +94,12 @@ export function PayRunDetail({
   const negativeNetPayCount = payslips.filter((p) => p.net_pay < 0).length;
 
   function handleRecompute() {
+    setRecomputeError(null);
     startTransition(async () => {
       const result = await recomputePayRun(payRun.id);
       if ("error" in result) {
         toast.error(result.error);
+        setRecomputeError(result.error);
         return;
       }
       if (result.skipped.length > 0) {
@@ -102,19 +113,29 @@ export function PayRunDetail({
   }
 
   function handleFinalize() {
+    setFinalizeError(null);
     startTransition(async () => {
       const result = await finalizePayRun(payRun.id);
-      if ("error" in result) toast.error(result.error);
-      else toast.success(t("finalized"));
+      if ("error" in result) {
+        toast.error(result.error);
+        setFinalizeError(result.error);
+        return;
+      }
+      toast.success(t("finalized"));
       setConfirmingFinalize(false);
     });
   }
 
   function handleMarkPaid() {
+    setMarkPaidError(null);
     startTransition(async () => {
       const result = await markPayRunPaid(payRun.id);
-      if ("error" in result) toast.error(result.error);
-      else toast.success(t("markedPaid"));
+      if ("error" in result) {
+        toast.error(result.error);
+        setMarkPaidError(result.error);
+        return;
+      }
+      toast.success(t("markedPaid"));
       setConfirmingPaid(false);
     });
   }
@@ -149,6 +170,13 @@ export function PayRunDetail({
           )}
         </div>
       </div>
+
+      {recomputeError && (
+        <Alert variant="destructive">
+          <OctagonAlert />
+          <AlertDescription>{recomputeError}</AlertDescription>
+        </Alert>
+      )}
 
       {negativeNetPayCount > 0 && (
         <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -264,12 +292,24 @@ export function PayRunDetail({
         </Dialog>
       )}
 
-      <Dialog open={confirmingFinalize} onOpenChange={setConfirmingFinalize}>
+      <Dialog
+        open={confirmingFinalize}
+        onOpenChange={(next) => {
+          if (next) setFinalizeError(null);
+          setConfirmingFinalize(next);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("finalizePayRun")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">{t("finalizeConfirm")}</p>
+          {finalizeError && (
+            <Alert variant="destructive">
+              <OctagonAlert />
+              <AlertDescription>{finalizeError}</AlertDescription>
+            </Alert>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmingFinalize(false)} disabled={isPending}>
               {tc("cancel")}
@@ -281,7 +321,13 @@ export function PayRunDetail({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={confirmingPaid} onOpenChange={setConfirmingPaid}>
+      <Dialog
+        open={confirmingPaid}
+        onOpenChange={(next) => {
+          if (next) setMarkPaidError(null);
+          setConfirmingPaid(next);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("markPayRunPaid")}</DialogTitle>
@@ -289,6 +335,12 @@ export function PayRunDetail({
           <p className="text-sm text-muted-foreground">
             {t("markPaidConfirm", { count: payslips.length })}
           </p>
+          {markPaidError && (
+            <Alert variant="destructive">
+              <OctagonAlert />
+              <AlertDescription>{markPaidError}</AlertDescription>
+            </Alert>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmingPaid(false)} disabled={isPending}>
               {tc("cancel")}

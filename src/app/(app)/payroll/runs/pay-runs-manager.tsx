@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Banknote, Plus } from "lucide-react";
+import { Banknote, OctagonAlert, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { EmptyState } from "@/components/empty-state";
 import { Badge, type badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -174,6 +175,13 @@ function NewPayRunDialog({
   const t = useTranslations("modules.payroll.payRuns");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  // A toast alone is easy to miss for an error worth actually reading (e.g.
+  // "a pay run for this period already exists") -- it can auto-dismiss
+  // before anyone notices it fired at all, which reads as a silent failure
+  // even though the request was correctly rejected. Keep the toast (it's
+  // still useful as an immediate cue) but also surface the same message as
+  // a persistent inline alert, matching the login/signup forms' pattern.
+  const [error, setError] = useState<string | null>(null);
   const now = new Date();
 
   const form = useForm({
@@ -182,10 +190,12 @@ function NewPayRunDialog({
   });
 
   function onSubmit(values: PayRunPeriodInput) {
+    setError(null);
     startTransition(async () => {
       const result = await createPayRun(values);
       if ("error" in result) {
         toast.error(result.error);
+        setError(result.error);
         return;
       }
       if (result.skipped.length > 0) {
@@ -203,7 +213,13 @@ function NewPayRunDialog({
   const years = [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setError(null);
+        onOpenChange(next);
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("newPayRun")}</DialogTitle>
@@ -268,6 +284,14 @@ function NewPayRunDialog({
                 )}
               />
             </div>
+
+            {error && (
+              <Alert variant="destructive">
+                <OctagonAlert />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
                 {isPending ? t("runningPayroll") : t("runPayroll")}
