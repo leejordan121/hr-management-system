@@ -70,6 +70,7 @@
     "/calendar": "Calendario",
     "/company/announcements": "Anuncios",
     "/company/approval-chains": "Cadenas de aprobación",
+    "/company/payroll-settings": "Configuración de nómina",
     "/company/assets": "Activos de la empresa",
     "/company/audit-logs": "Registros de auditoría",
     "/company/benefits": "Beneficios de la empresa",
@@ -323,6 +324,7 @@
     "/calendar": "Calendario",
     "/company/announcements": "Anuncios",
     "/company/approval-chains": "Cadenas de aprobación",
+    "/company/payroll-settings": "Configuración de nómina",
     "/company/assets": "Activos de la empresa",
     "/company/audit-logs": "Registros de auditoría",
     "/company/benefits": "Beneficios de la empresa",
@@ -1199,6 +1201,7 @@
         "year": "Año",
         "runningPayroll": "Ejecutando nómina...",
         "runPayroll": "Ejecutar nómina",
+        "periodPreview": "Esta nómina cubrirá:",
         "createdSkipped": "Nómina creada: {generated} pagados, {skipped} omitidos (sin estructura salarial o sin días laborables).",
         "createdSuccess": "Nómina creada para {count} empleados",
         "recomputedSkipped": "Recalculado: {generated} pagados, {skipped} omitidos.",
@@ -1634,6 +1637,17 @@
       }
     },
     "company": {
+      "payrollSettings": {
+        "title": "Calendario de pago",
+        "description": "Elige cómo se definen tus períodos de pago. Esto cambia el rango de fechas que cubre una nueva nómina; las nóminas ya existentes nunca se ven afectadas.",
+        "payPeriodLabel": "Período de pago",
+        "calendarMonthOption": "Mes calendario (día 1 – último día)",
+        "customCutoffOption": "Día de corte personalizado",
+        "cutoffDayLabel": "Día de corte",
+        "cutoffDayHint": "Tu período de pago va desde el día después del corte del mes anterior hasta este día. Si un mes es más corto que este día, el período termina en el último día de ese mes.",
+        "previewLabel": "El período de este mes sería:",
+        "settingsSaved": "Configuración de nómina guardada"
+      },
       "departments": {
         "newDepartment": "Nuevo departamento",
         "branch": "Sucursal",
@@ -2094,6 +2108,8 @@
         "payRunsDescription": "Procesa y finaliza la nómina",
         "loansAdvancesTitle": "Préstamos y anticipos",
         "loansAdvancesDescription": "Préstamos de empleados y calendarios de pago",
+        "payrollSettingsTitle": "Configuración de nómina",
+        "payrollSettingsDescription": "Define en qué día del mes termina tu período de pago",
         "notificationPreferencesTitle": "Preferencias de notificación",
         "notificationPreferencesDescription": "Personal: elige qué categorías de notificaciones ves (botón Preferencias)",
         "rolesPermissionsTitle": "Roles y permisos",

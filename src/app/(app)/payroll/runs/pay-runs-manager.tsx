@@ -43,6 +43,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { resolvePayPeriodBounds } from "@/lib/payroll/calculate";
 import type { PayRun, PayRunStatus } from "@/lib/types/payroll";
 import { payRunPeriodSchema, type PayRunPeriodInput } from "@/lib/validations/payroll";
 import type { VariantProps } from "class-variance-authority";
@@ -66,19 +67,40 @@ function getMonthLabels(locale: string): Record<number, string> {
   return labels;
 }
 
-function formatPeriod(periodStart: string, monthLabels: Record<number, string>): string {
-  const date = new Date(`${periodStart}T00:00:00`);
-  return `${monthLabels[date.getMonth() + 1]} ${date.getFullYear()}`;
+// Shows the friendly "Month Year" form only when the run's stored dates
+// actually are a plain calendar month -- otherwise (a custom payroll
+// cutoff day was in effect when this run was created) shows the real date
+// range, since calling a Aug-8-to-Sep-7 run "September" would be
+// misleading. Always reads the run's own stored dates, not today's cutoff
+// setting, so a run's label never changes retroactively if the setting is
+// changed later.
+function formatPeriod(periodStart: string, periodEnd: string, monthLabels: Record<number, string>): string {
+  const start = new Date(`${periodStart}T00:00:00`);
+  const end = new Date(`${periodEnd}T00:00:00`);
+  const isCalendarMonth =
+    start.getDate() === 1 &&
+    end.getMonth() === start.getMonth() &&
+    end.getFullYear() === start.getFullYear() &&
+    end.getDate() === new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
+
+  if (isCalendarMonth) {
+    return `${monthLabels[start.getMonth() + 1]} ${start.getFullYear()}`;
+  }
+
+  const formatter = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+  return `${formatter.format(start)} – ${formatter.format(end)}, ${end.getFullYear()}`;
 }
 
 export function PayRunsManager({
   payRuns,
   summaryByRunId,
   currency,
+  payrollCutoffDay,
 }: {
   payRuns: PayRun[];
   summaryByRunId: Record<string, { count: number; totalNetPay: number }>;
   currency: string;
+  payrollCutoffDay: number | null;
 }) {
   const t = useTranslations("modules.payroll.payRuns");
   const tc = useTranslations("common");
@@ -130,7 +152,7 @@ export function PayRunsManager({
                   <TableRow key={run.id} className="cursor-pointer">
                     <TableCell className="font-medium">
                       <Link href={`/payroll/runs/${run.id}`} className="block">
-                        {formatPeriod(run.period_start, monthLabels)}
+                        {formatPeriod(run.period_start, run.period_end, monthLabels)}
                       </Link>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
@@ -158,7 +180,12 @@ export function PayRunsManager({
         </Table>
       </div>
 
-      <NewPayRunDialog open={formOpen} onOpenChange={setFormOpen} monthLabels={monthLabels} />
+      <NewPayRunDialog
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        monthLabels={monthLabels}
+        payrollCutoffDay={payrollCutoffDay}
+      />
     </div>
   );
 }
@@ -167,10 +194,12 @@ function NewPayRunDialog({
   open,
   onOpenChange,
   monthLabels,
+  payrollCutoffDay,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   monthLabels: Record<number, string>;
+  payrollCutoffDay: number | null;
 }) {
   const t = useTranslations("modules.payroll.payRuns");
   const router = useRouter();
@@ -187,6 +216,18 @@ function NewPayRunDialog({
   const form = useForm({
     resolver: zodResolver(payRunPeriodSchema),
     defaultValues: { month: now.getMonth() + 1, year: now.getFullYear() },
+  });
+
+  const selectedMonth = Number(form.watch("month"));
+  const selectedYear = Number(form.watch("year"));
+  const preview =
+    selectedMonth > 0 && selectedYear > 0
+      ? resolvePayPeriodBounds(selectedYear, selectedMonth, payrollCutoffDay)
+      : null;
+  const previewFormatter = new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
   });
 
   function onSubmit(values: PayRunPeriodInput) {
@@ -284,6 +325,16 @@ function NewPayRunDialog({
                 )}
               />
             </div>
+
+            {payrollCutoffDay != null && preview && (
+              <p className="text-sm text-muted-foreground">
+                {t("periodPreview")}{" "}
+                <span className="font-medium text-foreground">
+                  {previewFormatter.format(new Date(`${preview.start}T00:00:00`))} –{" "}
+                  {previewFormatter.format(new Date(`${preview.end}T00:00:00`))}
+                </span>
+              </p>
+            )}
 
             {error && (
               <Alert variant="destructive">

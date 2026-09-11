@@ -47,9 +47,25 @@ function getMonthNames(locale: string): string[] {
   return Array.from({ length: 12 }, (_, month) => formatter.format(new Date(2000, month, 1)));
 }
 
-function formatPeriod(periodStart: string, monthNames: string[]): string {
-  const date = new Date(`${periodStart}T00:00:00`);
-  return `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+// Mirrors pay-runs-manager.tsx's own formatPeriod -- "Month Year" only
+// when the stored dates are actually a full calendar month, otherwise the
+// real date range, since a custom payroll cutoff day can make "September"
+// mean Aug 8 - Sep 7.
+function formatPeriod(periodStart: string, periodEnd: string, monthNames: string[]): string {
+  const start = new Date(`${periodStart}T00:00:00`);
+  const end = new Date(`${periodEnd}T00:00:00`);
+  const isCalendarMonth =
+    start.getDate() === 1 &&
+    end.getMonth() === start.getMonth() &&
+    end.getFullYear() === start.getFullYear() &&
+    end.getDate() === new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
+
+  if (isCalendarMonth) {
+    return `${monthNames[start.getMonth()]} ${start.getFullYear()}`;
+  }
+
+  const formatter = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+  return `${formatter.format(start)} – ${formatter.format(end)}, ${end.getFullYear()}`;
 }
 
 type PayslipRow = Payslip & { profiles: { full_name: string | null; email: string } | null };
@@ -144,7 +160,7 @@ export function PayRunDetail({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <h1 className="text-lg font-semibold">{formatPeriod(payRun.period_start, monthNames)}</h1>
+          <h1 className="text-lg font-semibold">{formatPeriod(payRun.period_start, payRun.period_end, monthNames)}</h1>
           <Badge variant={STATUS_BADGE_VARIANT[payRun.status]}>
             {tStatus(payRun.status)}
           </Badge>

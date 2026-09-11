@@ -23,7 +23,11 @@ export default async function PayRunsPage() {
       .eq("company_id", profile.company_id)
       .order("period_start", { ascending: false })
       .returns<PayRun[]>(),
-    supabase.from("companies").select("currency").eq("id", profile.company_id).maybeSingle(),
+    supabase
+      .from("companies")
+      .select("currency, payroll_cutoff_day")
+      .eq("id", profile.company_id)
+      .maybeSingle(),
   ]);
 
   const payRunIds = (payRuns ?? []).map((run) => run.id);
@@ -48,6 +52,7 @@ export default async function PayRunsPage() {
           payRuns={payRuns ?? []}
           summaryByRunId={Object.fromEntries(summaryByRunId)}
           currency={company?.currency ?? "USD"}
+          payrollCutoffDay={company?.payroll_cutoff_day ?? null}
         />
       </div>
     </>

@@ -10,6 +10,7 @@ import {
   Building,
   Building2,
   Calendar as CalendarIcon,
+  CalendarClock,
   Clock,
   Coins,
   FileText,
@@ -84,6 +85,7 @@ export default async function CompanySettingsPage() {
     { title: th("salaryStructuresTitle"), description: th("salaryStructuresDescription"), href: "/payroll/salary-structures", icon: Wallet },
     { title: th("payRunsTitle"), description: th("payRunsDescription"), href: "/payroll/runs", icon: FileText },
     { title: th("loansAdvancesTitle"), description: th("loansAdvancesDescription"), href: "/payroll/loans", icon: HandCoins },
+    { title: th("payrollSettingsTitle"), description: th("payrollSettingsDescription"), href: "/company/payroll-settings", icon: CalendarClock },
   ];
 
   const NOTIFICATION_SETTINGS: SettingsLink[] = [

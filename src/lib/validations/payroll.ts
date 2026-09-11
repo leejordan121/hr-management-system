@@ -27,3 +27,12 @@ export const payRunPeriodSchema = z.object({
 });
 
 export type PayRunPeriodInput = z.infer<typeof payRunPeriodSchema>;
+
+// `cutoff_day: null` means calendar-month billing (the default for every
+// company) -- 1st through the last day of the month, exactly as before
+// this setting existed.
+export const payrollCutoffDaySchema = z.object({
+  cutoff_day: z.coerce.number().int().min(1).max(31).nullable(),
+});
+
+export type PayrollCutoffDayInput = z.infer<typeof payrollCutoffDaySchema>;

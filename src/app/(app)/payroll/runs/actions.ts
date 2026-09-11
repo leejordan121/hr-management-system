@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
+import { resolvePayPeriodBounds } from "@/lib/payroll/calculate";
 import { generatePayslipsForRun, type SkippedEmployee } from "@/lib/payroll/run-payroll";
 import { createClient } from "@/lib/supabase/server";
 import { payRunPeriodSchema } from "@/lib/validations/payroll";
@@ -10,15 +11,6 @@ import { payRunPeriodSchema } from "@/lib/validations/payroll";
 export type CreatePayRunResult =
   | { error: string }
   | { success: true; payRunId: string; generated: number; skipped: SkippedEmployee[] };
-
-function periodBoundsForMonth(year: number, month: number): { start: string; end: string } {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const lastDay = new Date(year, month, 0).getDate();
-  return {
-    start: `${year}-${pad(month)}-01`,
-    end: `${year}-${pad(month)}-${pad(lastDay)}`,
-  };
-}
 
 export async function createPayRun(input: unknown): Promise<CreatePayRunResult> {
   const check = await requireCompanyAdminOrHr();
@@ -30,8 +22,19 @@ export async function createPayRun(input: unknown): Promise<CreatePayRunResult> 
     return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
 
-  const { start, end } = periodBoundsForMonth(parsed.data.year, parsed.data.month);
   const supabase = await createClient();
+
+  const { data: company } = await supabase
+    .from("companies")
+    .select("payroll_cutoff_day")
+    .eq("id", companyId)
+    .single();
+
+  const { start, end } = resolvePayPeriodBounds(
+    parsed.data.year,
+    parsed.data.month,
+    company?.payroll_cutoff_day ?? null,
+  );
 
   const { data: payRun, error } = await supabase
     .from("pay_runs")

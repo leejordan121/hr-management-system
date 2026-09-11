@@ -70,6 +70,7 @@
     "/calendar": "Calendrier",
     "/company/announcements": "Annonces",
     "/company/approval-chains": "Chaînes d'approbation",
+    "/company/payroll-settings": "Paramètres de paie",
     "/company/assets": "Actifs de l'entreprise",
     "/company/audit-logs": "Journaux d'audit",
     "/company/benefits": "Avantages de l'entreprise",
@@ -323,6 +324,7 @@
     "/calendar": "Calendrier",
     "/company/announcements": "Annonces",
     "/company/approval-chains": "Chaînes d'approbation",
+    "/company/payroll-settings": "Paramètres de paie",
     "/company/assets": "Actifs de l'entreprise",
     "/company/audit-logs": "Journaux d'audit",
     "/company/benefits": "Avantages de l'entreprise",
@@ -1199,6 +1201,7 @@
         "year": "Année",
         "runningPayroll": "Exécution de la paie...",
         "runPayroll": "Exécuter la paie",
+        "periodPreview": "Cette paie couvrira :",
         "createdSkipped": "Paie créée — {generated} payés, {skipped} ignorés (aucune structure salariale ou aucun jour ouvré).",
         "createdSuccess": "Paie créée pour {count} employés",
         "recomputedSkipped": "Recalculé — {generated} payés, {skipped} ignorés.",
@@ -1634,6 +1637,17 @@
       }
     },
     "company": {
+      "payrollSettings": {
+        "title": "Calendrier de paie",
+        "description": "Choisissez comment vos périodes de paie sont définies. Cela change la plage de dates couverte par une nouvelle paie -- les paies déjà existantes ne sont jamais affectées.",
+        "payPeriodLabel": "Période de paie",
+        "calendarMonthOption": "Mois civil (1er – dernier jour)",
+        "customCutoffOption": "Jour de coupure personnalisé",
+        "cutoffDayLabel": "Jour de coupure",
+        "cutoffDayHint": "Votre période de paie va du lendemain de la coupure du mois dernier jusqu'à ce jour. Si un mois est plus court que ce jour, la période se termine le dernier jour de ce mois.",
+        "previewLabel": "La période de ce mois serait :",
+        "settingsSaved": "Paramètres de paie enregistrés"
+      },
       "departments": {
         "newDepartment": "Nouveau département",
         "branch": "Agence",
@@ -2094,6 +2108,8 @@
         "payRunsDescription": "Traiter et finaliser la paie",
         "loansAdvancesTitle": "Prêts et avances",
         "loansAdvancesDescription": "Prêts aux employés et échéanciers de remboursement",
+        "payrollSettingsTitle": "Paramètres de paie",
+        "payrollSettingsDescription": "Définissez le jour du mois où se termine votre période de paie",
         "notificationPreferencesTitle": "Préférences de notification",
         "notificationPreferencesDescription": "Personnel — choisissez les catégories de notifications que vous voyez (bouton Préférences)",
         "rolesPermissionsTitle": "Rôles et permissions",

@@ -269,4 +269,46 @@ export function calculatePayslip(input: CalculatePayslipInput): CalculatePayslip
   };
 }
 
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+// Resolves a pay run's actual [start, end] date range for a given
+// "(year, month)" selection, honoring the company's payroll cutoff day if
+// one is set (companies.payroll_cutoff_day). `cutoffDay` null means
+// calendar-month billing -- the period is simply the 1st through the last
+// day of the selected month, exactly as this app has always worked, and
+// every existing company keeps this behavior with no migration needed.
+//
+// When cutoffDay is set (e.g. 7), the selected (year, month) is treated as
+// "the month this period ends in" -- period end is the cutoff day of that
+// month (clamped to the month's actual last day, e.g. a cutoff of 31 lands
+// on Feb 28/29), and period start is the very next day after the
+// *previous* period's end, so consecutive periods always tile the
+// calendar with no gap or overlap regardless of month length.
+export function resolvePayPeriodBounds(
+  year: number,
+  month: number,
+  cutoffDay: number | null,
+): { start: string; end: string } {
+  if (cutoffDay == null) {
+    const lastDay = daysInMonth(year, month);
+    return { start: `${year}-${pad2(month)}-01`, end: `${year}-${pad2(month)}-${pad2(lastDay)}` };
+  }
+
+  const endDay = Math.min(cutoffDay, daysInMonth(year, month));
+  const end = `${year}-${pad2(month)}-${pad2(endDay)}`;
+
+  const prevMonth = month === 1 ? 12 : month - 1;
+  const prevYear = month === 1 ? year - 1 : year;
+  const prevEndDay = Math.min(cutoffDay, daysInMonth(prevYear, prevMonth));
+  const prevEnd = `${prevYear}-${pad2(prevMonth)}-${pad2(prevEndDay)}`;
+
+  return { start: addDays(prevEnd, 1), end };
+}
+
 export { addDays };

@@ -70,6 +70,7 @@
     "/calendar": "Calendar",
     "/company/announcements": "Announcements",
     "/company/approval-chains": "Approval Chains",
+    "/company/payroll-settings": "Payroll Settings",
     "/company/assets": "Company Assets",
     "/company/audit-logs": "Audit Logs",
     "/company/benefits": "Company Benefits",
@@ -323,6 +324,7 @@
     "/calendar": "Calendar",
     "/company/announcements": "Announcements",
     "/company/approval-chains": "Approval Chains",
+    "/company/payroll-settings": "Payroll Settings",
     "/company/assets": "Company Assets",
     "/company/audit-logs": "Audit Logs",
     "/company/benefits": "Company Benefits",
@@ -1199,6 +1201,7 @@
         "year": "Year",
         "runningPayroll": "Running payroll...",
         "runPayroll": "Run payroll",
+        "periodPreview": "This pay run will cover:",
         "createdSkipped": "Pay run created — {generated} paid, {skipped} skipped (no salary structure or no working days).",
         "createdSuccess": "Pay run created for {count} employees",
         "recomputedSkipped": "Recomputed — {generated} paid, {skipped} skipped.",
@@ -1634,6 +1637,17 @@
       }
     },
     "company": {
+      "payrollSettings": {
+        "title": "Payout Schedule",
+        "description": "Choose how your pay periods are defined. This changes what date range a new pay run covers -- existing pay runs are never affected.",
+        "payPeriodLabel": "Pay period",
+        "calendarMonthOption": "Calendar month (1st – last day)",
+        "customCutoffOption": "Custom cutoff day",
+        "cutoffDayLabel": "Cutoff day",
+        "cutoffDayHint": "Your pay period runs from the day after last month's cutoff through this day. If a month is shorter than this day, the period ends on that month's last day instead.",
+        "previewLabel": "This month's period would be:",
+        "settingsSaved": "Payroll settings saved"
+      },
       "departments": {
         "newDepartment": "New department",
         "branch": "Branch",
@@ -2094,6 +2108,8 @@
         "payRunsDescription": "Process and finalize payroll",
         "loansAdvancesTitle": "Loans & Advances",
         "loansAdvancesDescription": "Employee loans and repayment schedules",
+        "payrollSettingsTitle": "Payroll Settings",
+        "payrollSettingsDescription": "Set which day of the month your pay period ends on",
         "notificationPreferencesTitle": "Notification Preferences",
         "notificationPreferencesDescription": "Personal -- choose which notification categories you see (Preferences button)",
         "rolesPermissionsTitle": "Roles & Permissions",

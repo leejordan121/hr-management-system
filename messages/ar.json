@@ -70,6 +70,7 @@
     "/calendar": "التقويم",
     "/company/announcements": "الإعلانات",
     "/company/approval-chains": "سلاسل الموافقة",
+    "/company/payroll-settings": "إعدادات الرواتب",
     "/company/assets": "أصول الشركة",
     "/company/audit-logs": "سجلات التدقيق",
     "/company/benefits": "مزايا الشركة",
@@ -323,6 +324,7 @@
     "/calendar": "التقويم",
     "/company/announcements": "الإعلانات",
     "/company/approval-chains": "سلاسل الموافقة",
+    "/company/payroll-settings": "إعدادات الرواتب",
     "/company/assets": "أصول الشركة",
     "/company/audit-logs": "سجلات التدقيق",
     "/company/benefits": "مزايا الشركة",
@@ -1199,6 +1201,7 @@
         "year": "السنة",
         "runningPayroll": "جارٍ تشغيل الرواتب...",
         "runPayroll": "تشغيل الرواتب",
+        "periodPreview": "ستغطي دورة الرواتب هذه:",
         "createdSkipped": "تم إنشاء دورة الرواتب — تم دفع {generated}، وتخطي {skipped} (لا يوجد هيكل راتب أو أيام عمل).",
         "createdSuccess": "تم إنشاء دورة رواتب لـ {count} موظف",
         "recomputedSkipped": "تم إعادة الحساب — تم دفع {generated}، وتخطي {skipped}.",
@@ -1634,6 +1637,17 @@
       }
     },
     "company": {
+      "payrollSettings": {
+        "title": "جدول صرف الرواتب",
+        "description": "اختر كيفية تحديد فترات الرواتب لديك. هذا يغيّر النطاق الزمني الذي تغطيه دورة رواتب جديدة -- دورات الرواتب الحالية لا تتأثر أبدًا.",
+        "payPeriodLabel": "فترة الراتب",
+        "calendarMonthOption": "الشهر الميلادي (من 1 إلى آخر يوم)",
+        "customCutoffOption": "يوم قطع مخصص",
+        "cutoffDayLabel": "يوم القطع",
+        "cutoffDayHint": "تمتد فترة الراتب من اليوم التالي لقطع الشهر الماضي حتى هذا اليوم. إذا كان الشهر أقصر من هذا اليوم، تنتهي الفترة في آخر يوم من ذلك الشهر.",
+        "previewLabel": "فترة هذا الشهر ستكون:",
+        "settingsSaved": "تم حفظ إعدادات الرواتب"
+      },
       "departments": {
         "newDepartment": "قسم جديد",
         "branch": "الفرع",
@@ -2094,6 +2108,8 @@
         "payRunsDescription": "معالجة الرواتب واعتمادها",
         "loansAdvancesTitle": "القروض والسلف",
         "loansAdvancesDescription": "قروض الموظفين وجداول السداد",
+        "payrollSettingsTitle": "إعدادات الرواتب",
+        "payrollSettingsDescription": "حدد اليوم من الشهر الذي تنتهي فيه فترة الرواتب",
         "notificationPreferencesTitle": "تفضيلات الإشعارات",
         "notificationPreferencesDescription": "شخصي — اختر فئات الإشعارات التي تراها (زر التفضيلات)",
         "rolesPermissionsTitle": "الأدوار والصلاحيات",
