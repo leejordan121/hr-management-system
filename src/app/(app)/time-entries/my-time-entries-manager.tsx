@@ -180,7 +180,7 @@ export function MyTimeEntriesManager({
                           </Button>
                         </>
                       )}
-                      {entry.status === "submitted" && (
+                      {(entry.status === "submitted" || entry.status === "rejected") && (
                         <Button
                           variant="ghost"
                           size="icon-sm"

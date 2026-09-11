@@ -114,8 +114,11 @@ export async function withdrawTimeEntry(entryId: string): Promise<ActionResult> 
     .maybeSingle();
 
   if (!existing) return { error: "Time entry not found." };
-  if (existing.status !== "submitted") {
-    return { error: "Only a submitted entry can be withdrawn." };
+  // A rejected entry also gets to go back to draft, same as a submitted
+  // one -- otherwise there's no way to fix and resubmit it short of
+  // recreating the whole thing from scratch.
+  if (existing.status !== "submitted" && existing.status !== "rejected") {
+    return { error: "Only a submitted or rejected entry can be withdrawn." };
   }
 
   const { error } = await supabase

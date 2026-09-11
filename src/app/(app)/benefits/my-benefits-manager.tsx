@@ -378,7 +378,7 @@ export function MyBenefitsManager({
                             </Button>
                           </>
                         )}
-                        {claim.status === "submitted" && (
+                        {(claim.status === "submitted" || claim.status === "rejected") && (
                           <Button
                             variant="ghost"
                             size="icon-sm"

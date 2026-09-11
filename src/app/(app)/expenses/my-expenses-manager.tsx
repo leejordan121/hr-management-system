@@ -212,7 +212,7 @@ export function MyExpensesManager({
                           </Button>
                         </>
                       )}
-                      {expense.status === "submitted" && (
+                      {(expense.status === "submitted" || expense.status === "rejected") && (
                         <Button
                           variant="ghost"
                           size="icon-sm"

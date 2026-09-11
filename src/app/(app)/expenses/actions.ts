@@ -175,8 +175,11 @@ export async function withdrawExpense(expenseId: string): Promise<ActionResult> 
     .maybeSingle();
 
   if (!existing) return { error: "Expense not found." };
-  if (existing.status !== "submitted") {
-    return { error: "Only a submitted expense can be withdrawn." };
+  // A rejected claim also gets to go back to draft, same as a submitted
+  // one -- otherwise there's no way to fix and resubmit it short of
+  // recreating the whole thing from scratch.
+  if (existing.status !== "submitted" && existing.status !== "rejected") {
+    return { error: "Only a submitted or rejected expense can be withdrawn." };
   }
 
   const { error } = await supabase
