@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { moneyAmountSchema } from "./money";
+
 export const salaryComponentSchema = z.object({
   name: z.string().trim().min(1, "Component name is required").max(100),
   component_type: z.enum(["earning", "deduction"]),
@@ -15,7 +17,7 @@ export const salaryStructureItemInputSchema = z.object({
 });
 
 export const salaryStructureSchema = z.object({
-  basic_salary: z.coerce.number().positive("Enter a basic salary greater than 0"),
+  basic_salary: moneyAmountSchema(12, "Enter a basic salary greater than 0"),
   items: z.array(salaryStructureItemInputSchema),
 });
 
