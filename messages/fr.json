@@ -1183,6 +1183,7 @@
         "notSet": "Non défini",
         "setSalary": "Définir le salaire",
         "noComponents": "Aucun élément de gain/déduction encore configuré — cet employé sera simplement payé son salaire de base.",
+        "inactiveComponent": "inactif — conservé car cet employé l'a déjà",
         "earning": "gain",
         "deduction": "déduction",
         "fixedAmount": "montant fixe",

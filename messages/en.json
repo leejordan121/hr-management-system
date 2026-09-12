@@ -1183,6 +1183,7 @@
         "notSet": "Not set",
         "setSalary": "Set salary",
         "noComponents": "No earning/deduction components set up yet — this employee will just be paid their basic salary.",
+        "inactiveComponent": "inactive — kept because this employee already has it",
         "earning": "earning",
         "deduction": "deduction",
         "fixedAmount": "fixed amount",

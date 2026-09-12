@@ -206,11 +206,28 @@ function SalaryStructureFormDialog({
     structure?.effective_from ?? employee.joining_date ?? new Date().toISOString().slice(0, 10),
   );
 
+  // `components` includes inactive ones (the page fetches all of them) --
+  // only show this employee a component here if it's still active, or if
+  // they already have a saved value against it. A newly-deactivated
+  // component must not become pickable for someone who never had it, but
+  // it also must not just silently disappear from someone who already
+  // does -- their saved value is still being applied in payroll under the
+  // hood (deactivating never deletes existing salary_structure_items), so
+  // hiding it here would look like data loss even though none occurred.
+  const relevantComponents = useMemo(
+    () =>
+      components.filter(
+        (component) =>
+          component.is_active || items.some((item) => item.component_id === component.id),
+      ),
+    [components, items],
+  );
+
   const form = useForm({
     resolver: zodResolver(salaryStructureSchema),
     defaultValues: {
       basic_salary: structure?.basic_salary ?? undefined,
-      items: components.map((component) => ({
+      items: relevantComponents.map((component) => ({
         component_id: component.id,
         value: items.find((item) => item.component_id === component.id)?.value ?? 0,
       })),
@@ -265,11 +282,11 @@ function SalaryStructureFormDialog({
               )}
             />
 
-            {components.length === 0 ? (
+            {relevantComponents.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("noComponents")}</p>
             ) : (
               <div className="space-y-3">
-                {components.map((component, index) => (
+                {relevantComponents.map((component, index) => (
                   <FormField
                     key={component.id}
                     control={form.control}
@@ -283,7 +300,8 @@ function SalaryStructureFormDialog({
                             ({component.component_type === "earning" ? t("earning") : t("deduction")},{" "}
                             {component.calculation_type === "fixed"
                               ? t("fixedAmount")
-                              : t("percentOfBasic")})
+                              : t("percentOfBasic")}
+                            {!component.is_active && `, ${t("inactiveComponent")}`})
                           </span>
                         </FormLabel>
                         <FormControl>

@@ -40,11 +40,17 @@ export default async function SalaryStructuresPage() {
         .in("employee_status", PAYROLL_ELIGIBLE_STATUSES)
         .order("full_name")
         .returns<PayrollEmployee[]>(),
+      // Fetches every component, active or not -- an employee's existing
+      // salary structure can reference a component that's since been
+      // deactivated, and the edit dialog needs to still show that row
+      // (SalaryStructureFormDialog filters back down to "active, or
+      // already assigned to this employee" itself) rather than having it
+      // silently vanish from the editor while still quietly applying in
+      // payroll.
       supabase
         .from("salary_components")
         .select("*")
         .eq("company_id", profile.company_id)
-        .eq("is_active", true)
         .order("name")
         .returns<SalaryComponent[]>(),
       supabase

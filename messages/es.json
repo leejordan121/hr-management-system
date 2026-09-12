@@ -1183,6 +1183,7 @@
         "notSet": "No establecido",
         "setSalary": "Establecer salario",
         "noComponents": "Aún no se han configurado componentes de ingresos/deducciones: a este empleado solo se le pagará su salario base.",
+        "inactiveComponent": "inactivo — se mantiene porque este empleado ya lo tiene",
         "earning": "ingreso",
         "deduction": "deducción",
         "fixedAmount": "monto fijo",
