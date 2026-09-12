@@ -1125,7 +1125,7 @@
     "approvals": {
       "details": "Detalles",
       "nothingAwaiting": "Nada pendiente de tu aprobación",
-      "nothingAwaitingDescription": "Las solicitudes que requieren tu aprobación en Permisos, Gastos, Bajas y Registros de horas aparecerán aquí.",
+      "nothingAwaitingDescription": "Las solicitudes que requieren tu aprobación en Permisos, Gastos, Bajas, Registros de horas, Cambios de perfil, Solicitudes de empleados y Reclamos de beneficios aparecerán aquí.",
       "decisionApproved": "Aprobado",
       "decisionRejected": "Rechazado",
       "employeeId": "ID de empleado"

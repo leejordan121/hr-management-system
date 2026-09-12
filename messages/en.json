@@ -1125,7 +1125,7 @@
     "approvals": {
       "details": "Details",
       "nothingAwaiting": "Nothing awaiting your approval",
-      "nothingAwaitingDescription": "Requests that need your sign-off across Leave, Expenses, Offboarding, and Time Entries show up here.",
+      "nothingAwaitingDescription": "Requests that need your sign-off across Leave, Expenses, Offboarding, Time Entries, Profile Changes, Employee Requests, and Benefit Claims show up here.",
       "decisionApproved": "Approved",
       "decisionRejected": "Rejected",
       "employeeId": "Employee ID"

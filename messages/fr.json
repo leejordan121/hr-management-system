@@ -1125,7 +1125,7 @@
     "approvals": {
       "details": "Détails",
       "nothingAwaiting": "Rien n'attend votre approbation",
-      "nothingAwaitingDescription": "Les demandes nécessitant votre validation pour les congés, dépenses, départs et relevés de temps apparaîtront ici.",
+      "nothingAwaitingDescription": "Les demandes nécessitant votre validation pour les congés, dépenses, départs, relevés de temps, changements de profil, demandes des employés et demandes d'avantages sociaux apparaîtront ici.",
       "decisionApproved": "Approuvé",
       "decisionRejected": "Rejeté",
       "employeeId": "ID de l'employé"
