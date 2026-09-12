@@ -116,6 +116,16 @@ export function SecurityManager({
     } = await supabase.auth.getUser();
     if (!user?.email) return;
 
+    // signInWithPassword issues a brand-new (password-only, aal1) session,
+    // silently replacing whatever session we already had -- including the
+    // aal2 session unenroll below requires. Capture the current session
+    // first and restore it after the password check, or unenroll always
+    // fails with "AAL2 required to unenroll verified factor" even though
+    // the password was correct.
+    const {
+      data: { session: currentSession },
+    } = await supabase.auth.getSession();
+
     const { error: reauthError } = await supabase.auth.signInWithPassword({
       email: user.email,
       password: values.password,
@@ -123,6 +133,13 @@ export function SecurityManager({
     if (reauthError) {
       toast.error(t("incorrectPassword"));
       return;
+    }
+
+    if (currentSession) {
+      await supabase.auth.setSession({
+        access_token: currentSession.access_token,
+        refresh_token: currentSession.refresh_token,
+      });
     }
 
     const { data } = await supabase.auth.mfa.listFactors();
