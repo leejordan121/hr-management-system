@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
@@ -94,6 +94,7 @@ export async function updateMyProfile(input: unknown): Promise<ActionResult> {
   revalidatePath("/profile");
   revalidatePath("/approvals");
   revalidatePath("/");
+  refresh();
   return { success: true, pendingApproval: needsApproval };
 }
 
@@ -120,6 +121,7 @@ export async function withdrawProfileChangeRequest(requestId: string): Promise<A
 
   revalidatePath("/profile");
   revalidatePath("/approvals");
+  refresh();
   return { success: true };
 }
 
@@ -156,5 +158,6 @@ export async function uploadMyAvatar(formData: FormData): Promise<ActionResult> 
 
   revalidatePath("/profile");
   revalidatePath("/");
+  refresh();
   return { success: true };
 }

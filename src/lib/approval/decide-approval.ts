@@ -1,3 +1,5 @@
+import { refresh } from "next/cache";
+
 import { createClient } from "@/lib/supabase/server";
 import type { ApprovalDecisionType, ApprovalSubjectType } from "@/lib/types/approval";
 
@@ -16,5 +18,6 @@ export async function decideApproval(
   });
 
   if (error) return { error: error.message };
+  refresh();
   return { success: true };
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 
 import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -34,6 +34,7 @@ export async function createCompanyEvent(input: unknown): Promise<ActionResult> 
   if (error) return { error: error.message };
 
   revalidatePath("/calendar");
+  refresh();
   return { success: true };
 }
 
@@ -65,6 +66,7 @@ export async function updateCompanyEvent(eventId: string, input: unknown): Promi
   if (!updated || updated.length === 0) return { error: "Event not found." };
 
   revalidatePath("/calendar");
+  refresh();
   return { success: true };
 }
 
@@ -84,5 +86,6 @@ export async function deleteCompanyEvent(eventId: string): Promise<ActionResult>
   if (!deleted || deleted.length === 0) return { error: "Event not found." };
 
   revalidatePath("/calendar");
+  refresh();
   return { success: true };
 }
