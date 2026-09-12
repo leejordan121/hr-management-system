@@ -88,10 +88,8 @@ export async function getEmployeeReportData(
     const typeLabel = r.employment_type ? EMPLOYMENT_TYPE_LABELS[r.employment_type] : "Not specified";
     employmentTypeCounts.set(typeLabel, (employmentTypeCounts.get(typeLabel) ?? 0) + 1);
 
-    if (r.employee_status === "active" || r.employee_status === "probation") {
-      const deptId = r.department_id ?? "__unassigned__";
-      departmentCounts.set(deptId, (departmentCounts.get(deptId) ?? 0) + 1);
-    }
+    const deptId = r.department_id ?? "__unassigned__";
+    departmentCounts.set(deptId, (departmentCounts.get(deptId) ?? 0) + 1);
 
     const genderLabel = r.gender && r.gender.trim() ? titleCase(r.gender) : "Not specified";
     genderCounts.set(genderLabel, (genderCounts.get(genderLabel) ?? 0) + 1);
