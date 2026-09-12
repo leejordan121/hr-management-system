@@ -326,7 +326,14 @@ function CandidateFormDialog({
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const positionItems = Object.fromEntries(positions.map((p) => [p.id, p.title]));
+  // A closed position shouldn't be offered for a brand-new candidate, but
+  // an existing candidate already tied to a since-closed position still
+  // needs it in the list so the (disabled, once editing) Select has a
+  // label to show instead of rendering blank.
+  const selectablePositions = positions.filter(
+    (p) => p.is_active || p.id === candidate?.job_position_id,
+  );
+  const positionItems = Object.fromEntries(selectablePositions.map((p) => [p.id, p.title]));
 
   const form = useForm({
     resolver: zodResolver(candidateSchema),
@@ -409,7 +416,7 @@ function CandidateFormDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {positions.map((p) => (
+                      {selectablePositions.map((p) => (
                         <SelectItem key={p.id} value={p.id}>
                           {p.title}
                         </SelectItem>
