@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { optionalMoneyAmountSchema } from "./money";
+
 export const jobPositionSchema = z
   .object({
     title: z.string().trim().min(1, "Title is required").max(200),
@@ -9,8 +11,8 @@ export const jobPositionSchema = z
       z.literal(""),
       z.enum(["full_time", "part_time", "contract", "temporary", "intern", "freelancer", "consultant"]),
     ]).optional(),
-    salary_range_min: z.union([z.literal(""), z.coerce.number().nonnegative()]).optional(),
-    salary_range_max: z.union([z.literal(""), z.coerce.number().nonnegative()]).optional(),
+    salary_range_min: optionalMoneyAmountSchema(12),
+    salary_range_max: optionalMoneyAmountSchema(12),
     description: z.union([z.literal(""), z.string().trim().max(5000)]).optional(),
     requirements: z.union([z.literal(""), z.string().trim().max(5000)]).optional(),
     skills: z.union([z.literal(""), z.string().trim().max(1000)]).optional(),

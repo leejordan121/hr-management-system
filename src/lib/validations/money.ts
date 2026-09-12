@@ -14,3 +14,18 @@ export function moneyAmountSchema(precision: 10 | 12, positiveMessage: string) {
     .positive(positiveMessage)
     .max(maxValue, `Amount can't exceed ${maxValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}`);
 }
+
+// Same bound as moneyAmountSchema, but for a column that's optional and
+// allows 0 (a blank string is valid, unlike a required positive amount).
+export function optionalMoneyAmountSchema(precision: 10 | 12) {
+  const maxValue = 10 ** (precision - 2) - 0.01;
+  return z
+    .union([
+      z.literal(""),
+      z.coerce
+        .number()
+        .min(0)
+        .max(maxValue, `Amount can't exceed ${maxValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}`),
+    ])
+    .optional();
+}
