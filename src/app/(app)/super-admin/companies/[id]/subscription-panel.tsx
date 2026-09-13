@@ -62,8 +62,7 @@ export function SubscriptionPanel({ subscription }: { subscription: CompanySubsc
 
   function handleExtendTrial() {
     startTransition(async () => {
-      const newEnd = new Date(Date.now() + 10 * 86_400_000).toISOString();
-      const result = await extendTrial(subscription!.company_id, newEnd);
+      const result = await extendTrial(subscription!.company_id);
       if ("error" in result) toast.error(result.error);
       else toast.success(t("trialExtended"));
     });

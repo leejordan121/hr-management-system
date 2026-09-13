@@ -81,7 +81,10 @@ export function BillingManager({ gate }: { gate: GateState }) {
             <CreditCard />
             {t("payWithPaypal")}
           </Button>
-          {gate.blocked && <p className="text-xs text-muted-foreground">{t("payComingSoon")}</p>}
+          {/* The button is unconditionally disabled -- PayPal isn't wired
+              up in any state yet, not just once paused -- so this note
+              should always show alongside it, not only when blocked. */}
+          <p className="text-xs text-muted-foreground">{t("payComingSoon")}</p>
         </CardContent>
       </Card>
 

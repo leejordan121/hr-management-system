@@ -82,17 +82,20 @@ export async function setSubscriptionStatus(
   return { success: true };
 }
 
-export async function extendTrial(companyId: string, newTrialEndsAt: string): Promise<ActionResult> {
+export async function extendTrial(companyId: string): Promise<ActionResult> {
   const profile = await getCurrentProfile();
   if (!profile || profile.role !== "super_admin") {
     return { error: "Only a Super Admin can do that." };
   }
 
+  // Adds 10 days to whatever the trial currently ends at (server-side, via
+  // extend_trial_days -- see 0068_fix_extend_trial_semantics.sql) rather
+  // than computing "10 days from now" client-side: the latter is only
+  // genuinely +10 days if trial_ends_at happens to already be ~now, and
+  // silently barely moves the date at all if clicked shortly after the
+  // trial started.
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("company_subscriptions")
-    .update({ trial_ends_at: newTrialEndsAt })
-    .eq("company_id", companyId);
+  const { error } = await supabase.rpc("extend_trial_days", { p_company_id: companyId, p_days: 10 });
 
   if (error) return { error: error.message };
 
