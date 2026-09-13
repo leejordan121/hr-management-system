@@ -193,6 +193,10 @@ const DASHBOARD_NAV = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, color: BRAND },
 ]
 
+const BILLING_NAV = [
+  { title: "Billing", url: "/billing", icon: Wallet, color: BRAND },
+]
+
 // A super_admin profile can never have a company_id (enforced by a DB
 // constraint -- they operate above any single company), and every one of
 // these pages redirects to "/" without one. So unlike every other nav
@@ -339,19 +343,30 @@ const SUPER_ADMIN_NAV = [
   { title: "Inquiries", url: "/super-admin/inquiries", icon: Inbox, color: HELPDESK },
 ]
 
-export function AppSidebar({ profile }: { profile: Profile }) {
+export function AppSidebar({
+  profile,
+  subscriptionLocked,
+}: {
+  profile: Profile
+  subscriptionLocked?: boolean
+}) {
   const pathname = usePathname()
   const t = useTranslations("nav")
   const tGroup = useTranslations("navGroups")
 
+  // While a company's subscription is paused, company_admin/hr are
+  // redirected to /billing for every other route -- a full nav here would
+  // just be a page of dead links that all bounce back. Strip it down to
+  // the one place they can actually go.
   const showCompanyNav =
-    profile.role === "company_admin" || profile.role === "hr"
-  const showSuperAdminNav = profile.role === "super_admin"
-  const showPersonalNav = profile.role !== "super_admin"
+    !subscriptionLocked && (profile.role === "company_admin" || profile.role === "hr")
+  const showSuperAdminNav = !subscriptionLocked && profile.role === "super_admin"
+  const showPersonalNav = !subscriptionLocked && profile.role !== "super_admin"
   const showTeamNav =
-    profile.role === "company_admin" ||
-    profile.role === "hr" ||
-    profile.role === "manager"
+    !subscriptionLocked &&
+    (profile.role === "company_admin" ||
+      profile.role === "hr" ||
+      profile.role === "manager")
 
   return (
     <Sidebar collapsible="icon">
@@ -376,7 +391,7 @@ export function AppSidebar({ profile }: { profile: Profile }) {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {DASHBOARD_NAV.map((item) => (
+              {(subscriptionLocked ? BILLING_NAV : DASHBOARD_NAV).map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     isActive={pathname === item.url}

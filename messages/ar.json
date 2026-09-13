@@ -130,7 +130,8 @@
     "/tasks/team": "مهام الفريق",
     "/time-entries": "سجلات وقتي",
     "/time-entries/review": "مراجعة سجلات الوقت",
-    "/training": "تدريبي"
+    "/training": "تدريبي",
+    "/billing": "الفوترة"
   },
   "header": {
     "toggleTheme": "تبديل المظهر",
@@ -183,7 +184,8 @@
       "workEmail": "البريد الإلكتروني للعمل",
       "password": "كلمة المرور",
       "submit": "إنشاء مساحة العمل",
-      "submitting": "جارٍ إنشاء مساحة عملك..."
+      "submitting": "جارٍ إنشاء مساحة عملك...",
+      "planNotice": "الخطة: {plan} — تبدأ بفترة تجريبية مجانية لمدة 10 أيام"
     },
     "authCodeError": {
       "heading": "الرابط منتهي الصلاحية أو غير صالح",
@@ -386,7 +388,8 @@
     "/time-entries": "سجلات الوقت",
     "/time-entries/review": "مراجعة سجلات الوقت",
     "/training": "تدريبي",
-    "/profile/security": "الأمان"
+    "/profile/security": "الأمان",
+    "/billing": "الفوترة"
   },
   "statusLabels": {
     "attendance": {
@@ -714,6 +717,11 @@
       "insert": "تم الإنشاء",
       "update": "تم التحديث",
       "delete": "تم الحذف"
+    },
+    "subscriptionStatus": {
+      "trialing": "تجريبي",
+      "active": "نشط",
+      "paused": "متوقف مؤقتًا"
     }
   },
   "modules": {
@@ -2118,7 +2126,10 @@
         "approvalChainsTitle": "سلاسل الموافقات",
         "approvalChainsDescription": "تهيئة خطوات الموافقة للإجازات والمصروفات والمزيد",
         "auditLogsTitle": "سجلات التدقيق",
-        "auditLogsDescription": "من غيّر ماذا، ومتى"
+        "auditLogsDescription": "من غيّر ماذا، ومتى",
+        "billingTitle": "الفوترة والاشتراك",
+        "billingDescription": "اعرض خطتك وحالة الفترة التجريبية وصدّر بياناتك",
+        "billingSection": "الفوترة"
       }
     },
     "superAdmin": {
@@ -2165,6 +2176,18 @@
         "new": "جديد",
         "markNew": "وضع علامة جديد",
         "markReviewed": "وضع علامة تمت المراجعة"
+      },
+      "subscription": {
+        "title": "الاشتراك",
+        "noRecord": "لا يوجد سجل اشتراك بعد — يجب إنشاؤه تلقائيًا.",
+        "markedAs": "تم التعيين كـ {status}.",
+        "trialExtended": "تم تمديد الفترة التجريبية 10 أيام.",
+        "planLabel": "الخطة: {plan}",
+        "trialEndsLabel": "تنتهي الفترة التجريبية: {date}",
+        "overrideNotice": "لم يتم ربط معالج دفع بعد (من المخطط دمج PayPal) — هذه تجاوزات يدوية فقط. يتم تسجيل كل تغيير هنا في سجل التدقيق.",
+        "markActive": "التعيين كمدفوع / نشط",
+        "pauseAccess": "إيقاف الوصول مؤقتًا",
+        "extendTrial": "تمديد الفترة التجريبية 10 أيام"
       }
     },
     "notificationsList": {
@@ -2412,10 +2435,33 @@
         "mfa_failed": "رمز تحقق خاطئ",
         "email_not_confirmed": "البريد الإلكتروني غير مؤكد"
       }
+    },
+    "billing": {
+      "planTitle": "الخطة والحالة",
+      "planDescription": "خطة الاشتراك والحالة الحالية لشركتك.",
+      "statusActive": "نشط",
+      "statusPaused": "متوقف مؤقتًا",
+      "statusTrialing": "فترة تجريبية مجانية",
+      "trialActiveTitle": "تبقى {count} أيام في فترتك التجريبية المجانية",
+      "trialActiveDescription": "أضف طريقة دفع قبل انتهاء فترتك التجريبية للحفاظ على الوصول دون انقطاع.",
+      "blockedTitle": "انتهت فترتك التجريبية",
+      "blockedDescription": "ادفع لاستعادة الوصول الكامل لفريقك. في هذه الأثناء، لا يزال بإمكانك تصدير بيانات شركتك أدناه.",
+      "payWithPaypal": "الدفع عبر PayPal",
+      "payComingSoon": "الدفع عبر PayPal قادم قريبًا — تواصل مع الدعم في هذه الأثناء.",
+      "exportTitle": "تصدير بياناتك",
+      "exportDescription": "قم بتنزيل السجلات الأساسية لشركتك كملف.",
+      "exportButton": "تصدير البيانات",
+      "exporting": "جارٍ التصدير...",
+      "exportFilesNotice": "الملفات المرفوعة (المستندات، الصور الرمزية، الشهادات) غير مشمولة في هذا التصدير."
     }
   },
   "statCard": {
     "soon": "قريبًا",
     "availableOnceShips": "متاح بمجرد إطلاق {module}"
+  },
+  "subscriptionPaused": {
+    "heading": "الوصول متوقف مؤقتاً",
+    "body": "تم إيقاف وصول شركتك مؤقتًا. تواصل مع الموارد البشرية أو مسؤول الشركة.",
+    "signOut": "تسجيل الخروج"
   }
 }

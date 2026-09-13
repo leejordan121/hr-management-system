@@ -70,5 +70,32 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
+  // Subscription gate (Module 44): once a company's trial has expired (or
+  // it's been manually paused) with no payment on file, manager/employee
+  // are locked out of the app entirely; company_admin/hr are limited to
+  // the billing/export page. This has to live here rather than in a
+  // layout: a Server Component layout can't read the request pathname
+  // (there's no allowlist without it), and shared layouts don't re-run on
+  // a client-side soft navigation, so a trial expiring mid-session
+  // wouldn't take effect until a hard refresh. This is also the only
+  // layer that sees Server Action POST requests, which matters since a
+  // couple of admin/hr actions run on the service-role client that the DB
+  // guard trigger deliberately lets through.
+  if (user && !isPublicRoute) {
+    const { data: gateRows } = await supabase.rpc("get_gate_state");
+    const gate = gateRows?.[0];
+    if (gate?.blocked) {
+      const isLockedOutRole = gate.role === "manager" || gate.role === "employee";
+      const dest = isLockedOutRole ? "/subscription-paused" : "/billing";
+      const allowedPaths = [dest, "/profile/security"];
+      const isAllowed = allowedPaths.some((path) => request.nextUrl.pathname.startsWith(path));
+      if (!isAllowed) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = dest;
+        return NextResponse.redirect(redirectUrl);
+      }
+    }
+  }
+
   return supabaseResponse;
 }

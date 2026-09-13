@@ -130,7 +130,8 @@
     "/tasks/team": "Tâches de l'équipe",
     "/time-entries": "Mes relevés de temps",
     "/time-entries/review": "Examiner les relevés de temps",
-    "/training": "Ma formation"
+    "/training": "Ma formation",
+    "/billing": "Facturation"
   },
   "header": {
     "toggleTheme": "Changer de thème",
@@ -183,7 +184,8 @@
       "workEmail": "E-mail professionnel",
       "password": "Mot de passe",
       "submit": "Créer l'espace de travail",
-      "submitting": "Création de votre espace de travail..."
+      "submitting": "Création de votre espace de travail...",
+      "planNotice": "Forfait : {plan} — commence par un essai gratuit de 10 jours"
     },
     "authCodeError": {
       "heading": "Lien expiré ou invalide",
@@ -386,7 +388,8 @@
     "/time-entries": "Relevés de temps",
     "/time-entries/review": "Examen des relevés de temps",
     "/training": "Ma formation",
-    "/profile/security": "Sécurité"
+    "/profile/security": "Sécurité",
+    "/billing": "Facturation"
   },
   "statusLabels": {
     "attendance": {
@@ -714,6 +717,11 @@
       "insert": "Créé",
       "update": "Mis à jour",
       "delete": "Supprimé"
+    },
+    "subscriptionStatus": {
+      "trialing": "À l'essai",
+      "active": "Actif",
+      "paused": "Suspendu"
     }
   },
   "modules": {
@@ -2118,7 +2126,10 @@
         "approvalChainsTitle": "Chaînes d'approbation",
         "approvalChainsDescription": "Configurer les étapes d'approbation pour les congés, dépenses, et plus",
         "auditLogsTitle": "Journaux d'audit",
-        "auditLogsDescription": "Qui a changé quoi, et quand"
+        "auditLogsDescription": "Qui a changé quoi, et quand",
+        "billingTitle": "Facturation et abonnement",
+        "billingDescription": "Consultez votre forfait, le statut de l'essai et exportez vos données",
+        "billingSection": "Facturation"
       }
     },
     "superAdmin": {
@@ -2165,6 +2176,18 @@
         "new": "Nouvelle",
         "markNew": "Marquer comme nouvelle",
         "markReviewed": "Marquer comme examinée"
+      },
+      "subscription": {
+        "title": "Abonnement",
+        "noRecord": "Aucun enregistrement d'abonnement pour l'instant — cela devrait être créé automatiquement.",
+        "markedAs": "Marqué comme {status}.",
+        "trialExtended": "Essai prolongé de 10 jours.",
+        "planLabel": "Forfait : {plan}",
+        "trialEndsLabel": "Fin de l'essai : {date}",
+        "overrideNotice": "Aucun processeur de paiement n'est encore configuré (l'intégration PayPal est prévue) — il s'agit uniquement de remplacements manuels. Chaque modification ici est enregistrée dans le journal d'audit.",
+        "markActive": "Marquer comme payé / actif",
+        "pauseAccess": "Suspendre l'accès",
+        "extendTrial": "Prolonger l'essai de 10 jours"
       }
     },
     "notificationsList": {
@@ -2412,10 +2435,33 @@
         "mfa_failed": "Code de vérification incorrect",
         "email_not_confirmed": "E-mail non confirmé"
       }
+    },
+    "billing": {
+      "planTitle": "Forfait et statut",
+      "planDescription": "Le forfait d'abonnement et le statut actuels de votre entreprise.",
+      "statusActive": "Actif",
+      "statusPaused": "Suspendu",
+      "statusTrialing": "Essai gratuit",
+      "trialActiveTitle": "Il vous reste {count} jours d'essai gratuit",
+      "trialActiveDescription": "Ajoutez un moyen de paiement avant la fin de votre essai pour conserver un accès ininterrompu.",
+      "blockedTitle": "Votre essai est terminé",
+      "blockedDescription": "Payez pour rétablir l'accès complet de votre équipe. En attendant, vous pouvez toujours exporter les données de votre entreprise ci-dessous.",
+      "payWithPaypal": "Payer avec PayPal",
+      "payComingSoon": "Les paiements PayPal arrivent bientôt — contactez le support en attendant.",
+      "exportTitle": "Exportez vos données",
+      "exportDescription": "Téléchargez les données principales de votre entreprise sous forme de fichier.",
+      "exportButton": "Exporter les données",
+      "exporting": "Exportation...",
+      "exportFilesNotice": "Les fichiers téléversés (documents, avatars, certificats) ne sont pas inclus dans cet export."
     }
   },
   "statCard": {
     "soon": "Bientôt",
     "availableOnceShips": "Disponible une fois que {module} sera lancé"
+  },
+  "subscriptionPaused": {
+    "heading": "Accès suspendu",
+    "body": "L'accès de votre entreprise est actuellement suspendu. Contactez votre RH ou l'administrateur de l'entreprise.",
+    "signOut": "Se déconnecter"
   }
 }

@@ -45,7 +45,7 @@ export async function signUpCompany(input: unknown): Promise<SignupResult> {
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
-  const { companyName, fullName, email, password } = parsed.data;
+  const { companyName, fullName, email, password, plan } = parsed.data;
 
   const adminClient = createAdminClient();
   if (!adminClient) return { error: "Signup is not configured. Please contact support." };
@@ -115,6 +115,16 @@ export async function signUpCompany(input: unknown): Promise<SignupResult> {
   if (companyError) {
     await adminClient.auth.admin.deleteUser(userId);
     return { error: companyError.message };
+  }
+
+  // The row itself is auto-created (default plan "starter", status
+  // "trialing") by the seed_company_subscription trigger the instant the
+  // companies row above was inserted -- this just records which plan they
+  // actually picked on /pricing. Best-effort: if it fails, the company
+  // still exists with the default plan and a working trial, so this isn't
+  // worth unwinding the signup over.
+  if (plan !== "starter") {
+    await adminClient.from("company_subscriptions").update({ plan }).eq("company_id", company.id);
   }
 
   // Same auto-assigned employee ID treatment as an invited employee (Module

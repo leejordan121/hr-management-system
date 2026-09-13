@@ -57,3 +57,45 @@ export async function setCompanyActive(
   revalidatePath("/super-admin/companies");
   return { success: true };
 }
+
+// Temporary, until PayPal is wired up: this is the only way any company
+// ever becomes paid-active. Every subscription table write is audit-logged
+// (0067_module44_subscriptions.sql), so this isn't a silent override.
+export async function setSubscriptionStatus(
+  companyId: string,
+  status: "trialing" | "active" | "paused",
+): Promise<ActionResult> {
+  const profile = await getCurrentProfile();
+  if (!profile || profile.role !== "super_admin") {
+    return { error: "Only a Super Admin can do that." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("company_subscriptions")
+    .update({ status })
+    .eq("company_id", companyId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath(`/super-admin/companies/${companyId}`);
+  return { success: true };
+}
+
+export async function extendTrial(companyId: string, newTrialEndsAt: string): Promise<ActionResult> {
+  const profile = await getCurrentProfile();
+  if (!profile || profile.role !== "super_admin") {
+    return { error: "Only a Super Admin can do that." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("company_subscriptions")
+    .update({ trial_ends_at: newTrialEndsAt })
+    .eq("company_id", companyId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath(`/super-admin/companies/${companyId}`);
+  return { success: true };
+}

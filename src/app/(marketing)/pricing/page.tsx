@@ -45,7 +45,7 @@ const PLANS: Plan[] = [
     description: "For small teams getting off spreadsheets.",
     employeeLimit: "Up to 20 employees",
     support: "Email support",
-    cta: { label: "Get Started free", href: "/signup" },
+    cta: { label: "Get Started free", href: "/signup?plan=starter" },
   },
   {
     name: "Business",
@@ -54,7 +54,7 @@ const PLANS: Plan[] = [
     description: "For growing companies scaling up their team.",
     employeeLimit: "Up to 100 employees",
     support: "Priority support",
-    cta: { label: "Get Started free", href: "/signup" },
+    cta: { label: "Get Started free", href: "/signup?plan=business" },
     highlighted: true,
   },
   {
@@ -64,7 +64,7 @@ const PLANS: Plan[] = [
     description: "For established HR teams running at scale.",
     employeeLimit: "Up to 500 employees",
     support: "Priority support + dedicated onboarding",
-    cta: { label: "Get Started free", href: "/signup" },
+    cta: { label: "Get Started free", href: "/signup?plan=professional" },
   },
   {
     name: "Enterprise",

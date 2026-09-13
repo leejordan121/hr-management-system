@@ -130,7 +130,8 @@
     "/tasks/team": "Team Tasks",
     "/time-entries": "My Time Entries",
     "/time-entries/review": "Review Time Entries",
-    "/training": "My Training"
+    "/training": "My Training",
+    "/billing": "Billing"
   },
   "header": {
     "toggleTheme": "Toggle theme",
@@ -183,7 +184,8 @@
       "workEmail": "Work email",
       "password": "Password",
       "submit": "Create workspace",
-      "submitting": "Creating your workspace..."
+      "submitting": "Creating your workspace...",
+      "planNotice": "Plan: {plan} — starts with a 10-day free trial"
     },
     "authCodeError": {
       "heading": "Link expired or invalid",
@@ -386,7 +388,8 @@
     "/time-entries": "Time Entries",
     "/time-entries/review": "Time Entries Review",
     "/training": "My Training",
-    "/profile/security": "Security"
+    "/profile/security": "Security",
+    "/billing": "Billing"
   },
   "statusLabels": {
     "attendance": {
@@ -714,6 +717,11 @@
       "insert": "Created",
       "update": "Updated",
       "delete": "Deleted"
+    },
+    "subscriptionStatus": {
+      "trialing": "Trialing",
+      "active": "Active",
+      "paused": "Paused"
     }
   },
   "modules": {
@@ -2118,7 +2126,10 @@
         "approvalChainsTitle": "Approval Chains",
         "approvalChainsDescription": "Configure approval steps for leave, expenses, and more",
         "auditLogsTitle": "Audit Logs",
-        "auditLogsDescription": "Who changed what, and when"
+        "auditLogsDescription": "Who changed what, and when",
+        "billingTitle": "Billing & Subscription",
+        "billingDescription": "View your plan, trial status, and export your data",
+        "billingSection": "Billing"
       }
     },
     "superAdmin": {
@@ -2165,6 +2176,18 @@
         "new": "New",
         "markNew": "Mark new",
         "markReviewed": "Mark reviewed"
+      },
+      "subscription": {
+        "title": "Subscription",
+        "noRecord": "No subscription record yet — this should be created automatically.",
+        "markedAs": "Marked as {status}.",
+        "trialExtended": "Trial extended by 10 days.",
+        "planLabel": "Plan: {plan}",
+        "trialEndsLabel": "Trial ends: {date}",
+        "overrideNotice": "No payment processor is wired up yet (PayPal integration is planned) — these are manual overrides only. Every change here is recorded in the audit log.",
+        "markActive": "Mark as paid / active",
+        "pauseAccess": "Pause access",
+        "extendTrial": "Extend trial 10 days"
       }
     },
     "notificationsList": {
@@ -2412,10 +2435,33 @@
         "mfa_failed": "Wrong 2FA code",
         "email_not_confirmed": "Email not confirmed"
       }
+    },
+    "billing": {
+      "planTitle": "Plan & status",
+      "planDescription": "Your company's current subscription plan and status.",
+      "statusActive": "Active",
+      "statusPaused": "Paused",
+      "statusTrialing": "Free trial",
+      "trialActiveTitle": "{count} days left in your free trial",
+      "trialActiveDescription": "Add a payment method before your trial ends to keep uninterrupted access.",
+      "blockedTitle": "Your trial has ended",
+      "blockedDescription": "Pay to restore full access for your team. In the meantime, you can still export your company's data below.",
+      "payWithPaypal": "Pay with PayPal",
+      "payComingSoon": "PayPal payments are coming soon — contact support in the meantime.",
+      "exportTitle": "Export your data",
+      "exportDescription": "Download your company's core records as a file.",
+      "exportButton": "Export data",
+      "exporting": "Exporting...",
+      "exportFilesNotice": "Uploaded files (documents, avatars, certificates) aren't included in this export."
     }
   },
   "statCard": {
     "soon": "Soon",
     "availableOnceShips": "Available once {module} ships"
+  },
+  "subscriptionPaused": {
+    "heading": "Access paused",
+    "body": "Your company's access is currently paused. Contact your HR or company admin.",
+    "signOut": "Sign out"
   }
 }

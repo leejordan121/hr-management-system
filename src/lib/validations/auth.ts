@@ -16,11 +16,14 @@ export const passwordPolicySchema = z
   .regex(/[A-Za-z]/, "Password must contain at least one letter")
   .regex(/[0-9]/, "Password must contain at least one number");
 
+export const SIGNUP_PLAN_VALUES = ["starter", "business", "professional", "enterprise"] as const;
+
 export const signupSchema = z.object({
   companyName: z.string().trim().min(1, "Company name is required").max(200),
   fullName: z.string().trim().min(1, "Your name is required").max(200),
   email: z.email("Enter a valid email"),
   password: passwordPolicySchema,
+  plan: z.enum(SIGNUP_PLAN_VALUES).default("starter"),
 });
 
 export type SignupInput = z.infer<typeof signupSchema>;

@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { createClient } from "@/lib/supabase/server";
 
 export type UserRole =
@@ -22,7 +24,15 @@ export type Profile = {
 
 // Returns null when there is no signed-in user. Reads through RLS, so a
 // signed-in user only ever gets back their own row.
-export async function getCurrentProfile(): Promise<Profile | null> {
+//
+// Wrapped in React's cache() because this is called dozens of times per
+// request across nested Server Components and Server Actions -- without
+// it, every single call re-hits GoTrue's auth.getUser() (a network round
+// trip) plus a Postgres query. cache() scopes the memoized result to one
+// request, so it's safe even though a mutation could in principle change
+// the profile mid-request (every mutation in this app re-renders via a
+// fresh request/revalidation rather than reusing the same render pass).
+export const getCurrentProfile = cache(async function getCurrentProfile(): Promise<Profile | null> {
   const supabase = await createClient();
 
   const {
@@ -40,4 +50,4 @@ export async function getCurrentProfile(): Promise<Profile | null> {
     .single();
 
   return profile as Profile | null;
-}
+});

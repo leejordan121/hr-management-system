@@ -6,6 +6,8 @@ import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import type { Company } from "@/lib/types/company";
 
+import { SubscriptionPanel, type CompanySubscriptionRow } from "./subscription-panel";
+
 export default async function SuperAdminCompanyDetailPage({
   params,
 }: {
@@ -25,11 +27,18 @@ export default async function SuperAdminCompanyDetailPage({
 
   if (!company) notFound();
 
+  const { data: subscription } = await supabase
+    .from("company_subscriptions")
+    .select("company_id, plan, status, trial_ends_at")
+    .eq("company_id", id)
+    .maybeSingle<CompanySubscriptionRow>();
+
   return (
     <>
       <SiteHeader title={company.name} />
-      <div className="flex-1 p-6">
-        <div className="mx-auto max-w-3xl">
+      <div className="flex-1 space-y-6 p-6">
+        <div className="mx-auto max-w-3xl space-y-6">
+          <SubscriptionPanel subscription={subscription} />
           <CompanyProfileForm company={company} readOnly={false} />
         </div>
       </div>

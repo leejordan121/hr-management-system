@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { getGateState } from "@/lib/subscription/get-gate-state";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 
 export default async function AppLayout({
@@ -17,9 +18,16 @@ export default async function AppLayout({
     redirect("/login");
   }
 
+  // The proxy has already redirected a blocked company's traffic to
+  // /billing or /subscription-paused for every other route -- this is
+  // purely so the sidebar can render a stripped-down nav instead of a
+  // page of dead links, not a second redirect.
+  const gate = await getGateState();
+  const subscriptionLocked = gate.blocked;
+
   return (
     <SidebarProvider>
-      <AppSidebar profile={profile} />
+      <AppSidebar profile={profile} subscriptionLocked={subscriptionLocked} />
       <SidebarInset>{children}</SidebarInset>
     </SidebarProvider>
   );

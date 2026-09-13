@@ -21,6 +21,7 @@ import {
   Network,
   Receipt,
   ScrollText,
+  CreditCard,
   ShieldCheck,
   Wallet,
   Workflow,
@@ -98,6 +99,10 @@ export default async function CompanySettingsPage() {
     { title: th("auditLogsTitle"), description: th("auditLogsDescription"), href: "/company/audit-logs", icon: Activity },
   ];
 
+  const BILLING_SETTINGS: SettingsLink[] = [
+    { title: th("billingTitle"), description: th("billingDescription"), href: "/billing", icon: CreditCard },
+  ];
+
   return (
     <>
       <SiteHeader title={t("/company/settings")} />
@@ -107,6 +112,7 @@ export default async function CompanySettingsPage() {
         <SettingsSection title={th("payrollSection")} links={PAYROLL_SETTINGS} />
         <SettingsSection title={th("notificationsSection")} links={NOTIFICATION_SETTINGS} />
         <SettingsSection title={th("securitySection")} links={SECURITY_SETTINGS} />
+        <SettingsSection title={th("billingSection")} links={BILLING_SETTINGS} />
       </div>
     </>
   );

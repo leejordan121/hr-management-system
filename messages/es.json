@@ -130,7 +130,8 @@
     "/tasks/team": "Tareas del equipo",
     "/time-entries": "Mis registros de horas",
     "/time-entries/review": "Revisar registros de horas",
-    "/training": "Mi capacitación"
+    "/training": "Mi capacitación",
+    "/billing": "Facturación"
   },
   "header": {
     "toggleTheme": "Cambiar tema",
@@ -183,7 +184,8 @@
       "workEmail": "Correo electrónico de trabajo",
       "password": "Contraseña",
       "submit": "Crear espacio de trabajo",
-      "submitting": "Creando tu espacio de trabajo..."
+      "submitting": "Creando tu espacio de trabajo...",
+      "planNotice": "Plan: {plan} — comienza con una prueba gratuita de 10 días"
     },
     "authCodeError": {
       "heading": "Enlace caducado o no válido",
@@ -386,7 +388,8 @@
     "/time-entries": "Registros de horas",
     "/time-entries/review": "Revisión de registros de horas",
     "/training": "Mi capacitación",
-    "/profile/security": "Seguridad"
+    "/profile/security": "Seguridad",
+    "/billing": "Facturación"
   },
   "statusLabels": {
     "attendance": {
@@ -714,6 +717,11 @@
       "insert": "Creado",
       "update": "Actualizado",
       "delete": "Eliminado"
+    },
+    "subscriptionStatus": {
+      "trialing": "En prueba",
+      "active": "Activo",
+      "paused": "Pausado"
     }
   },
   "modules": {
@@ -2118,7 +2126,10 @@
         "approvalChainsTitle": "Cadenas de aprobación",
         "approvalChainsDescription": "Configura los pasos de aprobación para ausencias, gastos y más",
         "auditLogsTitle": "Registros de auditoría",
-        "auditLogsDescription": "Quién cambió qué, y cuándo"
+        "auditLogsDescription": "Quién cambió qué, y cuándo",
+        "billingTitle": "Facturación y suscripción",
+        "billingDescription": "Ver tu plan, el estado de la prueba y exportar tus datos",
+        "billingSection": "Facturación"
       }
     },
     "superAdmin": {
@@ -2165,6 +2176,18 @@
         "new": "Nuevo",
         "markNew": "Marcar como nuevo",
         "markReviewed": "Marcar como revisado"
+      },
+      "subscription": {
+        "title": "Suscripción",
+        "noRecord": "Aún no hay un registro de suscripción — esto debería crearse automáticamente.",
+        "markedAs": "Marcado como {status}.",
+        "trialExtended": "Prueba extendida por 10 días.",
+        "planLabel": "Plan: {plan}",
+        "trialEndsLabel": "La prueba termina: {date}",
+        "overrideNotice": "Aún no hay un procesador de pagos configurado (se planea integrar PayPal) — esto son anulaciones manuales únicamente. Cada cambio aquí queda registrado en el registro de auditoría.",
+        "markActive": "Marcar como pagado / activo",
+        "pauseAccess": "Pausar acceso",
+        "extendTrial": "Extender prueba 10 días"
       }
     },
     "notificationsList": {
@@ -2412,10 +2435,33 @@
         "mfa_failed": "Código de verificación incorrecto",
         "email_not_confirmed": "Correo no confirmado"
       }
+    },
+    "billing": {
+      "planTitle": "Plan y estado",
+      "planDescription": "El plan de suscripción y el estado actuales de tu empresa.",
+      "statusActive": "Activo",
+      "statusPaused": "Pausado",
+      "statusTrialing": "Prueba gratuita",
+      "trialActiveTitle": "Te quedan {count} días de prueba gratuita",
+      "trialActiveDescription": "Agrega un método de pago antes de que termine tu prueba para mantener el acceso sin interrupciones.",
+      "blockedTitle": "Tu prueba ha terminado",
+      "blockedDescription": "Paga para restaurar el acceso completo de tu equipo. Mientras tanto, puedes exportar los datos de tu empresa a continuación.",
+      "payWithPaypal": "Pagar con PayPal",
+      "payComingSoon": "Los pagos con PayPal estarán disponibles próximamente — mientras tanto, contacta a soporte.",
+      "exportTitle": "Exporta tus datos",
+      "exportDescription": "Descarga los registros principales de tu empresa como un archivo.",
+      "exportButton": "Exportar datos",
+      "exporting": "Exportando...",
+      "exportFilesNotice": "Los archivos subidos (documentos, avatares, certificados) no se incluyen en esta exportación."
     }
   },
   "statCard": {
     "soon": "Próximamente",
     "availableOnceShips": "Disponible cuando {module} esté disponible"
+  },
+  "subscriptionPaused": {
+    "heading": "Acceso pausado",
+    "body": "El acceso de tu empresa está actualmente pausado. Contacta a tu RR. HH. o administrador de la empresa.",
+    "signOut": "Cerrar sesión"
   }
 }

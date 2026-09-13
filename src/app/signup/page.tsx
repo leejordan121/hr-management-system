@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, OctagonAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -19,19 +19,34 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { signupSchema, type SignupInput } from "@/lib/validations/auth";
+import { SIGNUP_PLAN_VALUES, signupSchema, type SignupInput } from "@/lib/validations/auth";
 
 import { signUpCompany } from "./actions";
 
+const PLAN_LABELS: Record<string, string> = {
+  starter: "Starter",
+  business: "Business",
+  professional: "Professional",
+  enterprise: "Enterprise",
+};
+
+function planFromSearchParam(raw: string | null): SignupInput["plan"] {
+  return (SIGNUP_PLAN_VALUES as readonly string[]).includes(raw ?? "")
+    ? (raw as SignupInput["plan"])
+    : "starter";
+}
+
 export default function SignupPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const plan = planFromSearchParam(searchParams.get("plan"));
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const t = useTranslations("auth.signup");
 
   const form = useForm({
     resolver: zodResolver(signupSchema),
-    defaultValues: { companyName: "", fullName: "", email: "", password: "" },
+    defaultValues: { companyName: "", fullName: "", email: "", password: "", plan },
   });
 
   async function onSubmit(values: SignupInput) {
@@ -92,6 +107,9 @@ export default function SignupPage() {
               <Link href="/login" className="text-primary underline underline-offset-4">
                 {t("signIn")}
               </Link>
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {t("planNotice", { plan: PLAN_LABELS[plan] ?? plan })}
             </p>
           </div>
 
