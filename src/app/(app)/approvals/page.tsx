@@ -57,6 +57,7 @@ export default async function ApprovalsPage() {
     profile_change: actionable.filter((r) => r.subject_type === "profile_change").map((r) => r.subject_id),
     employee_request: actionable.filter((r) => r.subject_type === "employee_request").map((r) => r.subject_id),
     benefit_claim: actionable.filter((r) => r.subject_type === "benefit_claim").map((r) => r.subject_id),
+    shift_change: actionable.filter((r) => r.subject_type === "shift_change").map((r) => r.subject_id),
   };
 
   const [
@@ -67,6 +68,7 @@ export default async function ApprovalsPage() {
     { data: profileChangeRows },
     { data: employeeRequestRows },
     { data: benefitClaimRows },
+    { data: shiftChangeRows },
   ] = await Promise.all([
       idsByType.leave_request.length
         ? supabase
@@ -123,6 +125,14 @@ export default async function ApprovalsPage() {
               "id, amount, claim_date, description, benefit_enrollments(benefit_plans(name)), employee:profiles!benefit_claims_employee_id_fkey(full_name, email, employee_number)",
             )
             .in("id", idsByType.benefit_claim)
+        : Promise.resolve({ data: [] }),
+      idsByType.shift_change.length
+        ? supabase
+            .from("shift_change_requests")
+            .select(
+              "id, effective_date, current_shift:shifts!shift_change_requests_current_shift_id_fkey(name), requested_shift:shifts!shift_change_requests_requested_shift_id_fkey(name), employee:profiles!shift_change_requests_employee_id_fkey(full_name, email, employee_number)",
+            )
+            .in("id", idsByType.shift_change)
         : Promise.resolve({ data: [] }),
     ]);
 
@@ -243,6 +253,22 @@ export default async function ApprovalsPage() {
       employeeName: employeeLabel(row.employee),
       employeeNumber: row.employee?.employee_number ?? null,
       summary: `${row.benefit_enrollments?.benefit_plans?.name ?? "Benefit"} · $${row.amount.toFixed(2)} · ${formatDate(row.claim_date)}`,
+    });
+  }
+  for (const r of shiftChangeRows ?? []) {
+    const row = r as unknown as {
+      id: string;
+      effective_date: string;
+      current_shift: { name: string } | null;
+      requested_shift: { name: string } | null;
+      employee: EmployeeRef;
+    };
+    rows.push({
+      subjectType: "shift_change",
+      subjectId: row.id,
+      employeeName: employeeLabel(row.employee),
+      employeeNumber: row.employee?.employee_number ?? null,
+      summary: `${row.current_shift?.name ?? "—"} → ${row.requested_shift?.name ?? "—"} · ${formatDate(row.effective_date)}`,
     });
   }
 

@@ -131,7 +131,8 @@
     "/time-entries": "Mis registros de horas",
     "/time-entries/review": "Revisar registros de horas",
     "/training": "Mi capacitación",
-    "/billing": "Facturación"
+    "/billing": "Facturación",
+    "/shift-requests": "Solicitudes de turno"
   },
   "header": {
     "toggleTheme": "Cambiar tema",
@@ -389,7 +390,9 @@
     "/time-entries/review": "Revisión de registros de horas",
     "/training": "Mi capacitación",
     "/profile/security": "Seguridad",
-    "/billing": "Facturación"
+    "/billing": "Facturación",
+    "/shift-requests": "Solicitudes de turno",
+    "/shift-requests/review": "Solicitudes de cambio de turno"
   },
   "statusLabels": {
     "attendance": {
@@ -538,7 +541,8 @@
       "time_entry": "Registros de horas",
       "profile_change": "Cambios de perfil",
       "employee_request": "Solicitudes de empleados",
-      "benefit_claim": "Reclamaciones de beneficios"
+      "benefit_claim": "Reclamaciones de beneficios",
+      "shift_change": "Cambio de turno"
     },
     "companyDocumentCategory": {
       "legal": "Legal",
@@ -722,6 +726,12 @@
       "trialing": "En prueba",
       "active": "Activo",
       "paused": "Pausado"
+    },
+    "shiftChangeRequestStatus": {
+      "pending": "Pendiente",
+      "approved": "Aprobado",
+      "rejected": "Rechazado",
+      "cancelled": "Cancelado"
     }
   },
   "modules": {
@@ -760,7 +770,8 @@
       "liveStatusNotCheckedIn": "Sin registrar entrada",
       "filterShowingAbsent": "Mostrando: ausentes hoy",
       "filterShowingOnBreak": "Mostrando: en descanso ahora",
-      "filterClear": "Borrar"
+      "filterClear": "Borrar",
+      "requestShiftChange": "Solicitar cambio de turno"
     },
     "leave": {
       "yearLeaveBalance": "Saldo de permisos de {year}",
@@ -2453,6 +2464,33 @@
       "exportButton": "Exportar datos",
       "exporting": "Exportando...",
       "exportFilesNotice": "Los archivos subidos (documentos, avatares, certificados) no se incluyen en esta exportación."
+    },
+    "shiftRequests": {
+      "yourTeam": "Tu equipo",
+      "noReportsTitle": "Sin reportes directos",
+      "noReportsDescription": "Todavía no tienes reportes directos asignados.",
+      "requestShiftChange": "Solicitar cambio de turno",
+      "yourRequests": "Tus solicitudes",
+      "noRequestsTitle": "Aún no hay solicitudes",
+      "noRequestsDescription": "Las solicitudes de cambio de turno que envíes aparecerán aquí.",
+      "reviewNoRequestsDescription": "Las solicitudes de cambio de turno enviadas por gerentes aparecerán aquí.",
+      "currentShift": "Turno actual",
+      "requestedShift": "Turno solicitado",
+      "effectiveDate": "Fecha efectiva",
+      "requestCancelled": "Solicitud cancelada",
+      "requestShiftChangeFor": "Solicitar un cambio de turno para {name}",
+      "newShift": "Nuevo turno",
+      "chooseShift": "Elige un turno",
+      "reasonOptional": "Motivo (opcional)",
+      "submitRequest": "Enviar solicitud",
+      "requestSubmitted": "Solicitud de cambio de turno enviada",
+      "shiftChange": "Cambio de turno",
+      "requestedBy": "Solicitado por",
+      "none": "Ninguno",
+      "approveRequestTitle": "Aprobar solicitud de cambio de turno",
+      "rejectRequestTitle": "Rechazar solicitud de cambio de turno",
+      "requestApproved": "Cambio de turno aprobado",
+      "requestRejected": "Cambio de turno rechazado"
     }
   },
   "statCard": {

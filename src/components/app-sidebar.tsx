@@ -327,6 +327,7 @@ const SETTINGS_NAV = [
 // full org-management ones, so they don't belong in EMPLOYEES_NAV.
 const TEAM_NAV = [
   { title: "Team Attendance", url: "/attendance/team", icon: CalendarClock, color: ATTENDANCE },
+  { title: "Shift Requests", url: "/shift-requests", icon: CalendarClock, color: ATTENDANCE },
   { title: "Leave Approvals", url: "/leave/team", icon: CalendarCheck, color: LEAVE },
   { title: "Expense Approvals", url: "/expenses/team", icon: Receipt, color: EXPENSES },
   { title: "Team Tasks", url: "/tasks/team", icon: ListTodo, color: TASKS },

@@ -150,6 +150,7 @@ export default async function TeamAttendancePage({
           monthMinutesByEmployee={monthMinutesByEmployee}
           liveStatusByEmployee={liveStatusByEmployee}
           canEdit={canEdit}
+          canRequestShiftChange={profile.role === "manager"}
           activeFilter={activeFilter}
         />
       </div>

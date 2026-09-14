@@ -131,7 +131,8 @@
     "/time-entries": "My Time Entries",
     "/time-entries/review": "Review Time Entries",
     "/training": "My Training",
-    "/billing": "Billing"
+    "/billing": "Billing",
+    "/shift-requests": "Shift Requests"
   },
   "header": {
     "toggleTheme": "Toggle theme",
@@ -389,7 +390,9 @@
     "/time-entries/review": "Time Entries Review",
     "/training": "My Training",
     "/profile/security": "Security",
-    "/billing": "Billing"
+    "/billing": "Billing",
+    "/shift-requests": "Shift Requests",
+    "/shift-requests/review": "Shift Change Requests"
   },
   "statusLabels": {
     "attendance": {
@@ -538,7 +541,8 @@
       "time_entry": "Time Entries",
       "profile_change": "Profile Changes",
       "employee_request": "Employee Requests",
-      "benefit_claim": "Benefit Claims"
+      "benefit_claim": "Benefit Claims",
+      "shift_change": "Shift Change"
     },
     "companyDocumentCategory": {
       "legal": "Legal",
@@ -722,6 +726,12 @@
       "trialing": "Trialing",
       "active": "Active",
       "paused": "Paused"
+    },
+    "shiftChangeRequestStatus": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
     }
   },
   "modules": {
@@ -760,7 +770,8 @@
       "liveStatusNotCheckedIn": "Not checked in",
       "filterShowingAbsent": "Showing: absent today",
       "filterShowingOnBreak": "Showing: on break right now",
-      "filterClear": "Clear"
+      "filterClear": "Clear",
+      "requestShiftChange": "Request Shift Change"
     },
     "leave": {
       "yearLeaveBalance": "{year} leave balance",
@@ -2453,6 +2464,33 @@
       "exportButton": "Export data",
       "exporting": "Exporting...",
       "exportFilesNotice": "Uploaded files (documents, avatars, certificates) aren't included in this export."
+    },
+    "shiftRequests": {
+      "yourTeam": "Your Team",
+      "noReportsTitle": "No direct reports",
+      "noReportsDescription": "You don't have any direct reports assigned yet.",
+      "requestShiftChange": "Request Shift Change",
+      "yourRequests": "Your Requests",
+      "noRequestsTitle": "No requests yet",
+      "noRequestsDescription": "Shift change requests you submit will appear here.",
+      "reviewNoRequestsDescription": "Shift change requests submitted by managers will appear here.",
+      "currentShift": "Current Shift",
+      "requestedShift": "Requested Shift",
+      "effectiveDate": "Effective Date",
+      "requestCancelled": "Request cancelled",
+      "requestShiftChangeFor": "Request a shift change for {name}",
+      "newShift": "New shift",
+      "chooseShift": "Choose a shift",
+      "reasonOptional": "Reason (optional)",
+      "submitRequest": "Submit request",
+      "requestSubmitted": "Shift change request submitted",
+      "shiftChange": "Shift Change",
+      "requestedBy": "Requested By",
+      "none": "None",
+      "approveRequestTitle": "Approve shift change request",
+      "rejectRequestTitle": "Reject shift change request",
+      "requestApproved": "Shift change approved",
+      "requestRejected": "Shift change rejected"
     }
   },
   "statCard": {

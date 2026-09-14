@@ -5,7 +5,8 @@ export type ApprovalSubjectType =
   | "time_entry"
   | "profile_change"
   | "employee_request"
-  | "benefit_claim";
+  | "benefit_claim"
+  | "shift_change";
 export type ApprovalStepType = "manager_of_record" | "admin_hr";
 export type ApprovalDecisionType = "approved" | "rejected";
 
@@ -59,6 +60,7 @@ export const APPROVAL_SUBJECT_TYPE_LABELS: Record<ApprovalSubjectType, string> =
   profile_change: "Profile Changes",
   employee_request: "Employee Requests",
   benefit_claim: "Benefit Claims",
+  shift_change: "Shift Changes",
 };
 
 export const APPROVAL_STEP_TYPE_LABELS: Record<ApprovalStepType, string> = {

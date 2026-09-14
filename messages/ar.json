@@ -131,7 +131,8 @@
     "/time-entries": "سجلات وقتي",
     "/time-entries/review": "مراجعة سجلات الوقت",
     "/training": "تدريبي",
-    "/billing": "الفوترة"
+    "/billing": "الفوترة",
+    "/shift-requests": "طلبات الوردية"
   },
   "header": {
     "toggleTheme": "تبديل المظهر",
@@ -389,7 +390,9 @@
     "/time-entries/review": "مراجعة سجلات الوقت",
     "/training": "تدريبي",
     "/profile/security": "الأمان",
-    "/billing": "الفوترة"
+    "/billing": "الفوترة",
+    "/shift-requests": "طلبات الوردية",
+    "/shift-requests/review": "طلبات تغيير الوردية"
   },
   "statusLabels": {
     "attendance": {
@@ -538,7 +541,8 @@
       "time_entry": "سجلات الوقت",
       "profile_change": "تغييرات الملف الشخصي",
       "employee_request": "طلبات الموظفين",
-      "benefit_claim": "مطالبات المزايا"
+      "benefit_claim": "مطالبات المزايا",
+      "shift_change": "تغيير الوردية"
     },
     "companyDocumentCategory": {
       "legal": "قانوني",
@@ -722,6 +726,12 @@
       "trialing": "تجريبي",
       "active": "نشط",
       "paused": "متوقف مؤقتًا"
+    },
+    "shiftChangeRequestStatus": {
+      "pending": "قيد الانتظار",
+      "approved": "موافق عليه",
+      "rejected": "مرفوض",
+      "cancelled": "ملغى"
     }
   },
   "modules": {
@@ -760,7 +770,8 @@
       "liveStatusNotCheckedIn": "لم يسجل الحضور",
       "filterShowingAbsent": "العرض: الغائبون اليوم",
       "filterShowingOnBreak": "العرض: في استراحة الآن",
-      "filterClear": "مسح"
+      "filterClear": "مسح",
+      "requestShiftChange": "طلب تغيير الوردية"
     },
     "leave": {
       "yearLeaveBalance": "رصيد إجازات {year}",
@@ -2453,6 +2464,33 @@
       "exportButton": "تصدير البيانات",
       "exporting": "جارٍ التصدير...",
       "exportFilesNotice": "الملفات المرفوعة (المستندات، الصور الرمزية، الشهادات) غير مشمولة في هذا التصدير."
+    },
+    "shiftRequests": {
+      "yourTeam": "فريقك",
+      "noReportsTitle": "لا يوجد مرؤوسون مباشرون",
+      "noReportsDescription": "ليس لديك أي مرؤوسين مباشرين معينين حتى الآن.",
+      "requestShiftChange": "طلب تغيير الوردية",
+      "yourRequests": "طلباتك",
+      "noRequestsTitle": "لا توجد طلبات بعد",
+      "noRequestsDescription": "ستظهر هنا طلبات تغيير الوردية التي تقدمها.",
+      "reviewNoRequestsDescription": "ستظهر هنا طلبات تغيير الوردية المقدمة من المدراء.",
+      "currentShift": "الوردية الحالية",
+      "requestedShift": "الوردية المطلوبة",
+      "effectiveDate": "تاريخ السريان",
+      "requestCancelled": "تم إلغاء الطلب",
+      "requestShiftChangeFor": "طلب تغيير الوردية لـ {name}",
+      "newShift": "الوردية الجديدة",
+      "chooseShift": "اختر وردية",
+      "reasonOptional": "السبب (اختياري)",
+      "submitRequest": "إرسال الطلب",
+      "requestSubmitted": "تم إرسال طلب تغيير الوردية",
+      "shiftChange": "تغيير الوردية",
+      "requestedBy": "طلب من قبل",
+      "none": "لا شيء",
+      "approveRequestTitle": "الموافقة على طلب تغيير الوردية",
+      "rejectRequestTitle": "رفض طلب تغيير الوردية",
+      "requestApproved": "تمت الموافقة على تغيير الوردية",
+      "requestRejected": "تم رفض تغيير الوردية"
     }
   },
   "statCard": {

@@ -3,13 +3,38 @@ import type { Shift } from "@/lib/types/shift";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
-// An employee's shift is either assigned directly, or inherited from their
-// department's default shift.
+function todayStr(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+// An employee's shift as of a given date is resolved from
+// employee_shift_assignments history first (the max effective_from <=
+// asOf), falling back to the live profiles.shift_id for an employee with
+// no history row yet, then to their department's default shift.
+//
+// Deliberately does NOT filter shifts.is_active here: an employee already
+// assigned to a since-deactivated shift keeps using it (is_active only
+// gates the *picker* when assigning a NEW shift) -- deactivating a shift
+// must not silently stop lateness evaluation for people still on it,
+// which is exactly what filtering here used to cause (and which payroll's
+// own shift resolution never did, so the two disagreed).
 export async function getEffectiveShift(
   supabase: SupabaseClient,
-  profile: { shift_id: string | null; department_id: string | null },
+  profile: { id: string; shift_id: string | null; department_id: string | null },
+  asOf?: string,
 ): Promise<Shift | null> {
-  let shiftId = profile.shift_id;
+  const date = asOf ?? todayStr();
+
+  const { data: assignment } = await supabase
+    .from("employee_shift_assignments")
+    .select("shift_id")
+    .eq("employee_id", profile.id)
+    .lte("effective_from", date)
+    .order("effective_from", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  let shiftId = assignment ? assignment.shift_id : profile.shift_id;
 
   if (!shiftId && profile.department_id) {
     const { data: department } = await supabase
@@ -26,7 +51,6 @@ export async function getEffectiveShift(
     .from("shifts")
     .select("*")
     .eq("id", shiftId)
-    .eq("is_active", true)
     .maybeSingle<Shift>();
 
   return shift;

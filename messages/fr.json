@@ -131,7 +131,8 @@
     "/time-entries": "Mes relevés de temps",
     "/time-entries/review": "Examiner les relevés de temps",
     "/training": "Ma formation",
-    "/billing": "Facturation"
+    "/billing": "Facturation",
+    "/shift-requests": "Demandes d'horaire"
   },
   "header": {
     "toggleTheme": "Changer de thème",
@@ -389,7 +390,9 @@
     "/time-entries/review": "Examen des relevés de temps",
     "/training": "Ma formation",
     "/profile/security": "Sécurité",
-    "/billing": "Facturation"
+    "/billing": "Facturation",
+    "/shift-requests": "Demandes d'horaire",
+    "/shift-requests/review": "Demandes de changement d'horaire"
   },
   "statusLabels": {
     "attendance": {
@@ -538,7 +541,8 @@
       "time_entry": "Relevés de temps",
       "profile_change": "Modifications de profil",
       "employee_request": "Demandes des employés",
-      "benefit_claim": "Demandes d'avantages"
+      "benefit_claim": "Demandes d'avantages",
+      "shift_change": "Changement d'horaire"
     },
     "companyDocumentCategory": {
       "legal": "Juridique",
@@ -722,6 +726,12 @@
       "trialing": "À l'essai",
       "active": "Actif",
       "paused": "Suspendu"
+    },
+    "shiftChangeRequestStatus": {
+      "pending": "En attente",
+      "approved": "Approuvé",
+      "rejected": "Rejeté",
+      "cancelled": "Annulé"
     }
   },
   "modules": {
@@ -760,7 +770,8 @@
       "liveStatusNotCheckedIn": "Pas encore arrivé",
       "filterShowingAbsent": "Affichage : absents aujourd'hui",
       "filterShowingOnBreak": "Affichage : en pause actuellement",
-      "filterClear": "Effacer"
+      "filterClear": "Effacer",
+      "requestShiftChange": "Demander un changement d'horaire"
     },
     "leave": {
       "yearLeaveBalance": "Solde de congés {year}",
@@ -2453,6 +2464,33 @@
       "exportButton": "Exporter les données",
       "exporting": "Exportation...",
       "exportFilesNotice": "Les fichiers téléversés (documents, avatars, certificats) ne sont pas inclus dans cet export."
+    },
+    "shiftRequests": {
+      "yourTeam": "Votre équipe",
+      "noReportsTitle": "Aucun subordonné direct",
+      "noReportsDescription": "Vous n'avez pas encore de subordonnés directs assignés.",
+      "requestShiftChange": "Demander un changement d'horaire",
+      "yourRequests": "Vos demandes",
+      "noRequestsTitle": "Aucune demande pour l'instant",
+      "noRequestsDescription": "Les demandes de changement d'horaire que vous soumettez apparaîtront ici.",
+      "reviewNoRequestsDescription": "Les demandes de changement d'horaire soumises par les managers apparaîtront ici.",
+      "currentShift": "Horaire actuel",
+      "requestedShift": "Horaire demandé",
+      "effectiveDate": "Date d'effet",
+      "requestCancelled": "Demande annulée",
+      "requestShiftChangeFor": "Demander un changement d'horaire pour {name}",
+      "newShift": "Nouvel horaire",
+      "chooseShift": "Choisir un horaire",
+      "reasonOptional": "Motif (optionnel)",
+      "submitRequest": "Envoyer la demande",
+      "requestSubmitted": "Demande de changement d'horaire envoyée",
+      "shiftChange": "Changement d'horaire",
+      "requestedBy": "Demandé par",
+      "none": "Aucun",
+      "approveRequestTitle": "Approuver la demande de changement d'horaire",
+      "rejectRequestTitle": "Rejeter la demande de changement d'horaire",
+      "requestApproved": "Changement d'horaire approuvé",
+      "requestRejected": "Changement d'horaire rejeté"
     }
   },
   "statCard": {

@@ -168,12 +168,19 @@ export function EmployeeProfileForm({
     }),
     [t, tEmploymentType],
   );
+  // A deactivated shift shouldn't be offered for a new assignment, but if
+  // this employee is already on one (deactivated after the fact), it must
+  // stay visible here or the Select renders blank for their current value.
+  const relevantShifts = useMemo(
+    () => shifts.filter((s) => s.is_active || s.id === employee.shift_id),
+    [shifts, employee.shift_id],
+  );
   const shiftItems = useMemo(
     () => ({
       [NONE]: t("inheritFromDepartment"),
-      ...Object.fromEntries(shifts.map((s) => [s.id, s.name])),
+      ...Object.fromEntries(relevantShifts.map((s) => [s.id, s.name])),
     }),
-    [shifts, t],
+    [relevantShifts, t],
   );
   const roleItems = useMemo(
     () => Object.fromEntries(ASSIGNABLE_ROLE_VALUES.map((role) => [role, tRole(role)])),
@@ -428,7 +435,7 @@ export function EmployeeProfileForm({
                       <SelectItem value={NONE}>
                         {t("inheritFromDepartment")}
                       </SelectItem>
-                      {shifts.map((shift) => (
+                      {relevantShifts.map((shift) => (
                         <SelectItem key={shift.id} value={shift.id}>
                           {shift.name}
                         </SelectItem>

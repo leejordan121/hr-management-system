@@ -119,6 +119,7 @@ export function TeamAttendanceManager({
   monthMinutesByEmployee,
   liveStatusByEmployee,
   canEdit,
+  canRequestShiftChange,
   activeFilter,
 }: {
   date: string;
@@ -129,6 +130,7 @@ export function TeamAttendanceManager({
   monthMinutesByEmployee: Record<string, number>;
   liveStatusByEmployee: Record<string, LiveAttendanceStatus>;
   canEdit: boolean;
+  canRequestShiftChange: boolean;
   activeFilter: AttendanceFilter;
 }) {
   const router = useRouter();
@@ -186,6 +188,11 @@ export function TeamAttendanceManager({
             <ChevronRight />
           </Button>
         </div>
+        {canRequestShiftChange && (
+          <Button variant="outline" size="sm" render={<Link href="/shift-requests" />}>
+            {t("requestShiftChange")}
+          </Button>
+        )}
       </div>
 
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">

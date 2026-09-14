@@ -31,6 +31,8 @@ export async function decideFromInbox(input: unknown): Promise<ActionResult> {
   revalidatePath("/expenses/team");
   revalidatePath("/offboarding/team");
   revalidatePath("/time-entries/review");
+  revalidatePath("/attendance/team");
+  revalidatePath("/shift-requests");
   revalidatePath("/");
   return { success: true };
 }
