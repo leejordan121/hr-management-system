@@ -34,6 +34,26 @@ const DEFAULT_WORKING_DAYS = [1, 2, 3, 4, 5];
 // Employees can be assigned a shift directly (via employee_shift_
 // assignments history, falling back to the live profiles.shift_id for
 // anyone with no history row), or inherit their department's default
+// shift; no shift anywhere means none at all (a plain Mon-Fri week only
+// once resolveWorkingDays falls back further below). Shared by
+// resolveWorkingDays and any call site that needs the shift itself (e.g.
+// a "which shift is this employee on for this date" column), so the two
+// can never resolve to a different shift for the same employee/date.
+export function resolveShiftId(
+  employee: { id: string; shift_id: string | null; department_id: string | null },
+  departmentDefaultShift: Map<string, string | null>,
+  currentAssignmentByEmployee?: Map<string, { shift_id: string | null }>,
+): string | null {
+  const assignment = currentAssignmentByEmployee?.get(employee.id);
+  const effectiveShiftId = assignment ? assignment.shift_id : employee.shift_id;
+  if (effectiveShiftId) return effectiveShiftId;
+  if (employee.department_id) return departmentDefaultShift.get(employee.department_id) ?? null;
+  return null;
+}
+
+// Employees can be assigned a shift directly (via employee_shift_
+// assignments history, falling back to the live profiles.shift_id for
+// anyone with no history row), or inherit their department's default
 // shift; no shift anywhere means a plain Mon-Fri week. Moved here from
 // payroll/run-payroll.ts since the dashboard's absence detection needs the
 // exact same resolution and importing a payroll-named function for that
@@ -44,19 +64,10 @@ export function resolveWorkingDays(
   departmentDefaultShift: Map<string, string | null>,
   currentAssignmentByEmployee?: Map<string, { shift_id: string | null }>,
 ): number[] {
-  const assignment = currentAssignmentByEmployee?.get(employee.id);
-  const effectiveShiftId = assignment ? assignment.shift_id : employee.shift_id;
-
-  if (effectiveShiftId) {
-    const direct = shiftWorkingDays.get(effectiveShiftId);
-    if (direct) return direct;
-  }
-  if (employee.department_id) {
-    const defaultShiftId = departmentDefaultShift.get(employee.department_id);
-    if (defaultShiftId) {
-      const inherited = shiftWorkingDays.get(defaultShiftId);
-      if (inherited) return inherited;
-    }
+  const shiftId = resolveShiftId(employee, departmentDefaultShift, currentAssignmentByEmployee);
+  if (shiftId) {
+    const workingDays = shiftWorkingDays.get(shiftId);
+    if (workingDays) return workingDays;
   }
   return DEFAULT_WORKING_DAYS;
 }

@@ -61,6 +61,7 @@ import {
   getUpcomingEventStats,
   getUpcomingHolidayCount,
 } from "@/lib/dashboard/queries";
+import { getEffectiveShift } from "@/lib/shifts/effective-shift";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import {
@@ -68,6 +69,7 @@ import {
   formatMinutes,
   type AttendanceRecord,
 } from "@/lib/types/attendance";
+import { formatTimeOfDay } from "@/lib/types/shift";
 
 function DashboardSection({
   title,
@@ -526,7 +528,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     supabase
       .from("profiles")
       .select(
-        "company_id, branch_id, department_id, avatar_url, phone, gender, date_of_birth, nationality, address_line1, city, country, emergency_contact_name, emergency_contact_phone",
+        "company_id, branch_id, department_id, shift_id, avatar_url, phone, gender, date_of_birth, nationality, address_line1, city, country, emergency_contact_name, emergency_contact_phone",
       )
       .eq("id", employeeId)
       .maybeSingle(),
@@ -555,6 +557,27 @@ async function getPersonalDashboardStats(employeeId: string) {
     : 0;
 
   const todayStr = new Date().toISOString().slice(0, 10);
+
+  const [myShift, { data: myUpcomingAssignment }] = await Promise.all([
+    getEffectiveShift(supabase, {
+      id: employeeId,
+      shift_id: selfProfile?.shift_id ?? null,
+      department_id: selfProfile?.department_id ?? null,
+    }),
+    // The very next scheduled change, if any -- only ever populated by an
+    // APPROVED shift change (employee_shift_assignments rows are only
+    // ever created on approval, never on submission), so a pending,
+    // not-yet-decided request can never render here as if it were active.
+    supabase
+      .from("employee_shift_assignments")
+      .select("effective_from, shift_id, shifts(name)")
+      .eq("employee_id", employeeId)
+      .gt("effective_from", todayStr)
+      .order("effective_from", { ascending: true })
+      .limit(1)
+      .maybeSingle<{ effective_from: string; shift_id: string | null; shifts: { name: string } | null }>(),
+  ]);
+
   const myAnnouncements = (announcements ?? []).filter(
     (a) =>
       appliesToEmployee(a, {
@@ -611,6 +634,8 @@ async function getPersonalDashboardStats(employeeId: string) {
     upcomingHolidays,
     profileCompletionPercent,
     upcomingBirthdays,
+    myShift,
+    myUpcomingAssignment,
   };
 }
 
@@ -637,10 +662,16 @@ async function PersonalDashboardSections({
     upcomingHolidays,
     profileCompletionPercent,
     upcomingBirthdays,
+    myShift,
+    myUpcomingAssignment,
   } = stats;
 
   const formatAmount = (amount: number) =>
     new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
+
+  const upcomingShiftName = myUpcomingAssignment
+    ? (myUpcomingAssignment.shift_id ? (myUpcomingAssignment.shifts?.name ?? td("noShiftAssigned")) : td("noShiftAssigned"))
+    : null;
 
   return (
     <>
@@ -681,6 +712,26 @@ async function PersonalDashboardSections({
           value={formatMinutes(worked)}
           icon={<Timer className="size-4" />}
           tone="primary"
+          href="/attendance"
+        />
+        <StatCard
+          label={td("statMyShift")}
+          value={myShift ? myShift.name : td("noShiftAssigned")}
+          description={
+            upcomingShiftName
+              ? td("descUpcomingShift", {
+                  date: new Date(`${myUpcomingAssignment!.effective_from}T00:00:00`).toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                  }),
+                  name: upcomingShiftName,
+                })
+              : myShift
+                ? `${formatTimeOfDay(myShift.start_time)} – ${formatTimeOfDay(myShift.end_time)}`
+                : undefined
+          }
+          icon={<Clock className="size-4" />}
+          tone={myShift ? "primary" : "muted"}
           href="/attendance"
         />
       </DashboardSection>

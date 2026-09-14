@@ -118,8 +118,10 @@ export function TeamAttendanceManager({
   weekMinutesByEmployee,
   monthMinutesByEmployee,
   liveStatusByEmployee,
+  shiftNameByEmployee,
   canEdit,
   canRequestShiftChange,
+  pendingShiftRequestCount,
   activeFilter,
 }: {
   date: string;
@@ -129,8 +131,10 @@ export function TeamAttendanceManager({
   weekMinutesByEmployee: Record<string, number>;
   monthMinutesByEmployee: Record<string, number>;
   liveStatusByEmployee: Record<string, LiveAttendanceStatus>;
+  shiftNameByEmployee: Record<string, string | null>;
   canEdit: boolean;
   canRequestShiftChange: boolean;
+  pendingShiftRequestCount: number;
   activeFilter: AttendanceFilter;
 }) {
   const router = useRouter();
@@ -189,9 +193,20 @@ export function TeamAttendanceManager({
           </Button>
         </div>
         {canRequestShiftChange && (
-          <Button variant="outline" size="sm" render={<Link href="/shift-requests" />}>
-            {t("requestShiftChange")}
-          </Button>
+          <div className="flex items-center gap-2">
+            {pendingShiftRequestCount > 0 && (
+              <Link
+                href="/shift-requests"
+                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+              >
+                <Badge variant="warning">{pendingShiftRequestCount}</Badge>
+                {t("pendingShiftRequests")}
+              </Link>
+            )}
+            <Button variant="outline" size="sm" render={<Link href="/shift-requests" />}>
+              {t("requestShiftChange")}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -200,6 +215,7 @@ export function TeamAttendanceManager({
           <TableHeader>
             <TableRow>
               <TableHead>{t("employee")}</TableHead>
+              <TableHead>{t("shift")}</TableHead>
               <TableHead>{t("liveStatus")}</TableHead>
               <TableHead>{t("checkIn")}</TableHead>
               <TableHead>{t("checkOut")}</TableHead>
@@ -214,7 +230,7 @@ export function TeamAttendanceManager({
           <TableBody>
             {employees.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={canEdit ? 10 : 9}>
+                <TableCell colSpan={canEdit ? 11 : 10}>
                   <EmptyState
                     icon={Users}
                     title={t("noOneToShow")}
@@ -230,6 +246,9 @@ export function TeamAttendanceManager({
                 <TableRow key={employee.id}>
                   <TableCell className="font-medium">
                     {employee.full_name ?? employee.email}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {shiftNameByEmployee[employee.id] ?? "—"}
                   </TableCell>
                   <TableCell>
                     <Badge variant={LIVE_STATUS_BADGE_VARIANT[liveStatus]}>

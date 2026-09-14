@@ -316,7 +316,10 @@
     "statCheckedInToday": "Arrivées aujourd'hui",
     "descOutOfActive": "Sur {count} actifs",
     "statOnLeaveToday": "En congé aujourd'hui",
-    "statLateToday": "En retard aujourd'hui"
+    "statLateToday": "En retard aujourd'hui",
+    "statMyShift": "Mon Horaire",
+    "noShiftAssigned": "Aucun horaire assigné",
+    "descUpcomingShift": "Passe à {name} le {date}"
   },
   "pageTitles": {
     "/approvals": "Approbations",
@@ -773,7 +776,9 @@
       "filterShowingAbsent": "Affichage : absents aujourd'hui",
       "filterShowingOnBreak": "Affichage : en pause actuellement",
       "filterClear": "Effacer",
-      "requestShiftChange": "Demander un changement d'horaire"
+      "requestShiftChange": "Demander un changement d'horaire",
+      "shift": "Horaire",
+      "pendingShiftRequests": "demande(s) de changement d'horaire en attente"
     },
     "leave": {
       "yearLeaveBalance": "Solde de congés {year}",

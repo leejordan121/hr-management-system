@@ -316,7 +316,10 @@
     "statCheckedInToday": "Entrada registrada hoy",
     "descOutOfActive": "De {count} activos",
     "statOnLeaveToday": "De permiso hoy",
-    "statLateToday": "Tarde hoy"
+    "statLateToday": "Tarde hoy",
+    "statMyShift": "Mi Turno",
+    "noShiftAssigned": "Sin turno asignado",
+    "descUpcomingShift": "Cambia a {name} el {date}"
   },
   "pageTitles": {
     "/approvals": "Aprobaciones",
@@ -773,7 +776,9 @@
       "filterShowingAbsent": "Mostrando: ausentes hoy",
       "filterShowingOnBreak": "Mostrando: en descanso ahora",
       "filterClear": "Borrar",
-      "requestShiftChange": "Solicitar cambio de turno"
+      "requestShiftChange": "Solicitar cambio de turno",
+      "shift": "Turno",
+      "pendingShiftRequests": "solicitud(es) de turno pendiente(s)"
     },
     "leave": {
       "yearLeaveBalance": "Saldo de permisos de {year}",

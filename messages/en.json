@@ -316,7 +316,10 @@
     "statCheckedInToday": "Checked in today",
     "descOutOfActive": "Out of {count} active",
     "statOnLeaveToday": "On leave today",
-    "statLateToday": "Late today"
+    "statLateToday": "Late today",
+    "statMyShift": "My Shift",
+    "noShiftAssigned": "No shift assigned",
+    "descUpcomingShift": "Changing to {name} on {date}"
   },
   "pageTitles": {
     "/approvals": "Approvals",
@@ -773,7 +776,9 @@
       "filterShowingAbsent": "Showing: absent today",
       "filterShowingOnBreak": "Showing: on break right now",
       "filterClear": "Clear",
-      "requestShiftChange": "Request Shift Change"
+      "requestShiftChange": "Request Shift Change",
+      "shift": "Shift",
+      "pendingShiftRequests": "pending shift request(s)"
     },
     "leave": {
       "yearLeaveBalance": "{year} leave balance",

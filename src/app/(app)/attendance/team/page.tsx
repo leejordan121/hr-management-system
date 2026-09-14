@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { SiteHeader } from "@/components/site-header";
 import { getAbsentEmployeeIds } from "@/lib/dashboard/queries";
 import { addDays } from "@/lib/payroll/calculate";
+import { pickShiftAssignmentPerEmployee, resolveShiftId } from "@/lib/shifts/effective-shift";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -74,7 +75,15 @@ export default async function TeamAttendancePage({
   const weekStart = isoWeekStart(today);
   const rangeStart = weekStart < monthStart(today) ? weekStart : monthStart(today);
 
-  const [{ data: employees }, { data: records }, { data: rangeRecords }] = await Promise.all([
+  const [
+    { data: employees },
+    { data: records },
+    { data: rangeRecords },
+    { data: shifts },
+    { data: departments },
+    { data: shiftAssignments },
+    pendingShiftRequestCount,
+  ] = await Promise.all([
     employeesQuery.order("full_name").returns<Employee[]>(),
     supabase
       .from("attendance")
@@ -95,7 +104,38 @@ export default async function TeamAttendancePage({
       .returns<
         Pick<AttendanceRecord, "employee_id" | "date" | "check_in" | "check_out" | "break_start" | "break_end">[]
       >(),
+    supabase.from("shifts").select("id, name").eq("company_id", profile.company_id),
+    supabase.from("departments").select("id, default_shift_id").eq("company_id", profile.company_id),
+    // Resolved as of the SELECTED date, not today -- Module D's
+    // correctness rule (the shift effective ON THAT DATE), so paging to a
+    // past date shows the shift that actually applied then, not whatever
+    // the employee is on now.
+    supabase
+      .from("employee_shift_assignments")
+      .select("employee_id, shift_id, effective_from")
+      .eq("company_id", profile.company_id)
+      .lte("effective_from", selectedDate),
+    // Only a manager submits these -- admin/hr get their own review-queue
+    // count elsewhere (the /approvals inbox), so this widget is scoped to
+    // the manager's own team-attendance view only.
+    profile.role === "manager"
+      ? supabase
+          .from("shift_change_requests")
+          .select("*", { count: "exact", head: true })
+          .eq("requested_by", profile.id)
+          .eq("status", "pending")
+          .then((r) => r.count ?? 0)
+      : Promise.resolve(0),
   ]);
+
+  const shiftNameById = new Map((shifts ?? []).map((s) => [s.id, s.name]));
+  const departmentDefaultShift = new Map((departments ?? []).map((d) => [d.id, d.default_shift_id]));
+  const currentAssignments = pickShiftAssignmentPerEmployee(shiftAssignments ?? [], selectedDate);
+  const shiftNameByEmployee: Record<string, string | null> = {};
+  for (const employee of employees ?? []) {
+    const shiftId = resolveShiftId(employee, departmentDefaultShift, currentAssignments);
+    shiftNameByEmployee[employee.id] = shiftId ? (shiftNameById.get(shiftId) ?? null) : null;
+  }
 
   const now = new Date();
   const todayMinutesByEmployee: Record<string, number> = {};
@@ -149,8 +189,10 @@ export default async function TeamAttendancePage({
           weekMinutesByEmployee={weekMinutesByEmployee}
           monthMinutesByEmployee={monthMinutesByEmployee}
           liveStatusByEmployee={liveStatusByEmployee}
+          shiftNameByEmployee={shiftNameByEmployee}
           canEdit={canEdit}
           canRequestShiftChange={profile.role === "manager"}
+          pendingShiftRequestCount={pendingShiftRequestCount}
           activeFilter={activeFilter}
         />
       </div>

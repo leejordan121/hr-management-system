@@ -316,7 +316,10 @@
     "statCheckedInToday": "سجلوا الحضور اليوم",
     "descOutOfActive": "من أصل {count} نشط",
     "statOnLeaveToday": "في إجازة اليوم",
-    "statLateToday": "متأخرون اليوم"
+    "statLateToday": "متأخرون اليوم",
+    "statMyShift": "ورديتي",
+    "noShiftAssigned": "لا توجد وردية مخصصة",
+    "descUpcomingShift": "التحول إلى {name} في {date}"
   },
   "pageTitles": {
     "/approvals": "الموافقات",
@@ -773,7 +776,9 @@
       "filterShowingAbsent": "العرض: الغائبون اليوم",
       "filterShowingOnBreak": "العرض: في استراحة الآن",
       "filterClear": "مسح",
-      "requestShiftChange": "طلب تغيير الوردية"
+      "requestShiftChange": "طلب تغيير الوردية",
+      "shift": "الوردية",
+      "pendingShiftRequests": "طلب/طلبات وردية معلقة"
     },
     "leave": {
       "yearLeaveBalance": "رصيد إجازات {year}",
