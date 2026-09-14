@@ -1,3 +1,4 @@
+import { companyMinutesOfDay, companyWeekday } from "@/lib/company/timezone";
 import type { createClient } from "@/lib/supabase/server";
 import type { Shift } from "@/lib/types/shift";
 
@@ -5,6 +6,59 @@ type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
 function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+// Picks each employee's currently-effective shift assignment as of a given
+// date, mirroring pickCurrentStructurePerEmployee's exact shape
+// (src/lib/payroll/run-payroll.ts) for salary structures: the row with the
+// latest effective_from that's still <= asOf, independent of query order.
+// For the bulk (whole-company) call sites -- payroll, dashboard/team
+// absence detection -- that can't afford one getEffectiveShift() round
+// trip per employee.
+export function pickShiftAssignmentPerEmployee<
+  T extends { employee_id: string; effective_from: string; shift_id: string | null },
+>(assignments: T[], asOf: string): Map<string, T> {
+  const current = new Map<string, T>();
+  for (const assignment of assignments) {
+    if (assignment.effective_from > asOf) continue;
+    const existing = current.get(assignment.employee_id);
+    if (!existing || assignment.effective_from > existing.effective_from) {
+      current.set(assignment.employee_id, assignment);
+    }
+  }
+  return current;
+}
+
+const DEFAULT_WORKING_DAYS = [1, 2, 3, 4, 5];
+
+// Employees can be assigned a shift directly (via employee_shift_
+// assignments history, falling back to the live profiles.shift_id for
+// anyone with no history row), or inherit their department's default
+// shift; no shift anywhere means a plain Mon-Fri week. Moved here from
+// payroll/run-payroll.ts since the dashboard's absence detection needs the
+// exact same resolution and importing a payroll-named function for that
+// was an awkward cross-module dependency.
+export function resolveWorkingDays(
+  employee: { id: string; shift_id: string | null; department_id: string | null },
+  shiftWorkingDays: Map<string, number[]>,
+  departmentDefaultShift: Map<string, string | null>,
+  currentAssignmentByEmployee?: Map<string, { shift_id: string | null }>,
+): number[] {
+  const assignment = currentAssignmentByEmployee?.get(employee.id);
+  const effectiveShiftId = assignment ? assignment.shift_id : employee.shift_id;
+
+  if (effectiveShiftId) {
+    const direct = shiftWorkingDays.get(effectiveShiftId);
+    if (direct) return direct;
+  }
+  if (employee.department_id) {
+    const defaultShiftId = departmentDefaultShift.get(employee.department_id);
+    if (defaultShiftId) {
+      const inherited = shiftWorkingDays.get(defaultShiftId);
+      if (inherited) return inherited;
+    }
+  }
+  return DEFAULT_WORKING_DAYS;
 }
 
 // An employee's shift as of a given date is resolved from
@@ -56,38 +110,23 @@ export async function getEffectiveShift(
   return shift;
 }
 
-const WEEKDAY_INDEX: Record<string, number> = {
-  Sun: 0,
-  Mon: 1,
-  Tue: 2,
-  Wed: 3,
-  Thu: 4,
-  Fri: 5,
-  Sat: 6,
-};
-
 // Company timezone-aware: a shift's start_time is a wall-clock time in the
 // company's own timezone, not the server's (Vercel runs functions in UTC).
+// Weekday derivation goes through the shared companyWeekday() helper so
+// this always agrees with the dashboard's absence detection, which used
+// to derive it from plain UTC instead and could disagree on which day of
+// the week "today" is for a company outside UTC.
 export function isLateCheckIn(
   shift: Pick<Shift, "start_time" | "grace_minutes" | "working_days">,
   companyTimezone: string,
   checkInAt: Date,
 ): boolean {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: companyTimezone,
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(checkInAt);
-
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  const weekday = WEEKDAY_INDEX[get("weekday")];
-  if (weekday === undefined || !shift.working_days.includes(weekday)) {
+  const weekday = companyWeekday(checkInAt, companyTimezone);
+  if (!shift.working_days.includes(weekday)) {
     return false;
   }
 
-  const localMinutes = Number(get("hour")) * 60 + Number(get("minute"));
+  const localMinutes = companyMinutesOfDay(checkInAt, companyTimezone);
   const [startHour, startMinute] = shift.start_time.split(":").map(Number);
   const shiftStartMinutes = startHour * 60 + startMinute;
 

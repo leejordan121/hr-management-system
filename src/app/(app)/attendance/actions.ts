@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { companyToday, getCompanyTimezone } from "@/lib/company/timezone";
 import { isHolidayOn } from "@/lib/holidays/resolve-holidays";
 import { getEffectiveShift, isLateCheckIn } from "@/lib/shifts/effective-shift";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
@@ -10,35 +11,31 @@ import type { AttendanceStatus } from "@/lib/types/attendance";
 
 export type ActionResult = { error: string } | { success: true };
 
-// UTC-based, matching Postgres's default `current_date` in Supabase — see
-// the migration's RLS policies (date = current_date). A company-timezone
-// "today" would need the two to agree, which is a Module 8+ refinement.
-function today() {
-  return new Date().toISOString().slice(0, 10);
-}
-
 type SelfCheck =
-  | { ok: true; profile: NonNullable<Awaited<ReturnType<typeof getCurrentProfile>>> }
+  | { ok: true; profile: NonNullable<Awaited<ReturnType<typeof getCurrentProfile>>>; companyId: string }
   | { ok: false; error: string };
 
 async function requireSelf(): Promise<SelfCheck> {
   const profile = await getCurrentProfile();
   if (!profile) return { ok: false, error: "Not signed in." };
   if (!profile.company_id) return { ok: false, error: "No company assigned." };
-  return { ok: true, profile };
+  return { ok: true, profile, companyId: profile.company_id };
 }
 
 export async function checkIn(remote: boolean): Promise<ActionResult> {
   const check = await requireSelf();
   if (!check.ok) return { error: check.error };
-  const { profile } = check;
+  const { profile, companyId } = check;
 
   const supabase = await createClient();
+  const timezone = await getCompanyTimezone(supabase, companyId);
+  const today = companyToday(timezone);
+
   const { data: existing } = await supabase
     .from("attendance")
     .select("id")
     .eq("employee_id", profile.id)
-    .eq("date", today())
+    .eq("date", today)
     .maybeSingle();
 
   if (existing) {
@@ -54,24 +51,17 @@ export async function checkIn(remote: boolean): Promise<ActionResult> {
         .select("date, is_recurring, branch_id, department_id")
         .eq("company_id", profile.company_id),
     ]);
-    const isTodayAHoliday = isHolidayOn(holidays ?? [], today(), profile);
+    const isTodayAHoliday = isHolidayOn(holidays ?? [], today, profile);
 
-    if (shift && !isTodayAHoliday) {
-      const { data: company } = await supabase
-        .from("companies")
-        .select("timezone")
-        .eq("id", profile.company_id)
-        .maybeSingle();
-      if (company && isLateCheckIn(shift, company.timezone, new Date())) {
-        status = "late";
-      }
+    if (shift && !isTodayAHoliday && isLateCheckIn(shift, timezone, new Date())) {
+      status = "late";
     }
   }
 
   const { error } = await supabase.from("attendance").insert({
     company_id: profile.company_id,
     employee_id: profile.id,
-    date: today(),
+    date: today,
     check_in: new Date().toISOString(),
     status,
   });
@@ -86,14 +76,15 @@ export async function checkIn(remote: boolean): Promise<ActionResult> {
 export async function checkOut(): Promise<ActionResult> {
   const check = await requireSelf();
   if (!check.ok) return { error: check.error };
-  const { profile } = check;
+  const { profile, companyId } = check;
 
   const supabase = await createClient();
+  const timezone = await getCompanyTimezone(supabase, companyId);
   const { data: existing } = await supabase
     .from("attendance")
     .select("id, check_in, check_out, break_start, break_end")
     .eq("employee_id", profile.id)
-    .eq("date", today())
+    .eq("date", companyToday(timezone))
     .maybeSingle();
 
   if (!existing?.check_in) {
@@ -121,14 +112,15 @@ export async function checkOut(): Promise<ActionResult> {
 export async function startBreak(): Promise<ActionResult> {
   const check = await requireSelf();
   if (!check.ok) return { error: check.error };
-  const { profile } = check;
+  const { profile, companyId } = check;
 
   const supabase = await createClient();
+  const timezone = await getCompanyTimezone(supabase, companyId);
   const { data: existing } = await supabase
     .from("attendance")
     .select("id, check_in, check_out, break_start, break_end")
     .eq("employee_id", profile.id)
-    .eq("date", today())
+    .eq("date", companyToday(timezone))
     .maybeSingle();
 
   if (!existing?.check_in || existing.check_out) {
@@ -152,14 +144,15 @@ export async function startBreak(): Promise<ActionResult> {
 export async function endBreak(): Promise<ActionResult> {
   const check = await requireSelf();
   if (!check.ok) return { error: check.error };
-  const { profile } = check;
+  const { profile, companyId } = check;
 
   const supabase = await createClient();
+  const timezone = await getCompanyTimezone(supabase, companyId);
   const { data: existing } = await supabase
     .from("attendance")
     .select("id, break_start, break_end")
     .eq("employee_id", profile.id)
-    .eq("date", today())
+    .eq("date", companyToday(timezone))
     .maybeSingle();
 
   if (!existing?.break_start || existing.break_end) {

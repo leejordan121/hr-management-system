@@ -132,7 +132,8 @@
     "/time-entries/review": "Revisar registros de horas",
     "/training": "Mi capacitación",
     "/billing": "Facturación",
-    "/shift-requests": "Solicitudes de turno"
+    "/shift-requests": "Solicitudes de turno",
+    "/company/attendance-policy": "Política de Asistencia"
   },
   "header": {
     "toggleTheme": "Cambiar tema",
@@ -392,7 +393,8 @@
     "/profile/security": "Seguridad",
     "/billing": "Facturación",
     "/shift-requests": "Solicitudes de turno",
-    "/shift-requests/review": "Solicitudes de cambio de turno"
+    "/shift-requests/review": "Solicitudes de cambio de turno",
+    "/company/attendance-policy": "Política de Asistencia"
   },
   "statusLabels": {
     "attendance": {
@@ -2140,7 +2142,46 @@
         "auditLogsDescription": "Quién cambió qué, y cuándo",
         "billingTitle": "Facturación y suscripción",
         "billingDescription": "Ver tu plan, el estado de la prueba y exportar tus datos",
-        "billingSection": "Facturación"
+        "billingSection": "Facturación",
+        "attendancePolicyTitle": "Política de Asistencia",
+        "attendancePolicyDescription": "Deducciones por tardanza y umbrales de medio día"
+      },
+      "attendancePolicy": {
+        "defaultTitle": "Política Predeterminada de la Empresa",
+        "defaultDescription": "Se aplica a todos los turnos salvo que un turno específico la anule abajo.",
+        "configure": "Configurar",
+        "overridesTitle": "Anulaciones por Turno",
+        "overridesDescription": "Opcional -- solo necesario para un turno que deba seguir reglas distintas al predeterminado.",
+        "addOverride": "Agregar anulación",
+        "shiftColumn": "Turno",
+        "lateDeductionColumn": "Deducción por Tardanza",
+        "halfDayColumn": "Medio Día",
+        "noOverrides": "Aún no hay anulaciones por turno.",
+        "deleteOverride": "Eliminar anulación",
+        "deleteOverrideConfirm": "¿Eliminar la anulación de política de asistencia para {name}? Volverá al predeterminado de la empresa.",
+        "overrideDeleted": "Anulación eliminada",
+        "overrideFormTitle": "Política de Asistencia del Turno",
+        "chooseShift": "Elige un turno",
+        "chooseType": "Elige un tipo",
+        "policySaved": "Política de asistencia guardada",
+        "off": "Desactivado",
+        "halfDayAfterMinutes": "Tras {minutes} min de tardanza",
+        "lateDeductionEnabled": "Deducir salario por llegada tarde",
+        "lateDeductionType": "Tipo de deducción",
+        "lateDeductionAmount": "Monto",
+        "maxDailyDeduction": "Deducción máxima diaria (opcional)",
+        "maxMonthlyDeduction": "Deducción máxima mensual (opcional)",
+        "halfDayEnabled": "Contar como medio día tras un umbral",
+        "halfDayThreshold": "Umbral de medio día (minutos de tardanza)",
+        "halfDayThresholdHint": "Sustituye la deducción por tardanza anterior por el pago fijo de medio día al alcanzarse.",
+        "notYetAppliedNote": "Esta configuración se guarda pero aún no se aplica a la nómina -- reservada para una futura actualización.",
+        "absentThreshold": "Umbral de ausencia (minutos de tardanza, opcional)",
+        "earlyCheckoutEnabled": "Registrar salida anticipada",
+        "earlyCheckoutGrace": "Periodo de tolerancia (minutos)",
+        "earlyCheckoutDeduction": "Deducir salario por salida anticipada",
+        "overtimeEnabled": "Registrar horas extra",
+        "overtimeMinMinutes": "Minutos mínimos para contar como hora extra",
+        "overtimeRateMultiplier": "Multiplicador de tarifa de hora extra"
       }
     },
     "superAdmin": {

@@ -132,7 +132,8 @@
     "/time-entries/review": "Examiner les relevés de temps",
     "/training": "Ma formation",
     "/billing": "Facturation",
-    "/shift-requests": "Demandes d'horaire"
+    "/shift-requests": "Demandes d'horaire",
+    "/company/attendance-policy": "Politique de présence"
   },
   "header": {
     "toggleTheme": "Changer de thème",
@@ -392,7 +393,8 @@
     "/profile/security": "Sécurité",
     "/billing": "Facturation",
     "/shift-requests": "Demandes d'horaire",
-    "/shift-requests/review": "Demandes de changement d'horaire"
+    "/shift-requests/review": "Demandes de changement d'horaire",
+    "/company/attendance-policy": "Politique de présence"
   },
   "statusLabels": {
     "attendance": {
@@ -2140,7 +2142,46 @@
         "auditLogsDescription": "Qui a changé quoi, et quand",
         "billingTitle": "Facturation et abonnement",
         "billingDescription": "Consultez votre forfait, le statut de l'essai et exportez vos données",
-        "billingSection": "Facturation"
+        "billingSection": "Facturation",
+        "attendancePolicyTitle": "Politique de présence",
+        "attendancePolicyDescription": "Déductions pour retard et seuils de demi-journée"
+      },
+      "attendancePolicy": {
+        "defaultTitle": "Politique par Défaut de l'Entreprise",
+        "defaultDescription": "S'applique à tous les horaires sauf si un horaire spécifique ci-dessous la remplace.",
+        "configure": "Configurer",
+        "overridesTitle": "Exceptions par Horaire",
+        "overridesDescription": "Facultatif -- nécessaire seulement pour un horaire devant suivre des règles différentes du défaut de l'entreprise.",
+        "addOverride": "Ajouter une exception",
+        "shiftColumn": "Horaire",
+        "lateDeductionColumn": "Déduction pour Retard",
+        "halfDayColumn": "Demi-journée",
+        "noOverrides": "Aucune exception par horaire pour l'instant.",
+        "deleteOverride": "Supprimer l'exception",
+        "deleteOverrideConfirm": "Supprimer l'exception de politique de présence pour {name} ? Elle reviendra au défaut de l'entreprise.",
+        "overrideDeleted": "Exception supprimée",
+        "overrideFormTitle": "Politique de Présence de l'Horaire",
+        "chooseShift": "Choisir un horaire",
+        "chooseType": "Choisir un type",
+        "policySaved": "Politique de présence enregistrée",
+        "off": "Désactivé",
+        "halfDayAfterMinutes": "Après {minutes} min de retard",
+        "lateDeductionEnabled": "Déduire le salaire en cas de retard",
+        "lateDeductionType": "Type de déduction",
+        "lateDeductionAmount": "Montant",
+        "maxDailyDeduction": "Déduction maximale par jour (facultatif)",
+        "maxMonthlyDeduction": "Déduction maximale par mois (facultatif)",
+        "halfDayEnabled": "Compter comme demi-journée après un seuil",
+        "halfDayThreshold": "Seuil de demi-journée (minutes de retard)",
+        "halfDayThresholdHint": "Remplace la déduction pour retard ci-dessus par le paiement fixe d'une demi-journée une fois atteint.",
+        "notYetAppliedNote": "Ces paramètres sont enregistrés mais pas encore appliqués à la paie -- réservés pour une future mise à jour.",
+        "absentThreshold": "Seuil d'absence (minutes de retard, facultatif)",
+        "earlyCheckoutEnabled": "Suivre les départs anticipés",
+        "earlyCheckoutGrace": "Période de tolérance (minutes)",
+        "earlyCheckoutDeduction": "Déduire le salaire pour départ anticipé",
+        "overtimeEnabled": "Suivre les heures supplémentaires",
+        "overtimeMinMinutes": "Minutes minimales pour compter comme heure supplémentaire",
+        "overtimeRateMultiplier": "Multiplicateur du taux d'heures supplémentaires"
       }
     },
     "superAdmin": {

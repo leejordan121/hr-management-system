@@ -132,7 +132,8 @@
     "/time-entries/review": "Review Time Entries",
     "/training": "My Training",
     "/billing": "Billing",
-    "/shift-requests": "Shift Requests"
+    "/shift-requests": "Shift Requests",
+    "/company/attendance-policy": "Attendance Policy"
   },
   "header": {
     "toggleTheme": "Toggle theme",
@@ -392,7 +393,8 @@
     "/profile/security": "Security",
     "/billing": "Billing",
     "/shift-requests": "Shift Requests",
-    "/shift-requests/review": "Shift Change Requests"
+    "/shift-requests/review": "Shift Change Requests",
+    "/company/attendance-policy": "Attendance Policy"
   },
   "statusLabels": {
     "attendance": {
@@ -2140,7 +2142,46 @@
         "auditLogsDescription": "Who changed what, and when",
         "billingTitle": "Billing & Subscription",
         "billingDescription": "View your plan, trial status, and export your data",
-        "billingSection": "Billing"
+        "billingSection": "Billing",
+        "attendancePolicyTitle": "Attendance Policy",
+        "attendancePolicyDescription": "Late-arrival deductions and half-day thresholds"
+      },
+      "attendancePolicy": {
+        "defaultTitle": "Company Default Policy",
+        "defaultDescription": "Applies to every shift unless a specific shift below overrides it.",
+        "configure": "Configure",
+        "overridesTitle": "Per-Shift Overrides",
+        "overridesDescription": "Optional -- only needed for a shift that should follow different rules than the company default.",
+        "addOverride": "Add override",
+        "shiftColumn": "Shift",
+        "lateDeductionColumn": "Late Deduction",
+        "halfDayColumn": "Half Day",
+        "noOverrides": "No shift-specific overrides yet.",
+        "deleteOverride": "Delete override",
+        "deleteOverrideConfirm": "Delete the attendance policy override for {name}? It will fall back to the company default.",
+        "overrideDeleted": "Override deleted",
+        "overrideFormTitle": "Shift Attendance Policy",
+        "chooseShift": "Choose a shift",
+        "chooseType": "Choose a type",
+        "policySaved": "Attendance policy saved",
+        "off": "Off",
+        "halfDayAfterMinutes": "After {minutes} min late",
+        "lateDeductionEnabled": "Deduct salary for late arrival",
+        "lateDeductionType": "Deduction type",
+        "lateDeductionAmount": "Amount",
+        "maxDailyDeduction": "Max deduction per day (optional)",
+        "maxMonthlyDeduction": "Max deduction per month (optional)",
+        "halfDayEnabled": "Count as half day after a threshold",
+        "halfDayThreshold": "Half-day threshold (minutes late)",
+        "halfDayThresholdHint": "Overrides the late deduction above with a flat half-day's pay once reached.",
+        "notYetAppliedNote": "These settings are saved but not yet applied to payroll -- reserved for a future update.",
+        "absentThreshold": "Absent threshold (minutes late, optional)",
+        "earlyCheckoutEnabled": "Track early checkout",
+        "earlyCheckoutGrace": "Grace period (minutes)",
+        "earlyCheckoutDeduction": "Deduct salary for early checkout",
+        "overtimeEnabled": "Track overtime",
+        "overtimeMinMinutes": "Minimum minutes to count as overtime",
+        "overtimeRateMultiplier": "Overtime rate multiplier"
       }
     },
     "superAdmin": {

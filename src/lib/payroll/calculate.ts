@@ -41,11 +41,15 @@ export type CalculatePayslipInput = {
   // Approved leave_requests date ranges whose leave_type.is_paid = false.
   unpaidLeaveRanges: UnpaidLeaveRange[];
   // Flat deductions with no backing salary_components row, charged once
-  // for the whole period like deductionComponents -- currently just loan
-  // repayment installments (Module 14). `ref` carries the source row's id
+  // for the whole period like deductionComponents -- loan repayment
+  // installments (Module 14) and attendance-policy late/half-day
+  // deductions (Module B). `ref` carries the source row's id
   // (loan_installments.id) through to the resulting item unchanged, so the
-  // caller can trace which installment a persisted payslip_item came from.
-  extraDeductions?: { label: string; amount: number; ref: string }[];
+  // caller can trace which installment a persisted payslip_item came from;
+  // it's null for a late deduction, which has no such row to point at (and
+  // must stay null so lockInLoanDeductions's `where loan_installment_id is
+  // not null` query never mistakes it for a loan repayment).
+  extraDeductions?: { label: string; amount: number; ref: string | null }[];
 };
 
 export type PayslipItemResult = {

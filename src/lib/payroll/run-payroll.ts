@@ -4,8 +4,13 @@ import {
   type PayslipComponentInput,
   type RatePeriod,
 } from "@/lib/payroll/calculate";
+import { computeAttendanceDeductionsForPeriod } from "@/lib/attendance/policy-engine";
+import { getCompanyTimezone } from "@/lib/company/timezone";
 import { resolveHolidayDatesInRange } from "@/lib/holidays/resolve-holidays";
+import { countBusinessDays } from "@/lib/leave/business-days";
+import { pickShiftAssignmentPerEmployee, resolveWorkingDays } from "@/lib/shifts/effective-shift";
 import type { createClient } from "@/lib/supabase/server";
+import type { AttendancePolicy } from "@/lib/types/attendance-policy";
 import {
   PAYROLL_ELIGIBLE_STATUSES,
   type SalaryCalculationType,
@@ -13,30 +18,6 @@ import {
 } from "@/lib/types/payroll";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
-
-const DEFAULT_WORKING_DAYS = [1, 2, 3, 4, 5];
-
-// Employees can be assigned a shift directly, or inherit their department's
-// default shift (same fallback as Module 8/Leave); no shift anywhere means
-// a plain Mon-Fri week.
-export function resolveWorkingDays(
-  employee: { shift_id: string | null; department_id: string | null },
-  shiftWorkingDays: Map<string, number[]>,
-  departmentDefaultShift: Map<string, string | null>,
-): number[] {
-  if (employee.shift_id) {
-    const direct = shiftWorkingDays.get(employee.shift_id);
-    if (direct) return direct;
-  }
-  if (employee.department_id) {
-    const defaultShiftId = departmentDefaultShift.get(employee.department_id);
-    if (defaultShiftId) {
-      const inherited = shiftWorkingDays.get(defaultShiftId);
-      if (inherited) return inherited;
-    }
-  }
-  return DEFAULT_WORKING_DAYS;
-}
 
 // Picks each employee's currently-effective salary structure without
 // depending on query order (unlike a first-seen-wins reduction over an
@@ -191,13 +172,17 @@ export async function computePayslipsForRun(
     { data: components },
     { data: leaveTypes },
     { data: dueInstallments },
+    { data: shiftAssignments },
+    { data: attendancePolicies },
+    { data: attendanceRows },
+    companyTimezone,
   ] = await Promise.all([
     supabase
       .from("profiles")
       .select("id, full_name, email, shift_id, branch_id, department_id, joining_date")
       .eq("company_id", companyId)
       .in("employee_status", PAYROLL_ELIGIBLE_STATUSES),
-    supabase.from("shifts").select("id, working_days").eq("company_id", companyId),
+    supabase.from("shifts").select("id, start_time, end_time, grace_minutes, working_days").eq("company_id", companyId),
     supabase.from("departments").select("id, default_shift_id").eq("company_id", companyId),
     supabase
       .from("holidays")
@@ -225,6 +210,24 @@ export async function computePayslipsForRun(
       .lte("due_date", periodEnd)
       .eq("employee_loans.company_id", companyId)
       .eq("employee_loans.status", "active"),
+    // Shift assignment history: resolved as of periodEnd for the
+    // working-days calculation below. Mid-period shift changes are a known,
+    // documented limitation (same class as a mid-period salary change's
+    // handling elsewhere) -- resolving per-span would change existing
+    // payroll output for reasons unrelated to this feature.
+    supabase
+      .from("employee_shift_assignments")
+      .select("employee_id, shift_id, effective_from")
+      .eq("company_id", companyId)
+      .lte("effective_from", periodEnd),
+    supabase.from("attendance_policies").select("*").eq("company_id", companyId),
+    supabase
+      .from("attendance")
+      .select("employee_id, date, check_in, status")
+      .eq("company_id", companyId)
+      .gte("date", periodStart)
+      .lte("date", periodEnd),
+    getCompanyTimezone(supabase, companyId),
   ]);
 
   const skipped: SkippedEmployee[] = [];
@@ -238,6 +241,48 @@ export async function computePayslipsForRun(
   const departmentDefaultShift = new Map<string, string | null>(
     (departments ?? []).map((d) => [d.id, d.default_shift_id]),
   );
+  const shiftsById = new Map(
+    (shifts ?? []).map((s) => [
+      s.id,
+      { id: s.id, start_time: s.start_time, end_time: s.end_time, grace_minutes: s.grace_minutes, working_days: s.working_days as number[] },
+    ]),
+  );
+  const currentAssignments = pickShiftAssignmentPerEmployee(shiftAssignments ?? [], periodEnd);
+
+  // Per-employee, per-date shift resolution for the attendance-deduction
+  // engine (Module D's correctness rule: the shift effective ON THAT
+  // ATTENDANCE DATE, not "current"). A pay period normally spans at most
+  // one or two assignment rows per employee, so a linear scan per lookup
+  // is cheap.
+  const assignmentsByEmployee = new Map<string, { shift_id: string | null; effective_from: string }[]>();
+  for (const a of shiftAssignments ?? []) {
+    const list = assignmentsByEmployee.get(a.employee_id) ?? [];
+    list.push(a);
+    assignmentsByEmployee.set(a.employee_id, list);
+  }
+  for (const list of assignmentsByEmployee.values()) {
+    list.sort((a, b) => (a.effective_from < b.effective_from ? -1 : a.effective_from > b.effective_from ? 1 : 0));
+  }
+  const fallbackShiftIdByEmployee = new Map((employees ?? []).map((e) => [e.id, e.shift_id]));
+  const departmentIdByEmployee = new Map((employees ?? []).map((e) => [e.id, e.department_id]));
+  function resolveShiftIdForDate(employeeId: string, date: string): string | null {
+    const list = assignmentsByEmployee.get(employeeId);
+    let shiftId: string | null = null;
+    let found = false;
+    if (list) {
+      for (const a of list) {
+        if (a.effective_from > date) break;
+        shiftId = a.shift_id;
+        found = true;
+      }
+    }
+    if (!found) shiftId = fallbackShiftIdByEmployee.get(employeeId) ?? null;
+    if (!shiftId) {
+      const deptId = departmentIdByEmployee.get(employeeId);
+      shiftId = deptId ? (departmentDefaultShift.get(deptId) ?? null) : null;
+    }
+    return shiftId;
+  }
 
   const structureHistory = buildStructureHistoryByEmployee((structures ?? []) as StructureRow[]);
   const structureIds = (structures ?? []).map((s) => s.id);
@@ -283,8 +328,10 @@ export async function computePayslipsForRun(
 
   // Grouped per employee -- more than one installment can be due at once
   // if a prior period had no pay run, so each becomes its own line rather
-  // than being collapsed into a single lump sum.
-  const extraDeductionsByEmployee = new Map<string, { label: string; amount: number; ref: string }[]>();
+  // than being collapsed into a single lump sum. `ref` is null for a late
+  // deduction (added below) since it has no loan_installments row to trace
+  // back to.
+  const extraDeductionsByEmployee = new Map<string, { label: string; amount: number; ref: string | null }[]>();
   for (const installment of (dueInstallments ?? []) as unknown as {
     id: string;
     installment_number: number;
@@ -302,6 +349,47 @@ export async function computePayslipsForRun(
       amount: installment.amount,
       ref: installment.id,
     });
+    extraDeductionsByEmployee.set(employeeId, list);
+  }
+
+  // Approximate daily rate per employee for the late/half-day deduction
+  // engine below: the salary structure effective as of periodEnd (ignoring
+  // a mid-period raise, the same simplification the "resolve shift as of
+  // periodEnd" choice above already makes) divided by this employee's own
+  // working-day count for the period. An employee with no structure gets
+  // no rate and therefore no deduction -- they're skipped from payroll
+  // entirely below anyway, so there's nothing to deduct from.
+  const currentStructureByEmployee = pickCurrentStructurePerEmployee(
+    (structures ?? []) as StructureRow[],
+    periodEnd,
+  );
+  const dailyRateByEmployee = new Map<string, number>();
+  for (const employee of employees) {
+    const structure = currentStructureByEmployee.get(employee.id);
+    if (!structure) continue;
+    const employeeWorkingDays = resolveWorkingDays(employee, shiftWorkingDays, departmentDefaultShift, currentAssignments);
+    const employeeHolidayDates = resolveHolidayDatesInRange(holidays ?? [], periodStart, periodEnd, {
+      branch_id: employee.branch_id,
+      department_id: employee.department_id,
+    });
+    const employeeTotalWorkingDays = countBusinessDays(periodStart, periodEnd, employeeHolidayDates, employeeWorkingDays);
+    if (employeeTotalWorkingDays > 0) {
+      dailyRateByEmployee.set(employee.id, structure.basic_salary / employeeTotalWorkingDays);
+    }
+  }
+
+  const attendanceDeductions = computeAttendanceDeductionsForPeriod({
+    attendanceRows: attendanceRows ?? [],
+    resolveShiftId: resolveShiftIdForDate,
+    shiftsById,
+    policies: (attendancePolicies ?? []) as AttendancePolicy[],
+    companyTimezone,
+    dailyRateByEmployee,
+  });
+  for (const [employeeId, amount] of attendanceDeductions) {
+    if (amount <= 0) continue;
+    const list = extraDeductionsByEmployee.get(employeeId) ?? [];
+    list.push({ label: "Late Deduction", amount, ref: null });
     extraDeductionsByEmployee.set(employeeId, list);
   }
 
@@ -332,7 +420,7 @@ export async function computePayslipsForRun(
       continue;
     }
 
-    const workingDays = resolveWorkingDays(employee, shiftWorkingDays, departmentDefaultShift);
+    const workingDays = resolveWorkingDays(employee, shiftWorkingDays, departmentDefaultShift, currentAssignments);
     const holidayDates = resolveHolidayDatesInRange(holidays ?? [], periodStart, periodEnd, {
       branch_id: employee.branch_id,
       department_id: employee.department_id,

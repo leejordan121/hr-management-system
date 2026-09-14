@@ -132,7 +132,8 @@
     "/time-entries/review": "مراجعة سجلات الوقت",
     "/training": "تدريبي",
     "/billing": "الفوترة",
-    "/shift-requests": "طلبات الوردية"
+    "/shift-requests": "طلبات الوردية",
+    "/company/attendance-policy": "سياسة الحضور"
   },
   "header": {
     "toggleTheme": "تبديل المظهر",
@@ -392,7 +393,8 @@
     "/profile/security": "الأمان",
     "/billing": "الفوترة",
     "/shift-requests": "طلبات الوردية",
-    "/shift-requests/review": "طلبات تغيير الوردية"
+    "/shift-requests/review": "طلبات تغيير الوردية",
+    "/company/attendance-policy": "سياسة الحضور"
   },
   "statusLabels": {
     "attendance": {
@@ -2140,7 +2142,46 @@
         "auditLogsDescription": "من غيّر ماذا، ومتى",
         "billingTitle": "الفوترة والاشتراك",
         "billingDescription": "اعرض خطتك وحالة الفترة التجريبية وصدّر بياناتك",
-        "billingSection": "الفوترة"
+        "billingSection": "الفوترة",
+        "attendancePolicyTitle": "سياسة الحضور",
+        "attendancePolicyDescription": "خصومات التأخير وحدود نصف اليوم"
+      },
+      "attendancePolicy": {
+        "defaultTitle": "السياسة الافتراضية للشركة",
+        "defaultDescription": "تنطبق على كل وردية ما لم تتجاوزها وردية محددة أدناه.",
+        "configure": "إعداد",
+        "overridesTitle": "استثناءات حسب الوردية",
+        "overridesDescription": "اختياري -- مطلوب فقط للوردية التي يجب أن تتبع قواعد مختلفة عن الافتراضي.",
+        "addOverride": "إضافة استثناء",
+        "shiftColumn": "الوردية",
+        "lateDeductionColumn": "خصم التأخير",
+        "halfDayColumn": "نصف يوم",
+        "noOverrides": "لا توجد استثناءات خاصة بالورديات بعد.",
+        "deleteOverride": "حذف الاستثناء",
+        "deleteOverrideConfirm": "حذف استثناء سياسة الحضور لـ {name}؟ سيعود إلى الافتراضي الخاص بالشركة.",
+        "overrideDeleted": "تم حذف الاستثناء",
+        "overrideFormTitle": "سياسة حضور الوردية",
+        "chooseShift": "اختر وردية",
+        "chooseType": "اختر نوعًا",
+        "policySaved": "تم حفظ سياسة الحضور",
+        "off": "متوقف",
+        "halfDayAfterMinutes": "بعد {minutes} دقيقة تأخير",
+        "lateDeductionEnabled": "خصم الراتب بسبب التأخير",
+        "lateDeductionType": "نوع الخصم",
+        "lateDeductionAmount": "المبلغ",
+        "maxDailyDeduction": "أقصى خصم يومي (اختياري)",
+        "maxMonthlyDeduction": "أقصى خصم شهري (اختياري)",
+        "halfDayEnabled": "احتساب نصف يوم بعد حد معين",
+        "halfDayThreshold": "حد نصف اليوم (دقائق التأخير)",
+        "halfDayThresholdHint": "يحل محل خصم التأخير أعلاه بخصم راتب نصف يوم ثابت عند بلوغه.",
+        "notYetAppliedNote": "يتم حفظ هذه الإعدادات ولكن لا تُطبق بعد على الرواتب -- محجوزة لتحديث مستقبلي.",
+        "absentThreshold": "حد الغياب (دقائق التأخير، اختياري)",
+        "earlyCheckoutEnabled": "تتبع الانصراف المبكر",
+        "earlyCheckoutGrace": "فترة السماح (دقائق)",
+        "earlyCheckoutDeduction": "خصم الراتب بسبب الانصراف المبكر",
+        "overtimeEnabled": "تتبع العمل الإضافي",
+        "overtimeMinMinutes": "الحد الأدنى من الدقائق لاحتسابها عملاً إضافياً",
+        "overtimeRateMultiplier": "مضاعف معدل العمل الإضافي"
       }
     },
     "superAdmin": {

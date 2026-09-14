@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import {
   Activity,
+  AlarmClock,
   Bell,
   Boxes,
   Briefcase,
@@ -71,6 +72,7 @@ export default async function CompanySettingsPage() {
 
   const HR_SETTINGS: SettingsLink[] = [
     { title: th("shiftsTitle"), description: th("shiftsDescription"), href: "/company/shifts", icon: Clock },
+    { title: th("attendancePolicyTitle"), description: th("attendancePolicyDescription"), href: "/company/attendance-policy", icon: AlarmClock },
     { title: th("leaveTypesTitle"), description: th("leaveTypesDescription"), href: "/company/leave-types", icon: CalendarIcon },
     { title: th("expenseCategoriesTitle"), description: th("expenseCategoriesDescription"), href: "/company/expense-categories", icon: Receipt },
     { title: th("companyPoliciesTitle"), description: th("companyPoliciesDescription"), href: "/company/policies", icon: ScrollText },

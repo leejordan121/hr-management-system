@@ -1,6 +1,7 @@
 import { AUDIT_ACTION_LABELS, AUDIT_LOG_TABLE_LABELS } from "@/lib/types/audit-log";
+import { getCompanyTimezone, companyToday, companyWeekday } from "@/lib/company/timezone";
 import { appliesToEmployee, isHolidayOn, isHolidayUpcoming } from "@/lib/holidays/resolve-holidays";
-import { resolveWorkingDays } from "@/lib/payroll/run-payroll";
+import { pickShiftAssignmentPerEmployee, resolveWorkingDays } from "@/lib/shifts/effective-shift";
 import { createClient } from "@/lib/supabase/server";
 import { deriveLiveStatus } from "@/lib/types/attendance";
 import { EXPIRY_WARNING_DAYS } from "@/lib/types/document";
@@ -236,8 +237,9 @@ export async function getTodayAttendanceStats(companyId: string) {
 // (and not WFH/business-trip, which don't require a check-in either).
 export async function getAbsentEmployeeIds(companyId: string): Promise<Set<string>> {
   const supabase = await createClient();
-  const today = new Date().toISOString().slice(0, 10);
-  const todayWeekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+  const timezone = await getCompanyTimezone(supabase, companyId);
+  const today = companyToday(timezone);
+  const todayWeekday = companyWeekday(new Date(), timezone);
 
   const [
     { data: employees },
@@ -246,6 +248,7 @@ export async function getAbsentEmployeeIds(companyId: string): Promise<Set<strin
     { data: holidays },
     { data: onLeaveRows },
     { data: attendanceRows },
+    { data: shiftAssignments },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -270,16 +273,22 @@ export async function getAbsentEmployeeIds(companyId: string): Promise<Set<strin
       .select("employee_id, check_in, status")
       .eq("company_id", companyId)
       .eq("date", today),
+    supabase
+      .from("employee_shift_assignments")
+      .select("employee_id, shift_id, effective_from")
+      .eq("company_id", companyId)
+      .lte("effective_from", today),
   ]);
 
   const shiftWorkingDays = new Map((shifts ?? []).map((s) => [s.id, s.working_days as number[]]));
   const departmentDefaultShift = new Map((departments ?? []).map((d) => [d.id, d.default_shift_id]));
   const onLeaveSet = new Set((onLeaveRows ?? []).map((r) => r.employee_id));
   const attendanceByEmployee = new Map((attendanceRows ?? []).map((a) => [a.employee_id, a]));
+  const currentAssignments = pickShiftAssignmentPerEmployee(shiftAssignments ?? [], today);
 
   const absentIds = (employees ?? [])
     .filter((employee) => {
-      const workingDays = resolveWorkingDays(employee, shiftWorkingDays, departmentDefaultShift);
+      const workingDays = resolveWorkingDays(employee, shiftWorkingDays, departmentDefaultShift, currentAssignments);
       if (!workingDays.includes(todayWeekday)) return false;
       if (isHolidayOn(holidays ?? [], today, employee)) return false;
       if (onLeaveSet.has(employee.id)) return false;

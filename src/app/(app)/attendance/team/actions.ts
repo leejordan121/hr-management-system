@@ -3,14 +3,19 @@
 import { revalidatePath } from "next/cache";
 
 import { requireCompanyAdminOrHr } from "@/lib/auth/require-company-admin-or-hr";
+import { getCompanyTimezone, zonedTimeToUtcIso } from "@/lib/company/timezone";
 import { createClient } from "@/lib/supabase/server";
 import { attendanceEntrySchema } from "@/lib/validations/attendance";
 
 export type ActionResult = { error: string } | { success: true };
 
-function toTimestamp(date: string, time?: string) {
+// Interpreted in the company's own timezone, not the server's (Vercel runs
+// in UTC) -- an HR-corrected "09:15" must produce the same stored instant
+// as an employee's real 09:15 check-in, or the two would be judged
+// differently by the late-deduction engine for the same wall-clock time.
+function toTimestamp(date: string, time: string | undefined, timezone: string) {
   if (!time) return null;
-  return new Date(`${date}T${time}:00`).toISOString();
+  return zonedTimeToUtcIso(date, time, timezone);
 }
 
 export async function upsertAttendanceEntry(
@@ -33,15 +38,16 @@ export async function upsertAttendanceEntry(
   }
 
   const supabase = await createClient();
+  const timezone = await getCompanyTimezone(supabase, check.companyId);
   const { error } = await supabase.from("attendance").upsert(
     {
       company_id: check.companyId,
       employee_id: data.employee_id,
       date: data.date,
-      check_in: toTimestamp(data.date, data.check_in),
-      check_out: toTimestamp(data.date, data.check_out),
-      break_start: toTimestamp(data.date, data.break_start),
-      break_end: toTimestamp(data.date, data.break_end),
+      check_in: toTimestamp(data.date, data.check_in, timezone),
+      check_out: toTimestamp(data.date, data.check_out, timezone),
+      break_start: toTimestamp(data.date, data.break_start, timezone),
+      break_end: toTimestamp(data.date, data.break_end, timezone),
       status: data.status,
       notes: data.notes || null,
     },
