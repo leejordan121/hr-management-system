@@ -6,6 +6,7 @@ import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import type { Company } from "@/lib/types/company";
 
+import { CompanyEmployeesTable, type CompanyEmployeeRow } from "./company-employees-table";
 import { SubscriptionPanel, type CompanySubscriptionRow } from "./subscription-panel";
 
 export default async function SuperAdminCompanyDetailPage({
@@ -27,11 +28,19 @@ export default async function SuperAdminCompanyDetailPage({
 
   if (!company) notFound();
 
-  const { data: subscription } = await supabase
-    .from("company_subscriptions")
-    .select("company_id, plan, status, trial_ends_at")
-    .eq("company_id", id)
-    .maybeSingle<CompanySubscriptionRow>();
+  const [{ data: subscription }, { data: employees }] = await Promise.all([
+    supabase
+      .from("company_subscriptions")
+      .select("company_id, plan, status, trial_ends_at")
+      .eq("company_id", id)
+      .maybeSingle<CompanySubscriptionRow>(),
+    supabase
+      .from("profiles")
+      .select("id, full_name, email, role, employee_status, is_active, created_at")
+      .eq("company_id", id)
+      .order("created_at", { ascending: false })
+      .returns<CompanyEmployeeRow[]>(),
+  ]);
 
   return (
     <>
@@ -39,6 +48,7 @@ export default async function SuperAdminCompanyDetailPage({
       <div className="flex-1 space-y-6 p-6">
         <div className="mx-auto max-w-3xl space-y-6">
           <SubscriptionPanel subscription={subscription} />
+          <CompanyEmployeesTable employees={employees ?? []} />
           <CompanyProfileForm company={company} readOnly={false} />
         </div>
       </div>

@@ -141,11 +141,12 @@ async function SuperAdminDashboard({ name }: { name: string }) {
             href="/super-admin/companies"
           />
           <StatCard
-            label={td("statTotalUsers")}
-            value={stats.userCount}
+            label={td("statCompanyOwners")}
+            value={stats.companyOwnerCount}
+            description={td("descOutOfTotalUsers", { count: stats.userCount })}
             icon={<Users className="size-4" />}
             tone="success"
-            href="/super-admin/users"
+            href="/super-admin/users?role=company_admin"
           />
         </div>
       </div>

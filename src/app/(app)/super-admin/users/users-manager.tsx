@@ -9,6 +9,13 @@ import { EmptyState } from "@/components/empty-state";
 import { Badge, type badgeVariants } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -18,6 +25,9 @@ import {
 } from "@/components/ui/table";
 import type { UserRole } from "@/lib/supabase/get-profile";
 import type { VariantProps } from "class-variance-authority";
+
+const ROLE_VALUES: UserRole[] = ["super_admin", "company_admin", "hr", "manager", "employee"];
+const ALL_ROLES = "all";
 
 export type PlatformUser = {
   id: string;
@@ -42,35 +52,62 @@ const ROLE_BADGE_VARIANT: Record<UserRole, BadgeVariant> = {
 export function UsersManager({
   users,
   initialQuery,
+  initialRole,
 }: {
   users: PlatformUser[];
   initialQuery?: string;
+  initialRole?: UserRole;
 }) {
   const t = useTranslations("modules.superAdmin.users");
   const tc = useTranslations("common");
   const tRole = useTranslations("statusLabels.role");
   const [query, setQuery] = useState(initialQuery ?? "");
+  const [roleFilter, setRoleFilter] = useState<string>(initialRole ?? ALL_ROLES);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return users;
-    return users.filter((user) =>
-      [user.full_name, user.email, user.company?.name]
-        .filter(Boolean)
-        .some((value) => value!.toLowerCase().includes(q)),
-    );
-  }, [users, query]);
+    return users
+      .filter((user) => roleFilter === ALL_ROLES || user.role === roleFilter)
+      .filter((user) => {
+        if (!q) return true;
+        return [user.full_name, user.email, user.company?.name]
+          .filter(Boolean)
+          .some((value) => value!.toLowerCase().includes(q));
+      });
+  }, [users, query, roleFilter]);
 
   return (
     <div className="space-y-4">
-      <div className="relative max-w-sm">
-        <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder={t("searchPlaceholder")}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="pl-8"
-        />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative max-w-sm flex-1">
+          <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t("searchPlaceholder")}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="pl-8"
+          />
+        </div>
+        <Select
+          items={{
+            [ALL_ROLES]: t("allRoles"),
+            ...Object.fromEntries(ROLE_VALUES.map((r) => [r, tRole(r)])),
+          }}
+          value={roleFilter}
+          onValueChange={(value) => value && setRoleFilter(value)}
+        >
+          <SelectTrigger className="w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_ROLES}>{t("allRoles")}</SelectItem>
+            {ROLE_VALUES.map((r) => (
+              <SelectItem key={r} value={r}>
+                {tRole(r)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="overflow-hidden rounded-lg border bg-card shadow-sm">

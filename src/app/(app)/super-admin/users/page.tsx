@@ -10,10 +10,10 @@ import { UsersManager, type PlatformUser } from "./users-manager";
 export default async function SuperAdminUsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; role?: string }>;
 }) {
   const t = await getTranslations("pageTitles");
-  const { q } = await searchParams;
+  const { q, role } = await searchParams;
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login");
   if (profile.role !== "super_admin") redirect("/");
@@ -27,11 +27,14 @@ export default async function SuperAdminUsersPage({
     .order("created_at", { ascending: false })
     .returns<PlatformUser[]>();
 
+  const validRoles = ["super_admin", "company_admin", "hr", "manager", "employee"];
+  const initialRole = validRoles.includes(role ?? "") ? (role as PlatformUser["role"]) : undefined;
+
   return (
     <>
       <SiteHeader title={t("/super-admin/users")} />
       <div className="flex-1 p-6">
-        <UsersManager users={users ?? []} initialQuery={q} />
+        <UsersManager users={users ?? []} initialQuery={q} initialRole={initialRole} />
       </div>
     </>
   );

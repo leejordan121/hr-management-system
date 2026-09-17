@@ -319,7 +319,9 @@
     "statLateToday": "Late today",
     "statMyShift": "My Shift",
     "noShiftAssigned": "No shift assigned",
-    "descUpcomingShift": "Changing to {name} on {date}"
+    "descUpcomingShift": "Changing to {name} on {date}",
+    "statCompanyOwners": "Company Owners",
+    "descOutOfTotalUsers": "Out of {count} total users"
   },
   "pageTitles": {
     "/approvals": "Approvals",
@@ -2217,7 +2219,13 @@
         "pauseConfirmTitle": "Pause {name}'s access?",
         "pauseConfirmBody": "This immediately locks out their managers and employees, and limits admin/HR to the billing page, until you resume access. Use this if they haven't completed payment in time.",
         "accessPaused": "Access paused.",
-        "accessResumed": "Access resumed."
+        "accessResumed": "Access resumed.",
+        "noEmployeesYet": "No employees yet.",
+        "nameColumn": "Name",
+        "emailColumn": "Email",
+        "roleColumn": "Role",
+        "employeeStatusColumn": "Status",
+        "joinedColumn": "Joined"
       },
       "users": {
         "searchPlaceholder": "Search name, email, or company...",
@@ -2230,7 +2238,8 @@
         "noUsersTitle": "No users yet",
         "noMatchesTitle": "No matches",
         "noUsersDescription": "Users appear here once they accept a company invite.",
-        "noMatchesDescription": "Try a different name, email, or company."
+        "noMatchesDescription": "Try a different name, email, or company.",
+        "allRoles": "All roles"
       },
       "inquiries": {
         "noInquiriesTitle": "No inquiries yet",

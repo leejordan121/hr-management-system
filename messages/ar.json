@@ -319,7 +319,9 @@
     "statLateToday": "متأخرون اليوم",
     "statMyShift": "ورديتي",
     "noShiftAssigned": "لا توجد وردية مخصصة",
-    "descUpcomingShift": "التحول إلى {name} في {date}"
+    "descUpcomingShift": "التحول إلى {name} في {date}",
+    "statCompanyOwners": "مالكو الشركات",
+    "descOutOfTotalUsers": "من إجمالي {count} مستخدم"
   },
   "pageTitles": {
     "/approvals": "الموافقات",
@@ -2217,7 +2219,13 @@
         "pauseConfirmTitle": "إيقاف وصول {name} مؤقتًا؟",
         "pauseConfirmBody": "سيؤدي هذا إلى حظر مديريهم وموظفيهم فورًا، وقصر وصول الإدارة/الموارد البشرية على صفحة الفوترة، حتى تستأنف الوصول. استخدم هذا إذا لم يكملوا الدفع في الوقت المحدد.",
         "accessPaused": "تم إيقاف الوصول مؤقتًا.",
-        "accessResumed": "تم استئناف الوصول."
+        "accessResumed": "تم استئناف الوصول.",
+        "noEmployeesYet": "لا يوجد موظفون بعد.",
+        "nameColumn": "الاسم",
+        "emailColumn": "البريد الإلكتروني",
+        "roleColumn": "الدور",
+        "employeeStatusColumn": "الحالة",
+        "joinedColumn": "تاريخ الانضمام"
       },
       "users": {
         "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو الشركة...",
@@ -2230,7 +2238,8 @@
         "noUsersTitle": "لا يوجد مستخدمون بعد",
         "noMatchesTitle": "لا توجد نتائج مطابقة",
         "noUsersDescription": "سيظهر المستخدمون هنا بمجرد قبولهم دعوة إحدى الشركات.",
-        "noMatchesDescription": "جرّب اسمًا أو بريدًا إلكترونيًا أو شركة مختلفة."
+        "noMatchesDescription": "جرّب اسمًا أو بريدًا إلكترونيًا أو شركة مختلفة.",
+        "allRoles": "جميع الأدوار"
       },
       "inquiries": {
         "noInquiriesTitle": "لا توجد استفسارات بعد",

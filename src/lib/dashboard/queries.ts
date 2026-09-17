@@ -34,14 +34,20 @@ export async function getOnBreakTodayCount(companyId: string) {
 export async function getPlatformStats() {
   const supabase = await createClient();
 
-  const [{ count: companyCount }, { count: userCount }] = await Promise.all([
+  const [{ count: companyCount }, { count: userCount }, { count: companyOwnerCount }] = await Promise.all([
     supabase.from("companies").select("*", { count: "exact", head: true }),
     supabase.from("profiles").select("*", { count: "exact", head: true }),
+    // One company_admin per company is the normal shape (the account that
+    // signed up and owns that company's billing), but nothing stops a
+    // company from having more than one -- counted directly rather than
+    // assumed to equal companyCount.
+    supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "company_admin"),
   ]);
 
   return {
     companyCount: companyCount ?? 0,
     userCount: userCount ?? 0,
+    companyOwnerCount: companyOwnerCount ?? 0,
   };
 }
 

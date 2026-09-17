@@ -319,7 +319,9 @@
     "statLateToday": "Tarde hoy",
     "statMyShift": "Mi Turno",
     "noShiftAssigned": "Sin turno asignado",
-    "descUpcomingShift": "Cambia a {name} el {date}"
+    "descUpcomingShift": "Cambia a {name} el {date}",
+    "statCompanyOwners": "Propietarios de Empresas",
+    "descOutOfTotalUsers": "De {count} usuarios totales"
   },
   "pageTitles": {
     "/approvals": "Aprobaciones",
@@ -2217,7 +2219,13 @@
         "pauseConfirmTitle": "¿Pausar el acceso de {name}?",
         "pauseConfirmBody": "Esto bloquea de inmediato a sus gerentes y empleados, y limita a admin/RR. HH. a la página de facturación, hasta que reanudes el acceso. Úsalo si no han completado el pago a tiempo.",
         "accessPaused": "Acceso pausado.",
-        "accessResumed": "Acceso reanudado."
+        "accessResumed": "Acceso reanudado.",
+        "noEmployeesYet": "Aún no hay empleados.",
+        "nameColumn": "Nombre",
+        "emailColumn": "Correo electrónico",
+        "roleColumn": "Rol",
+        "employeeStatusColumn": "Estado",
+        "joinedColumn": "Se unió"
       },
       "users": {
         "searchPlaceholder": "Buscar nombre, correo o empresa...",
@@ -2230,7 +2238,8 @@
         "noUsersTitle": "Aún no hay usuarios",
         "noMatchesTitle": "Sin coincidencias",
         "noUsersDescription": "Los usuarios aparecerán aquí una vez que acepten una invitación de empresa.",
-        "noMatchesDescription": "Prueba con otro nombre, correo o empresa."
+        "noMatchesDescription": "Prueba con otro nombre, correo o empresa.",
+        "allRoles": "Todos los roles"
       },
       "inquiries": {
         "noInquiriesTitle": "Aún no hay consultas",

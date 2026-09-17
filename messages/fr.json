@@ -319,7 +319,9 @@
     "statLateToday": "En retard aujourd'hui",
     "statMyShift": "Mon Horaire",
     "noShiftAssigned": "Aucun horaire assigné",
-    "descUpcomingShift": "Passe à {name} le {date}"
+    "descUpcomingShift": "Passe à {name} le {date}",
+    "statCompanyOwners": "Propriétaires d'Entreprises",
+    "descOutOfTotalUsers": "Sur {count} utilisateurs au total"
   },
   "pageTitles": {
     "/approvals": "Approbations",
@@ -2217,7 +2219,13 @@
         "pauseConfirmTitle": "Suspendre l'accès de {name} ?",
         "pauseConfirmBody": "Cela bloque immédiatement ses managers et employés, et limite l'admin/RH à la page de facturation, jusqu'à ce que vous repreniez l'accès. Utilisez ceci si le paiement n'a pas été effectué à temps.",
         "accessPaused": "Accès suspendu.",
-        "accessResumed": "Accès repris."
+        "accessResumed": "Accès repris.",
+        "noEmployeesYet": "Aucun employé pour l'instant.",
+        "nameColumn": "Nom",
+        "emailColumn": "E-mail",
+        "roleColumn": "Rôle",
+        "employeeStatusColumn": "Statut",
+        "joinedColumn": "Arrivée"
       },
       "users": {
         "searchPlaceholder": "Rechercher nom, e-mail ou entreprise...",
@@ -2230,7 +2238,8 @@
         "noUsersTitle": "Aucun utilisateur pour le moment",
         "noMatchesTitle": "Aucun résultat",
         "noUsersDescription": "Les utilisateurs apparaissent ici une fois qu'ils ont accepté une invitation d'entreprise.",
-        "noMatchesDescription": "Essayez un autre nom, e-mail ou entreprise."
+        "noMatchesDescription": "Essayez un autre nom, e-mail ou entreprise.",
+        "allRoles": "Tous les rôles"
       },
       "inquiries": {
         "noInquiriesTitle": "Aucune demande pour le moment",
