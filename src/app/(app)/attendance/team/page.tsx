@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { SiteHeader } from "@/components/site-header";
+import { getCompanyTimezone } from "@/lib/company/timezone";
 import { getAbsentEmployeeIds } from "@/lib/dashboard/queries";
 import { addDays } from "@/lib/payroll/calculate";
 import { pickShiftAssignmentPerEmployee, resolveShiftId } from "@/lib/shifts/effective-shift";
@@ -83,6 +84,7 @@ export default async function TeamAttendancePage({
     { data: departments },
     { data: shiftAssignments },
     pendingShiftRequestCount,
+    companyTimezone,
   ] = await Promise.all([
     employeesQuery.order("full_name").returns<Employee[]>(),
     supabase
@@ -126,6 +128,7 @@ export default async function TeamAttendancePage({
           .eq("status", "pending")
           .then((r) => r.count ?? 0)
       : Promise.resolve(0),
+    getCompanyTimezone(supabase, profile.company_id),
   ]);
 
   const shiftNameById = new Map((shifts ?? []).map((s) => [s.id, s.name]));
@@ -194,6 +197,7 @@ export default async function TeamAttendancePage({
           canRequestShiftChange={profile.role === "manager"}
           pendingShiftRequestCount={pendingShiftRequestCount}
           activeFilter={activeFilter}
+          companyTimezone={companyTimezone}
         />
       </div>
     </>

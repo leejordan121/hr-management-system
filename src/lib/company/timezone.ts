@@ -65,6 +65,25 @@ export function companyMinutesOfDay(instant: Date, timezone: string): number {
   return get("hour") * 60 + get("minute");
 }
 
+// "HH:MM" (24-hour) a given instant reads as on the company's own clock --
+// for populating a <input type="time"> or a table cell with the SAME wall-
+// clock value zonedTimeToUtcIso() was given when the instant was stored,
+// regardless of the viewer's own browser/OS timezone. Using the browser's
+// local time here instead (e.g. plain `Date#getHours()`) is exactly the
+// bug this exists to avoid: a company-local "14:00" check-in, viewed from
+// a browser set to Pacific time, would otherwise silently render as
+// "06:00" -- the stored instant is correct, only the display was wrong.
+export function companyTimeOfDay(instant: Date, timezone: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(instant);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00";
+  return `${get("hour")}:${get("minute")}`;
+}
+
 // Converts a wall-clock date+time as understood in the company's timezone
 // into the correct UTC instant, without pulling in a timezone library
 // (matching this codebase's preference for a small hand-rolled solution --

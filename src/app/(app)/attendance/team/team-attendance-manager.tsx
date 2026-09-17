@@ -44,6 +44,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { companyTimeOfDay } from "@/lib/company/timezone";
 import {
   ATTENDANCE_STATUS_LABELS,
   computeWorkedMinutes,
@@ -96,18 +97,21 @@ function formatHours(minutes: number | undefined): string {
 
 export type AttendanceFilter = "absent" | "on_break" | null;
 
-function formatTime(iso: string | null) {
+// Both of these render in the COMPANY's timezone, not the viewer's own
+// browser/OS timezone -- an HR admin viewing from a different timezone
+// than the company must see the same wall-clock time that was actually
+// entered/stored, or a perfectly correct "14:00" check-in would silently
+// render as some other hour depending on who's looking at it (found live
+// via QA: a stored 14:00 UTC check-in rendered as 06:00 for a viewer on
+// Pacific time, even though the underlying data was already correct).
+function formatTime(iso: string | null, timezone: string) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleTimeString(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZone: timezone });
 }
 
-function toTimeInput(iso: string | null) {
+function toTimeInput(iso: string | null, timezone: string) {
   if (!iso) return "";
-  const d = new Date(iso);
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return companyTimeOfDay(new Date(iso), timezone);
 }
 
 export function TeamAttendanceManager({
@@ -123,6 +127,7 @@ export function TeamAttendanceManager({
   canRequestShiftChange,
   pendingShiftRequestCount,
   activeFilter,
+  companyTimezone,
 }: {
   date: string;
   employees: Employee[];
@@ -136,6 +141,7 @@ export function TeamAttendanceManager({
   canRequestShiftChange: boolean;
   pendingShiftRequestCount: number;
   activeFilter: AttendanceFilter;
+  companyTimezone: string;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Employee | null>(null);
@@ -256,10 +262,10 @@ export function TeamAttendanceManager({
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatTime(record?.check_in ?? null)}
+                    {formatTime(record?.check_in ?? null, companyTimezone)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {formatTime(record?.check_out ?? null)}
+                    {formatTime(record?.check_out ?? null, companyTimezone)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {record ? formatMinutes(computeWorkedMinutes(record)) : "—"}
@@ -309,6 +315,7 @@ export function TeamAttendanceManager({
           employee={editing}
           date={date}
           record={recordByEmployee.get(editing.id) ?? null}
+          companyTimezone={companyTimezone}
           onOpenChange={(open) => !open && setEditing(null)}
         />
       )}
@@ -320,11 +327,13 @@ function EntryDialog({
   employee,
   date,
   record,
+  companyTimezone,
   onOpenChange,
 }: {
   employee: Employee;
   date: string;
   record: AttendanceRecord | null;
+  companyTimezone: string;
   onOpenChange: (open: boolean) => void;
 }) {
   const [isPending, startTransition] = useTransition();
@@ -337,10 +346,10 @@ function EntryDialog({
     defaultValues: {
       employee_id: employee.id,
       date,
-      check_in: toTimeInput(record?.check_in ?? null),
-      check_out: toTimeInput(record?.check_out ?? null),
-      break_start: toTimeInput(record?.break_start ?? null),
-      break_end: toTimeInput(record?.break_end ?? null),
+      check_in: toTimeInput(record?.check_in ?? null, companyTimezone),
+      check_out: toTimeInput(record?.check_out ?? null, companyTimezone),
+      break_start: toTimeInput(record?.break_start ?? null, companyTimezone),
+      break_end: toTimeInput(record?.break_end ?? null, companyTimezone),
       status: record?.status ?? "present",
       notes: record?.notes ?? "",
     },

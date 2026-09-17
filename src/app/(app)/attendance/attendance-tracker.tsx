@@ -12,18 +12,22 @@ import { computeWorkedMinutes, formatMinutes } from "@/lib/types/attendance";
 
 import { checkIn, checkOut, endBreak, startBreak } from "./actions";
 
-function formatTime(iso: string | null) {
+// Renders in the COMPANY's timezone, not the viewer's own browser/OS
+// timezone -- lateness is judged against company time, so a remote
+// employee in a different timezone than HQ must see the same check-in
+// time HR would see for the exact same instant, not their own local
+// wall clock.
+function formatTime(iso: string | null, timezone: string) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleTimeString(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZone: timezone });
 }
 
 export function AttendanceTracker({
   today,
+  companyTimezone,
 }: {
   today: AttendanceRecord | null;
+  companyTimezone: string;
 }) {
   const [remote, setRemote] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -70,12 +74,12 @@ export function AttendanceTracker({
           <div className="mt-1 flex items-center gap-4 text-sm">
             <span>
               {t("checkIn")}:{" "}
-              <span className="font-medium">{formatTime(today?.check_in ?? null)}</span>
+              <span className="font-medium">{formatTime(today?.check_in ?? null, companyTimezone)}</span>
             </span>
             <span>
               {t("checkOut")}:{" "}
               <span className="font-medium">
-                {formatTime(today?.check_out ?? null)}
+                {formatTime(today?.check_out ?? null, companyTimezone)}
               </span>
             </span>
             {workedMinutes !== null && (

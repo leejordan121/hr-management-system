@@ -38,6 +38,7 @@ import Link from "next/link";
 import { DashboardGreeting } from "@/components/dashboard/dashboard-greeting";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SiteHeader } from "@/components/site-header";
+import { getCompanyTimezone } from "@/lib/company/timezone";
 import { appliesToEmployee } from "@/lib/holidays/resolve-holidays";
 import { computeProfileCompletion } from "@/lib/profile/completion";
 import {
@@ -618,6 +619,15 @@ async function getPersonalDashboardStats(employeeId: string) {
     ? (await getUpcomingEventStats(selfProfile.company_id)).upcomingBirthdays
     : 0;
 
+  // Renders the Check In/Check Out stat card's times in the COMPANY's
+  // timezone, not the server runtime's -- otherwise this card and the
+  // team-attendance table (which learned this lesson the hard way; see
+  // src/lib/company/timezone.ts's companyTimeOfDay) would silently
+  // disagree about the same instant for a non-UTC company.
+  const companyTimezone = selfProfile?.company_id
+    ? await getCompanyTimezone(supabase, selfProfile.company_id)
+    : "UTC";
+
   return {
     today,
     worked,
@@ -636,6 +646,7 @@ async function getPersonalDashboardStats(employeeId: string) {
     upcomingBirthdays,
     myShift,
     myUpcomingAssignment,
+    companyTimezone,
   };
 }
 
@@ -664,6 +675,7 @@ async function PersonalDashboardSections({
     upcomingBirthdays,
     myShift,
     myUpcomingAssignment,
+    companyTimezone,
   } = stats;
 
   const formatAmount = (amount: number) =>
@@ -690,6 +702,7 @@ async function PersonalDashboardSections({
               ? new Date(today.check_in).toLocaleTimeString(undefined, {
                   hour: "numeric",
                   minute: "2-digit",
+                  timeZone: companyTimezone,
                 })
               : "—"
           }
@@ -699,6 +712,7 @@ async function PersonalDashboardSections({
                   time: new Date(today.check_out).toLocaleTimeString(undefined, {
                     hour: "numeric",
                     minute: "2-digit",
+                    timeZone: companyTimezone,
                   }),
                 })
               : undefined

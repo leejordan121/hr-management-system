@@ -5,6 +5,7 @@ import { CalendarOff, Clock } from "lucide-react";
 
 import { SiteHeader } from "@/components/site-header";
 import { Badge, type badgeVariants } from "@/components/ui/badge";
+import { getCompanyTimezone } from "@/lib/company/timezone";
 import {
   Table,
   TableBody,
@@ -57,7 +58,7 @@ export default async function AttendancePage() {
   if (!profile.company_id) redirect("/");
 
   const supabase = await createClient();
-  const [{ data: todayRecord }, { data: history }, shift, { data: holidays }] =
+  const [{ data: todayRecord }, { data: history }, shift, { data: holidays }, companyTimezone] =
     await Promise.all([
       supabase
         .from("attendance")
@@ -77,6 +78,7 @@ export default async function AttendancePage() {
         .from("holidays")
         .select("id, name, date, is_recurring, branch_id, department_id")
         .eq("company_id", profile.company_id),
+      getCompanyTimezone(supabase, profile.company_id),
     ]);
 
   const todaysHoliday = findHolidayOn(holidays ?? [], todayStr(), profile);
@@ -109,7 +111,7 @@ export default async function AttendancePage() {
           </div>
         )}
 
-        <AttendanceTracker today={todayRecord} />
+        <AttendanceTracker today={todayRecord} companyTimezone={companyTimezone} />
 
         <div>
           <h2 className="mb-3 text-sm font-medium text-muted-foreground">
@@ -148,18 +150,20 @@ export default async function AttendancePage() {
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {record.check_in
-                          ? new Date(record.check_in).toLocaleTimeString(
-                              undefined,
-                              { hour: "numeric", minute: "2-digit" },
-                            )
+                          ? new Date(record.check_in).toLocaleTimeString(undefined, {
+                              hour: "numeric",
+                              minute: "2-digit",
+                              timeZone: companyTimezone,
+                            })
                           : "—"}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {record.check_out
-                          ? new Date(record.check_out).toLocaleTimeString(
-                              undefined,
-                              { hour: "numeric", minute: "2-digit" },
-                            )
+                          ? new Date(record.check_out).toLocaleTimeString(undefined, {
+                              hour: "numeric",
+                              minute: "2-digit",
+                              timeZone: companyTimezone,
+                            })
                           : "—"}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
