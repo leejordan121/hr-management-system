@@ -2205,7 +2205,19 @@
         "noCompaniesTitle": "Aucune entreprise pour le moment",
         "noCompaniesDescription": "Créez votre première entreprise pour commencer à intégrer son équipe.",
         "deactivate": "Désactiver",
-        "activate": "Activer"
+        "activate": "Activer",
+        "employees": "Employés",
+        "plan": "Forfait",
+        "billingEnds": "Fin d'essai / Facturation",
+        "ongoing": "En cours",
+        "pauseBilling": "Suspendre",
+        "resumeBilling": "Reprendre",
+        "deactivateAccount": "Désactiver le compte",
+        "activateAccount": "Activer le compte",
+        "pauseConfirmTitle": "Suspendre l'accès de {name} ?",
+        "pauseConfirmBody": "Cela bloque immédiatement ses managers et employés, et limite l'admin/RH à la page de facturation, jusqu'à ce que vous repreniez l'accès. Utilisez ceci si le paiement n'a pas été effectué à temps.",
+        "accessPaused": "Accès suspendu.",
+        "accessResumed": "Accès repris."
       },
       "users": {
         "searchPlaceholder": "Rechercher nom, e-mail ou entreprise...",

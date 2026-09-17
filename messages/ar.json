@@ -2205,7 +2205,19 @@
         "noCompaniesTitle": "لا توجد شركات بعد",
         "noCompaniesDescription": "أنشئ أول شركة لبدء تهيئة فريقها.",
         "deactivate": "إلغاء التفعيل",
-        "activate": "تفعيل"
+        "activate": "تفعيل",
+        "employees": "الموظفون",
+        "plan": "الخطة",
+        "billingEnds": "نهاية التجربة / الفوترة",
+        "ongoing": "مستمر",
+        "pauseBilling": "إيقاف مؤقت",
+        "resumeBilling": "استئناف",
+        "deactivateAccount": "إلغاء تفعيل الحساب",
+        "activateAccount": "تفعيل الحساب",
+        "pauseConfirmTitle": "إيقاف وصول {name} مؤقتًا؟",
+        "pauseConfirmBody": "سيؤدي هذا إلى حظر مديريهم وموظفيهم فورًا، وقصر وصول الإدارة/الموارد البشرية على صفحة الفوترة، حتى تستأنف الوصول. استخدم هذا إذا لم يكملوا الدفع في الوقت المحدد.",
+        "accessPaused": "تم إيقاف الوصول مؤقتًا.",
+        "accessResumed": "تم استئناف الوصول."
       },
       "users": {
         "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو الشركة...",

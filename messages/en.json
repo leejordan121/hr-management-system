@@ -2205,7 +2205,19 @@
         "noCompaniesTitle": "No companies yet",
         "noCompaniesDescription": "Create your first company to start onboarding its team.",
         "deactivate": "Deactivate",
-        "activate": "Activate"
+        "activate": "Activate",
+        "employees": "Employees",
+        "plan": "Plan",
+        "billingEnds": "Trial / Billing Ends",
+        "ongoing": "Ongoing",
+        "pauseBilling": "Pause",
+        "resumeBilling": "Resume",
+        "deactivateAccount": "Deactivate account",
+        "activateAccount": "Activate account",
+        "pauseConfirmTitle": "Pause {name}'s access?",
+        "pauseConfirmBody": "This immediately locks out their managers and employees, and limits admin/HR to the billing page, until you resume access. Use this if they haven't completed payment in time.",
+        "accessPaused": "Access paused.",
+        "accessResumed": "Access resumed."
       },
       "users": {
         "searchPlaceholder": "Search name, email, or company...",

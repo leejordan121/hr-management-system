@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, Plus } from "lucide-react";
+import { Building2, MoreHorizontal, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -9,7 +9,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/empty-state";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +19,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Form,
   FormControl,
@@ -42,15 +48,65 @@ import {
   createCompanySchema,
   type CreateCompanyInput,
 } from "@/lib/validations/company";
+import type { VariantProps } from "class-variance-authority";
 
-import { createCompany, setCompanyActive } from "./actions";
+import { createCompany, setCompanyActive, setSubscriptionStatus } from "./actions";
 
-export function CompaniesManager({ companies }: { companies: Company[] }) {
+export type CompanySubscription = {
+  company_id: string;
+  plan: string;
+  status: "trialing" | "active" | "paused";
+  trial_ends_at: string | null;
+  created_at: string;
+};
+
+export type CompanyRow = Company & {
+  employeeCount: number;
+  subscription: CompanySubscription | null;
+};
+
+type BadgeVariant = VariantProps<typeof badgeVariants>["variant"];
+
+const SUBSCRIPTION_STATUS_VARIANT: Record<CompanySubscription["status"], BadgeVariant> = {
+  trialing: "warning",
+  active: "success",
+  paused: "destructive",
+};
+
+function formatDate(d: string | null): string {
+  if (!d) return "—";
+  return new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+export function CompaniesManager({ companies }: { companies: CompanyRow[] }) {
   const t = useTranslations("modules.superAdmin.companies");
   const tc = useTranslations("common");
+  const tStatus = useTranslations("statusLabels.subscriptionStatus");
   const [open, setOpen] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
+  const [pausingCompany, setPausingCompany] = useState<CompanyRow | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  function handleResume(companyId: string) {
+    startTransition(async () => {
+      const result = await setSubscriptionStatus(companyId, "active");
+      if ("error" in result) toast.error(result.error);
+      else toast.success(t("accessResumed"));
+    });
+  }
+
+  function handleConfirmPause() {
+    if (!pausingCompany) return;
+    startTransition(async () => {
+      const result = await setSubscriptionStatus(pausingCompany.id, "paused");
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(t("accessPaused"));
+      setPausingCompany(null);
+    });
+  }
 
   const form = useForm({
     resolver: zodResolver(createCompanySchema),
@@ -144,8 +200,10 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
           <TableHeader>
             <TableRow>
               <TableHead>{t("name")}</TableHead>
-              <TableHead>{t("slug")}</TableHead>
+              <TableHead>{t("employees")}</TableHead>
+              <TableHead>{t("plan")}</TableHead>
               <TableHead>{t("status")}</TableHead>
+              <TableHead>{t("billingEnds")}</TableHead>
               <TableHead>{t("created")}</TableHead>
               <TableHead className="text-right">{t("actions")}</TableHead>
             </TableRow>
@@ -153,7 +211,7 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
           <TableBody>
             {companies.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5}>
+                <TableCell colSpan={7}>
                   <EmptyState
                     icon={Building2}
                     title={t("noCompaniesTitle")}
@@ -162,51 +220,107 @@ export function CompaniesManager({ companies }: { companies: Company[] }) {
                 </TableCell>
               </TableRow>
             ) : (
-              companies.map((company) => (
-                <TableRow key={company.id}>
-                  <TableCell className="font-medium">
-                    <Link
-                      href={`/super-admin/companies/${company.id}`}
-                      className="hover:underline"
-                    >
-                      {company.name}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {company.slug}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={company.is_active ? "success" : "outline"}>
-                      {company.is_active ? tc("active") : tc("inactive")}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {new Date(company.created_at).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={isPending}
-                      onClick={() =>
-                        startTransition(async () => {
-                          const result = await setCompanyActive(
-                            company.id,
-                            !company.is_active,
-                          );
-                          if ("error" in result) toast.error(result.error);
-                        })
-                      }
-                    >
-                      {company.is_active ? t("deactivate") : t("activate")}
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
+              companies.map((company) => {
+                const subscription = company.subscription;
+                const isPaused = subscription?.status === "paused";
+                return (
+                  <TableRow key={company.id}>
+                    <TableCell className="font-medium">
+                      <Link
+                        href={`/super-admin/companies/${company.id}`}
+                        className="hover:underline"
+                      >
+                        {company.name}
+                      </Link>
+                      {!company.is_active && (
+                        <Badge variant="outline" className="ml-2">
+                          {tc("inactive")}
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {company.employeeCount}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground capitalize">
+                      {subscription?.plan ?? "—"}
+                    </TableCell>
+                    <TableCell>
+                      {subscription ? (
+                        <Badge variant={SUBSCRIPTION_STATUS_VARIANT[subscription.status]}>
+                          {tStatus(subscription.status)}
+                        </Badge>
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {subscription?.status === "trialing"
+                        ? formatDate(subscription.trial_ends_at)
+                        : subscription?.status === "active"
+                          ? t("ongoing")
+                          : "—"}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {new Date(company.created_at).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={isPending || !subscription}
+                          onClick={() =>
+                            isPaused ? handleResume(company.id) : setPausingCompany(company)
+                          }
+                        >
+                          {isPaused ? t("resumeBilling") : t("pauseBilling")}
+                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" />}>
+                            <MoreHorizontal />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              onClick={() =>
+                                startTransition(async () => {
+                                  const result = await setCompanyActive(
+                                    company.id,
+                                    !company.is_active,
+                                  );
+                                  if ("error" in result) toast.error(result.error);
+                                })
+                              }
+                            >
+                              {company.is_active ? t("deactivateAccount") : t("activateAccount")}
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>
       </div>
+
+      <Dialog open={!!pausingCompany} onOpenChange={(next) => !next && setPausingCompany(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("pauseConfirmTitle", { name: pausingCompany?.name ?? "" })}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">{t("pauseConfirmBody")}</p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPausingCompany(null)} disabled={isPending}>
+              {tc("cancel")}
+            </Button>
+            <Button variant="destructive" onClick={handleConfirmPause} disabled={isPending}>
+              {t("pauseBilling")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
