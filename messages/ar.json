@@ -722,7 +722,8 @@
       "companies": "ملف الشركة",
       "profiles": "موظف",
       "offboardings": "حالة إنهاء خدمة",
-      "pay_runs": "دورة رواتب"
+      "pay_runs": "دورة رواتب",
+      "company_subscriptions": "الاشتراك"
     },
     "auditAction": {
       "insert": "تم الإنشاء",
@@ -1141,7 +1142,8 @@
       "checklistAccessRevoked": "تم إلغاء صلاحيات الوصول للنظام",
       "checklistFinalSettlementProcessed": "تمت معالجة التسوية النهائية",
       "checklistExitInterviewCompleted": "تم إجراء مقابلة إنهاء الخدمة",
-      "employeeId": "معرف الموظف"
+      "employeeId": "معرف الموظف",
+      "viewOffboarding": "عرض إنهاء الخدمة · {name}"
     },
     "onboarding": {
       "joiningDate": "تاريخ الانضمام",
@@ -2225,7 +2227,8 @@
         "emailColumn": "البريد الإلكتروني",
         "roleColumn": "الدور",
         "employeeStatusColumn": "الحالة",
-        "joinedColumn": "تاريخ الانضمام"
+        "joinedColumn": "تاريخ الانضمام",
+        "overLimitSince": "تجاوز حد {limit} موظف لخطة {plan} منذ {date} ({count} موظف)."
       },
       "users": {
         "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني أو الشركة...",
@@ -2265,7 +2268,8 @@
         "overrideNotice": "لم يتم ربط معالج دفع بعد (من المخطط دمج PayPal) — هذه تجاوزات يدوية فقط. يتم تسجيل كل تغيير هنا في سجل التدقيق.",
         "markActive": "التعيين كمدفوع / نشط",
         "pauseAccess": "إيقاف الوصول مؤقتًا",
-        "extendTrial": "تمديد الفترة التجريبية 10 أيام"
+        "extendTrial": "تمديد الفترة التجريبية 10 أيام",
+        "overLimitNotice": "تجاوزت هذه الشركة حد {limit} موظف لخطة {plan} في {date} (حاليًا {count} موظف) — فكر في نقلها إلى الفئة التالية."
       }
     },
     "notificationsList": {

@@ -722,7 +722,8 @@
       "companies": "Company profile",
       "profiles": "Employee",
       "offboardings": "Offboarding case",
-      "pay_runs": "Pay run"
+      "pay_runs": "Pay run",
+      "company_subscriptions": "Subscription"
     },
     "auditAction": {
       "insert": "Created",
@@ -1141,7 +1142,8 @@
       "checklistAccessRevoked": "System access revoked",
       "checklistFinalSettlementProcessed": "Final settlement processed",
       "checklistExitInterviewCompleted": "Exit interview completed",
-      "employeeId": "Employee ID"
+      "employeeId": "Employee ID",
+      "viewOffboarding": "View offboarding · {name}"
     },
     "onboarding": {
       "joiningDate": "Joining date",
@@ -2225,7 +2227,8 @@
         "emailColumn": "Email",
         "roleColumn": "Role",
         "employeeStatusColumn": "Status",
-        "joinedColumn": "Joined"
+        "joinedColumn": "Joined",
+        "overLimitSince": "Over the {plan} plan's {limit}-employee limit since {date} ({count} employees)."
       },
       "users": {
         "searchPlaceholder": "Search name, email, or company...",
@@ -2265,7 +2268,8 @@
         "overrideNotice": "No payment processor is wired up yet (PayPal integration is planned) — these are manual overrides only. Every change here is recorded in the audit log.",
         "markActive": "Mark as paid / active",
         "pauseAccess": "Pause access",
-        "extendTrial": "Extend trial 10 days"
+        "extendTrial": "Extend trial 10 days",
+        "overLimitNotice": "This company crossed the {plan} plan's {limit}-employee limit on {date} (currently {count} employees) — consider moving them to the next tier."
       }
     },
     "notificationsList": {

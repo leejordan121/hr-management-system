@@ -722,7 +722,8 @@
       "companies": "Profil de l'entreprise",
       "profiles": "Employé",
       "offboardings": "Dossier de départ",
-      "pay_runs": "Paie"
+      "pay_runs": "Paie",
+      "company_subscriptions": "Abonnement"
     },
     "auditAction": {
       "insert": "Créé",
@@ -1141,7 +1142,8 @@
       "checklistAccessRevoked": "Accès système révoqué",
       "checklistFinalSettlementProcessed": "Solde de tout compte traité",
       "checklistExitInterviewCompleted": "Entretien de départ effectué",
-      "employeeId": "ID de l'employé"
+      "employeeId": "ID de l'employé",
+      "viewOffboarding": "Voir le départ · {name}"
     },
     "onboarding": {
       "joiningDate": "Date d'entrée",
@@ -2225,7 +2227,8 @@
         "emailColumn": "E-mail",
         "roleColumn": "Rôle",
         "employeeStatusColumn": "Statut",
-        "joinedColumn": "Arrivée"
+        "joinedColumn": "Arrivée",
+        "overLimitSince": "Dépasse la limite de {limit} employés du forfait {plan} depuis le {date} ({count} employés)."
       },
       "users": {
         "searchPlaceholder": "Rechercher nom, e-mail ou entreprise...",
@@ -2265,7 +2268,8 @@
         "overrideNotice": "Aucun processeur de paiement n'est encore configuré (l'intégration PayPal est prévue) — il s'agit uniquement de remplacements manuels. Chaque modification ici est enregistrée dans le journal d'audit.",
         "markActive": "Marquer comme payé / actif",
         "pauseAccess": "Suspendre l'accès",
-        "extendTrial": "Prolonger l'essai de 10 jours"
+        "extendTrial": "Prolonger l'essai de 10 jours",
+        "overLimitNotice": "Cette entreprise a dépassé la limite de {limit} employés du forfait {plan} le {date} (actuellement {count} employés) — envisagez de la faire passer au niveau supérieur."
       }
     },
     "notificationsList": {

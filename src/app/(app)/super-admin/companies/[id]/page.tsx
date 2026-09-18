@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getCurrentProfile } from "@/lib/supabase/get-profile";
 import { createClient } from "@/lib/supabase/server";
 import type { Company } from "@/lib/types/company";
+import type { PlanLimitCrossing } from "@/lib/types/subscription";
 
 import { CompanyEmployeesTable, type CompanyEmployeeRow } from "./company-employees-table";
 import { SubscriptionPanel, type CompanySubscriptionRow } from "./subscription-panel";
@@ -28,7 +29,7 @@ export default async function SuperAdminCompanyDetailPage({
 
   if (!company) notFound();
 
-  const [{ data: subscription }, { data: employees }] = await Promise.all([
+  const [{ data: subscription }, { data: employees }, { data: crossings }] = await Promise.all([
     supabase
       .from("company_subscriptions")
       .select("company_id, plan, status, trial_ends_at")
@@ -40,6 +41,13 @@ export default async function SuperAdminCompanyDetailPage({
       .eq("company_id", id)
       .order("created_at", { ascending: false })
       .returns<CompanyEmployeeRow[]>(),
+    supabase
+      .from("plan_limit_crossings")
+      .select("company_id, plan, employee_count, employee_limit, crossed_at")
+      .eq("company_id", id)
+      .order("crossed_at", { ascending: false })
+      .limit(1)
+      .returns<PlanLimitCrossing[]>(),
   ]);
 
   return (
@@ -47,7 +55,7 @@ export default async function SuperAdminCompanyDetailPage({
       <SiteHeader title={company.name} />
       <div className="flex-1 space-y-6 p-6">
         <div className="mx-auto max-w-3xl space-y-6">
-          <SubscriptionPanel subscription={subscription} />
+          <SubscriptionPanel subscription={subscription} planLimitCrossing={crossings?.[0] ?? null} />
           <CompanyEmployeesTable employees={employees ?? []} />
           <CompanyProfileForm company={company} readOnly={false} />
         </div>

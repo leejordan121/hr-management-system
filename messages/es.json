@@ -722,7 +722,8 @@
       "companies": "Perfil de la empresa",
       "profiles": "Empleado",
       "offboardings": "Caso de baja",
-      "pay_runs": "Nómina"
+      "pay_runs": "Nómina",
+      "company_subscriptions": "Suscripción"
     },
     "auditAction": {
       "insert": "Creado",
@@ -1141,7 +1142,8 @@
       "checklistAccessRevoked": "Acceso al sistema revocado",
       "checklistFinalSettlementProcessed": "Liquidación final procesada",
       "checklistExitInterviewCompleted": "Entrevista de salida completada",
-      "employeeId": "ID de empleado"
+      "employeeId": "ID de empleado",
+      "viewOffboarding": "Ver desvinculación · {name}"
     },
     "onboarding": {
       "joiningDate": "Fecha de incorporación",
@@ -2225,7 +2227,8 @@
         "emailColumn": "Correo electrónico",
         "roleColumn": "Rol",
         "employeeStatusColumn": "Estado",
-        "joinedColumn": "Se unió"
+        "joinedColumn": "Se unió",
+        "overLimitSince": "Supera el límite de {limit} empleados del plan {plan} desde el {date} ({count} empleados)."
       },
       "users": {
         "searchPlaceholder": "Buscar nombre, correo o empresa...",
@@ -2265,7 +2268,8 @@
         "overrideNotice": "Aún no hay un procesador de pagos configurado (se planea integrar PayPal) — esto son anulaciones manuales únicamente. Cada cambio aquí queda registrado en el registro de auditoría.",
         "markActive": "Marcar como pagado / activo",
         "pauseAccess": "Pausar acceso",
-        "extendTrial": "Extender prueba 10 días"
+        "extendTrial": "Extender prueba 10 días",
+        "overLimitNotice": "Esta empresa superó el límite de {limit} empleados del plan {plan} el {date} (actualmente {count} empleados) — considera pasarla al siguiente nivel."
       }
     },
     "notificationsList": {

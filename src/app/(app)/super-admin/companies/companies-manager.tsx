@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, MoreHorizontal, Plus } from "lucide-react";
+import { Building2, MoreHorizontal, Plus, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -45,6 +45,11 @@ import {
 import { slugify } from "@/lib/slugify";
 import type { Company } from "@/lib/types/company";
 import {
+  PLAN_LABELS,
+  type CompanySubscription,
+  type PlanLimitCrossing,
+} from "@/lib/types/subscription";
+import {
   createCompanySchema,
   type CreateCompanyInput,
 } from "@/lib/validations/company";
@@ -52,17 +57,10 @@ import type { VariantProps } from "class-variance-authority";
 
 import { createCompany, setCompanyActive, setSubscriptionStatus } from "./actions";
 
-export type CompanySubscription = {
-  company_id: string;
-  plan: string;
-  status: "trialing" | "active" | "paused";
-  trial_ends_at: string | null;
-  created_at: string;
-};
-
 export type CompanyRow = Company & {
   employeeCount: number;
   subscription: CompanySubscription | null;
+  planLimitCrossing: PlanLimitCrossing | null;
 };
 
 type BadgeVariant = VariantProps<typeof badgeVariants>["variant"];
@@ -241,8 +239,26 @@ export function CompaniesManager({ companies }: { companies: CompanyRow[] }) {
                     <TableCell className="text-muted-foreground">
                       {company.employeeCount}
                     </TableCell>
-                    <TableCell className="text-muted-foreground capitalize">
-                      {subscription?.plan ?? "—"}
+                    <TableCell className="text-muted-foreground">
+                      {subscription ? (
+                        <div className="flex items-center gap-1.5">
+                          <span>{PLAN_LABELS[subscription.plan]}</span>
+                          {company.planLimitCrossing?.plan === subscription.plan && (
+                            <span
+                              className="flex items-center gap-1 text-warning"
+                              title={t("overLimitSince", {
+                                date: formatDate(company.planLimitCrossing.crossed_at),
+                                count: company.planLimitCrossing.employee_count,
+                                limit: company.planLimitCrossing.employee_limit,
+                              })}
+                            >
+                              <TriangleAlert className="size-3.5" />
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        "—"
+                      )}
                     </TableCell>
                     <TableCell>
                       {subscription ? (
