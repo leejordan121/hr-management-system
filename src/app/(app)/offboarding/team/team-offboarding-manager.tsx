@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, DoorOpen, Plus, Search, SearchX, X } from "lucide-react";
+import { Check, CheckCircle2, Circle, DoorOpen, Plus, Search, SearchX, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -255,6 +255,11 @@ export function TeamOffboardingManager({
                           {t("manage")}
                         </Button>
                       )}
+                      {c.status === "completed" && (
+                        <Button variant="outline" size="sm" onClick={() => setManaging(c)}>
+                          {tc("view")}
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -445,10 +450,17 @@ function ManageCaseDialog({
   offboardingCase: TeamOffboardingRow;
   onOpenChange: (open: boolean) => void;
 }) {
+  // A completed case is history, not an in-progress one -- reusing this
+  // same dialog to VIEW it (rather than building a separate component)
+  // means the checklist/details editing below must all be disabled for
+  // it, or reopening a finished case would let HR re-edit its details or
+  // uncheck/recheck items that already led to it being marked complete.
+  const readOnly = offboardingCase.status !== "active";
   const [isPending, startTransition] = useTransition();
   const [checklist, setChecklist] = useState<OffboardingChecklist>(offboardingCase.checklist);
   const allChecked = Object.values(checklist).every(Boolean);
   const t = useTranslations("modules.offboarding");
+  const tc = useTranslations("common");
   const tExit = useTranslations("statusLabels.exitType");
   const checklistLabel: Record<string, string> = {
     assets_returned: t("checklistAssetsReturned"),
@@ -508,102 +520,147 @@ function ManageCaseDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("manageOffboarding", { name: employeeName ?? "" })}</DialogTitle>
+          <DialogTitle>
+            {readOnly
+              ? t("viewOffboarding", { name: employeeName ?? "" })
+              : t("manageOffboarding", { name: employeeName ?? "" })}
+          </DialogTitle>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="exit_type"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("exitType")}</FormLabel>
-                  <Select
-                    items={EXIT_TYPE_LABELS}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="resignation">{tExit("resignation")}</SelectItem>
-                      <SelectItem value="termination">{tExit("termination")}</SelectItem>
-                      <SelectItem value="retirement">{tExit("retirement")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {readOnly ? (
+          <div className="space-y-1.5 text-sm">
+            <p>
+              <span className="text-muted-foreground">{t("exitType")}: </span>
+              {tExit(offboardingCase.exit_type)}
+            </p>
+            <p>
+              <span className="text-muted-foreground">{t("lastWorkingDay")}: </span>
+              {offboardingCase.last_working_day}
+            </p>
+            {offboardingCase.reason && (
+              <p>
+                <span className="text-muted-foreground">{t("reasonOptional")}: </span>
+                {offboardingCase.reason}
+              </p>
+            )}
+          </div>
+        ) : (
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
-                name="notice_date"
+                name="exit_type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("noticeDateOptional")}</FormLabel>
+                    <FormLabel>{t("exitType")}</FormLabel>
+                    <Select
+                      items={EXIT_TYPE_LABELS}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="resignation">{tExit("resignation")}</SelectItem>
+                        <SelectItem value="termination">{tExit("termination")}</SelectItem>
+                        <SelectItem value="retirement">{tExit("retirement")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="notice_date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("noticeDateOptional")}</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="last_working_day"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("lastWorkingDay")}</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="reason"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("reasonOptional")}</FormLabel>
                     <FormControl>
-                      <Input type="date" {...field} />
+                      <Textarea rows={2} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="last_working_day"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("lastWorkingDay")}</FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <FormField
-              control={form.control}
-              name="reason"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("reasonOptional")}</FormLabel>
-                  <FormControl>
-                    <Textarea rows={2} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" variant="outline" size="sm" disabled={isPending}>
-              {t("saveDetails")}
-            </Button>
-          </form>
-        </Form>
+              <Button type="submit" variant="outline" size="sm" disabled={isPending}>
+                {t("saveDetails")}
+              </Button>
+            </form>
+          </Form>
+        )}
 
         <div className="space-y-1.5 border-t pt-4">
           <p className="text-xs font-medium text-muted-foreground">{t("exitChecklist")}</p>
-          {CHECKLIST_ITEMS.map((item) => (
-            <label key={item.key} className="flex items-center gap-2 text-sm">
-              <Checkbox
-                checked={checklist[item.key]}
-                onCheckedChange={() => toggleChecklistItem(item.key)}
-                disabled={isPending}
-              />
-              {checklistLabel[item.key]}
-            </label>
-          ))}
+          {CHECKLIST_ITEMS.map((item) =>
+            readOnly ? (
+              <div key={item.key} className="flex items-center gap-2 text-sm">
+                {checklist[item.key] ? (
+                  <CheckCircle2 className="size-4 text-success" />
+                ) : (
+                  <Circle className="size-4 text-muted-foreground" />
+                )}
+                <span className={checklist[item.key] ? "" : "text-muted-foreground"}>
+                  {checklistLabel[item.key]}
+                </span>
+              </div>
+            ) : (
+              <label key={item.key} className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={checklist[item.key]}
+                  onCheckedChange={() => toggleChecklistItem(item.key)}
+                  disabled={isPending}
+                />
+                {checklistLabel[item.key]}
+              </label>
+            ),
+          )}
         </div>
 
-        <DialogFooter>
-          <Button disabled={isPending || !allChecked} onClick={handleComplete}>
-            {t("markComplete")}
-          </Button>
-        </DialogFooter>
+        {!readOnly && (
+          <DialogFooter>
+            <Button disabled={isPending || !allChecked} onClick={handleComplete}>
+              {t("markComplete")}
+            </Button>
+          </DialogFooter>
+        )}
+        {readOnly && (
+          <DialogFooter>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              {tc("close")}
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );

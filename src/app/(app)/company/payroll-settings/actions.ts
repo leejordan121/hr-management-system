@@ -18,12 +18,22 @@ export async function updatePayrollCutoffDay(input: unknown): Promise<ActionResu
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
+  // .select("id") is required here, not cosmetic -- without it PostgREST
+  // returns a bare 204 with no error even when RLS's `using` clause
+  // excludes the row and zero rows actually changed (found live: an RLS
+  // policy mismatch meant HR's save always silently no-op'd while still
+  // reporting success). An empty `data` array is the only signal that
+  // distinguishes a genuine no-op from a real write.
+  const { data, error } = await supabase
     .from("companies")
     .update({ payroll_cutoff_day: parsed.data.cutoff_day })
-    .eq("id", check.companyId);
+    .eq("id", check.companyId)
+    .select("id");
 
   if (error) return { error: error.message };
+  if (!data || data.length === 0) {
+    return { error: "You don't have permission to change this setting." };
+  }
 
   // Only the "new pay run" dialog's period preview reads this beyond the
   // settings page itself, but that dialog lives on /payroll/runs.

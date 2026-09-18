@@ -15,7 +15,8 @@ export type AuditLogTable =
   | "companies"
   | "profiles"
   | "offboardings"
-  | "pay_runs";
+  | "pay_runs"
+  | "company_subscriptions";
 
 export type AuditLog = {
   id: string;
@@ -46,6 +47,7 @@ export const AUDIT_LOG_TABLE_LABELS: Record<AuditLogTable, string> = {
   profiles: "Employee",
   offboardings: "Offboarding case",
   pay_runs: "Pay run",
+  company_subscriptions: "Subscription",
 };
 
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {

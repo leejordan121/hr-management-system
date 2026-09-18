@@ -73,7 +73,17 @@ export function AuditLogsManager({
 
   const tableItems = useMemo(() => {
     const items: Record<string, string> = { [ALL]: t("allTypes") };
-    for (const tbl of tablesPresent) items[tbl] = tTable(tbl as AuditLogTable) ?? tbl;
+    for (const tbl of tablesPresent) {
+      // A missing translation key here doesn't return null/undefined --
+      // next-intl falls back to the raw key PATH itself (e.g.
+      // "statusLabels.auditLogTable.company_subscriptions"), which is
+      // always truthy, so a plain `?? tbl` fallback never actually fires
+      // (found live: company_subscriptions is a real, frequently-audit-
+      // logged table from Module 44 that was never added here). `.has()`
+      // is the only reliable way to fall back to the raw table name for
+      // whatever the NEXT not-yet-translated table turns out to be.
+      items[tbl] = tTable.has(tbl as AuditLogTable) ? tTable(tbl as AuditLogTable) : tbl;
+    }
     return items;
   }, [tablesPresent, t, tTable]);
 
@@ -211,7 +221,9 @@ export function AuditLogsManager({
                   <TableCell className="text-muted-foreground">{summary}</TableCell>
                   <TableCell>
                     <Badge variant="secondary">
-                      {tTable(log.table_name as AuditLogTable) ?? log.table_name}
+                      {tTable.has(log.table_name as AuditLogTable)
+                        ? tTable(log.table_name as AuditLogTable)
+                        : log.table_name}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -232,7 +244,11 @@ export function AuditLogsManager({
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {tAction(viewing.action)} {tTable(viewing.table_name as AuditLogTable)?.toLowerCase() ?? viewing.table_name}
+                {tAction(viewing.action)}{" "}
+                {(tTable.has(viewing.table_name as AuditLogTable)
+                  ? tTable(viewing.table_name as AuditLogTable)
+                  : viewing.table_name
+                ).toLowerCase()}
               </DialogTitle>
             </DialogHeader>
             <p className="text-sm text-muted-foreground">
